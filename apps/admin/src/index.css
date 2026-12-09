@@ -1,3 +1,9 @@
-* {
-  box-sizing: border-box;
+@import 'tailwindcss';
+@import '@jardin-amores/ui/theme.css';
+@source '../../../packages/ui/src';
+
+/* El admin usa la misma marca en una versión más densa. */
+body {
+  font-size: 1rem;
+  line-height: 1.5;
 }

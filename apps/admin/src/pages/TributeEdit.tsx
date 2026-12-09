@@ -1,0 +1,216 @@
+import { useState, type ChangeEvent, type FormEvent } from 'react'
+import { Link, useNavigate, useParams } from 'react-router'
+import { tributes, type TributePhoto } from '@jardin-amores/core'
+import { Button, TextAreaField, TextField } from '@jardin-amores/ui'
+
+/** Reduce la foto en el navegador para que entre en el almacenamiento de demo. */
+async function resizePhoto(file: File): Promise<string> {
+  const bitmap = await createImageBitmap(file)
+  const scale = Math.min(1, 900 / Math.max(bitmap.width, bitmap.height))
+  const canvas = document.createElement('canvas')
+  canvas.width = Math.round(bitmap.width * scale)
+  canvas.height = Math.round(bitmap.height * scale)
+  canvas.getContext('2d')?.drawImage(bitmap, 0, 0, canvas.width, canvas.height)
+  return canvas.toDataURL('image/jpeg', 0.8)
+}
+
+export function TributeEdit() {
+  const { id } = useParams()
+  const navigate = useNavigate()
+  const existing = id ? tributes.get(id) : undefined
+  const [photos, setPhotos] = useState<TributePhoto[]>(existing?.photos ?? [])
+  const [error, setError] = useState<string | null>(null)
+
+  if (id && !existing) {
+    return (
+      <>
+        <h1 className="text-h2">No encontramos ese homenaje</h1>
+        <Link to="/homenajes" className="enlace mt-4 inline-block">
+          Volver a los homenajes
+        </Link>
+      </>
+    )
+  }
+
+  async function onPhoto(event: ChangeEvent<HTMLInputElement>) {
+    const file = event.target.files?.[0]
+    if (!file) return
+    try {
+      const url = await resizePhoto(file)
+      setPhotos([{ id: `ph-${Date.now()}`, url, alt: '' }])
+      setError(null)
+    } catch {
+      setError('No pudimos leer esa imagen. Probá con un archivo JPG o PNG.')
+    }
+  }
+
+  function onSubmit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault()
+    const form = new FormData(event.currentTarget)
+    const text = (name: string) => String(form.get(name) ?? '').trim()
+    const year = (name: string) => Number(text(name)) || null
+    const petName = text('petName')
+    try {
+      tributes.save({
+        id: existing?.id,
+        petName,
+        species: text('species'),
+        yearFrom: year('yearFrom'),
+        yearTo: year('yearTo'),
+        epitaph: text('epitaph'),
+        story: text('story')
+          .split(/\n+/)
+          .map((paragraph) => paragraph.trim())
+          .filter(Boolean),
+        family: text('family'),
+        photos: photos.map((photo) => ({
+          ...photo,
+          alt: photo.alt || `Foto de ${petName}`,
+        })),
+        published: form.get('published') === 'on',
+        featured: form.get('featured') === 'on',
+        orderId: existing?.orderId ?? null,
+      })
+      navigate('/homenajes')
+    } catch {
+      setError(
+        'No pudimos guardar el homenaje. En modo demo el espacio es limitado: probá con una foto más liviana.',
+      )
+    }
+  }
+
+  function remove() {
+    if (!existing) return
+    if (!window.confirm(`¿Borrar el homenaje de ${existing.petName}? No se puede deshacer.`)) return
+    tributes.remove(existing.id)
+    navigate('/homenajes')
+  }
+
+  return (
+    <>
+      <p className="text-small">
+        <Link to="/homenajes" className="enlace">
+          Homenajes
+        </Link>
+      </p>
+      <h1 className="mt-3 text-h2">
+        {existing ? `Homenaje de ${existing.petName}` : 'Cargar un homenaje'}
+      </h1>
+
+      <form onSubmit={onSubmit} className="mt-8 grid gap-8 lg:grid-cols-[14rem_1fr]">
+        <div>
+          <div className="aspect-[3/4] overflow-hidden rounded-arco bg-salvia-clara">
+            {photos[0] && (
+              <img src={photos[0].url} alt="" className="h-full w-full object-cover" />
+            )}
+          </div>
+          <label className="mt-4 flex flex-col gap-1.5">
+            <span className="font-semibold text-bosque">Foto</span>
+            <span className="text-small text-tinta-suave">
+              JPG o PNG. Queda mejor si es vertical.
+            </span>
+            <input
+              type="file"
+              accept="image/*"
+              onChange={onPhoto}
+              className="text-small file:mr-3 file:min-h-11 file:rounded-full file:border file:border-bosque/70 file:bg-transparent file:px-4 file:font-semibold file:text-bosque"
+            />
+          </label>
+        </div>
+
+        <div className="flex max-w-xl flex-col gap-5">
+          <TextField
+            label="Nombre de la mascota"
+            name="petName"
+            defaultValue={existing?.petName}
+            required
+          />
+          <div className="grid gap-5 sm:grid-cols-3">
+            <TextField
+              label="Qué mascota es"
+              name="species"
+              defaultValue={existing?.species}
+              hint="Perra, gato…"
+              required
+            />
+            <TextField
+              label="Año en que nació"
+              name="yearFrom"
+              inputMode="numeric"
+              defaultValue={existing?.yearFrom ?? ''}
+              hint="Si se sabe."
+              optional
+            />
+            <TextField
+              label="Año en que falleció"
+              name="yearTo"
+              inputMode="numeric"
+              defaultValue={existing?.yearTo ?? ''}
+              hint="Cuatro cifras."
+              required
+            />
+          </div>
+          <TextField
+            label="Frase"
+            name="epitaph"
+            defaultValue={existing?.epitaph}
+            hint="Una línea que la recuerde. Aparece destacada."
+            required
+          />
+          <TextAreaField
+            label="Texto de la familia"
+            name="story"
+            rows={7}
+            defaultValue={existing?.story.join('\n\n')}
+            hint="Dejá una línea en blanco entre párrafos."
+            required
+          />
+          <TextField
+            label="Firma"
+            name="family"
+            defaultValue={existing?.family}
+            hint="Por ejemplo: Familia Benítez."
+            required
+          />
+          <div className="flex flex-col">
+            <label className="flex min-h-11 items-center gap-3">
+              <input
+                type="checkbox"
+                name="published"
+                defaultChecked={existing?.published ?? true}
+                className="h-5 w-5 accent-bosque"
+              />
+              Publicar en la web
+            </label>
+            <label className="flex min-h-11 items-center gap-3">
+              <input
+                type="checkbox"
+                name="featured"
+                defaultChecked={existing?.featured ?? false}
+                className="h-5 w-5 accent-bosque"
+              />
+              Mostrar en la portada
+            </label>
+          </div>
+
+          {error && (
+            <p role="alert" className="font-semibold text-error">
+              {error}
+            </p>
+          )}
+
+          <div className="flex flex-wrap items-center gap-3">
+            <Button type="submit">
+              {existing ? 'Guardar cambios' : 'Guardar homenaje'}
+            </Button>
+            {existing && (
+              <Button variant="quiet" onClick={remove} className="ml-auto text-error">
+                Borrar homenaje
+              </Button>
+            )}
+          </div>
+        </div>
+      </form>
+    </>
+  )
+}

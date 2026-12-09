@@ -1,38 +1,39 @@
-import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom'
-import { AuthProvider, useAuth } from './auth/AuthProvider'
+import { BrowserRouter, Navigate, Route, Routes } from 'react-router'
+import { AuthProvider } from './auth/AuthProvider'
+import { useAuth } from './auth/context'
+import { Shell } from './components/Shell'
 import { Dashboard } from './pages/Dashboard'
 import { Login } from './pages/Login'
-import './App.css'
+import { OrderDetail } from './pages/OrderDetail'
+import { Orders } from './pages/Orders'
+import { Services } from './pages/Services'
+import { TributeEdit } from './pages/TributeEdit'
+import { Tributes } from './pages/Tributes'
 
-function ProtectedRoute({ children }: { children: React.ReactNode }) {
-  const { session, loading } = useAuth()
-  if (loading) return <p className="centered">Cargando…</p>
-  if (!session) return <Navigate to="/login" replace />
-  return children
-}
-
-function AppRoutes() {
-  return (
-    <Routes>
-      <Route path="/login" element={<Login />} />
-      <Route
-        path="/"
-        element={
-          <ProtectedRoute>
-            <Dashboard />
-          </ProtectedRoute>
-        }
-      />
-      <Route path="*" element={<Navigate to="/" replace />} />
-    </Routes>
-  )
+function Protected() {
+  const { email, loading } = useAuth()
+  if (loading) return <p className="p-10 text-tinta-suave">Cargando…</p>
+  if (!email) return <Navigate to="/login" replace />
+  return <Shell />
 }
 
 export default function App() {
   return (
     <BrowserRouter>
       <AuthProvider>
-        <AppRoutes />
+        <Routes>
+          <Route path="/login" element={<Login />} />
+          <Route element={<Protected />}>
+            <Route index element={<Dashboard />} />
+            <Route path="ordenes" element={<Orders />} />
+            <Route path="ordenes/:id" element={<OrderDetail />} />
+            <Route path="servicios" element={<Services />} />
+            <Route path="homenajes" element={<Tributes />} />
+            <Route path="homenajes/nuevo" element={<TributeEdit />} />
+            <Route path="homenajes/:id" element={<TributeEdit />} />
+          </Route>
+          <Route path="*" element={<Navigate to="/" replace />} />
+        </Routes>
       </AuthProvider>
     </BrowserRouter>
   )
