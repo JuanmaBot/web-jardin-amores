@@ -7,11 +7,46 @@
       "source": "sebastian-software/effective-ui-design-skill",
       "sourceType": "github"
     },
+    "emil-design-eng": {
+      "commit": "fba220cc17cf5699e925e6b7eac006c36eed0d00",
+      "computedHash": "e1b377ccde1d32743d1d3f7d8626629deb8055c9114d180c184697928cc66cc6",
+      "skillPath": "skills/emil-design-eng/SKILL.md",
+      "source": "emilkowalski/skills",
+      "sourceType": "github"
+    },
     "frontend-design": {
       "commit": "c82f95bc9d46711013adb11f692bcd915f559ce0",
       "computedHash": "83485963700bcf11d5bf78118facb301676b69d918fee2e45a95e7f1a2840f6c",
       "skillPath": "skills/frontend-design/SKILL.md",
       "source": "anthropics/skills",
+      "sourceType": "github"
+    },
+    "responsive-testing": {
+      "commit": "99cd2655788456cc1c685944dcf8c2de82c1ded4",
+      "computedHash": "652fc0d6c28e9483875f6b3c3978bfef7a4b332ff7c54caa87bc6e171bcf0c49",
+      "skillPath": "resources/responsive-testing/SKILL.md",
+      "source": "spencerpauly/awesome-cursor-skills",
+      "sourceType": "github"
+    },
+    "verifying-in-browser": {
+      "commit": "99cd2655788456cc1c685944dcf8c2de82c1ded4",
+      "computedHash": "64de7aa8ec28a0ba195af8ccb0307fbb196efee0c34bb6f4c91a9ad18cbe2630",
+      "skillPath": "resources/verifying-in-browser/SKILL.md",
+      "source": "spencerpauly/awesome-cursor-skills",
+      "sourceType": "github"
+    },
+    "visual-qa-testing": {
+      "commit": "99cd2655788456cc1c685944dcf8c2de82c1ded4",
+      "computedHash": "653544b0f8034a9a79e8e3f724cec5e7d6bbe23fc669139eeaf9d2c5a4271df9",
+      "skillPath": "resources/visual-qa-testing/SKILL.md",
+      "source": "spencerpauly/awesome-cursor-skills",
+      "sourceType": "github"
+    },
+    "web-design-guidelines": {
+      "commit": "5a37a6329fbad3666c3207392a6a7c0110e92efb",
+      "computedHash": "5994e4cfd86144903d2ba750f862b9e36af15e3297aac983679e347b99f6cb71",
+      "skillPath": "skills/web-design-guidelines/SKILL.md",
+      "source": "vercel-labs/agent-skills",
       "sourceType": "github"
     }
   },

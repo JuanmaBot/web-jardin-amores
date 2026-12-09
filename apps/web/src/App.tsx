@@ -3,7 +3,7 @@ import './App.css'
 
 function App() {
   return (
-    <main className="page">
+    <main className="page motion-fade-in-up">
       <header>
         <h1>Jardín Amores</h1>
         <p className="lead">Cementerio de mascotas</p>

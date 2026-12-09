@@ -40,11 +40,19 @@ GitHub Actions (`.github/workflows/ci.yml`): `lint` y `build` en cada push/PR a 
 
 ## Skills de diseño (Cursor)
 
-En `.agents/skills/`:
+En `.agents/skills/` (ver también `AGENTS.md`):
 
-- **frontend-design** — dirección visual (evitar look genérico de IA).
-- **effective-ui-design** — CSS accesible, spacing, tipografía, forms, SEO.
+| Skill | Rol |
+| --- | --- |
+| frontend-design | Dirección visual |
+| effective-ui-design | Accesibilidad, layout, SEO |
+| emil-design-eng | Transiciones y microinteracciones |
+| web-design-guidelines | Auditoría pre-launch (Vercel) |
+| visual-qa-testing / verifying-in-browser | QA en browser integrado |
+| responsive-testing | Móvil, tablet, desktop |
 
-Regla de marca del sitio público: `.cursor/rules/jardin-amores-web.mdc`.
+Reglas: `.cursor/rules/jardin-amores-web.mdc`, `.cursor/rules/design-workflow.mdc`.
 
-Reiniciá Cursor si no aparecen en Customize → Skills. En el chat podés invocarlas con `/`.
+Tokens de motion: `apps/web/src/styles/motion.css`.
+
+Reiniciá Cursor para ver las skills en **Customize → Skills**. Invocalas con `/` en el chat.
