@@ -1,0 +1,19 @@
+{
+  "skills": {
+    "effective-ui-design": {
+      "commit": "bf4d6411c7a508c91d1c2f87e4531bb95135ffc7",
+      "computedHash": "4088be1c9c039ef2f37f576bc6d9e35999242249d133edface806de4afd1de20",
+      "skillPath": "SKILL.md",
+      "source": "sebastian-software/effective-ui-design-skill",
+      "sourceType": "github"
+    },
+    "frontend-design": {
+      "commit": "c82f95bc9d46711013adb11f692bcd915f559ce0",
+      "computedHash": "83485963700bcf11d5bf78118facb301676b69d918fee2e45a95e7f1a2840f6c",
+      "skillPath": "skills/frontend-design/SKILL.md",
+      "source": "anthropics/skills",
+      "sourceType": "github"
+    }
+  },
+  "version": 2
+}

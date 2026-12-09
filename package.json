@@ -1,0 +1,26 @@
+{
+  "name": "web-jardin-amores",
+  "private": true,
+  "type": "module",
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ],
+  "scripts": {
+    "dev": "npm run dev -w @jardin-amores/web",
+    "dev:web": "npm run dev -w @jardin-amores/web",
+    "dev:admin": "npm run dev -w @jardin-amores/admin",
+    "build": "npm run build -w @jardin-amores/web && npm run build -w @jardin-amores/admin",
+    "lint": "eslint .",
+    "preview:web": "npm run preview -w @jardin-amores/web",
+    "preview:admin": "npm run preview -w @jardin-amores/admin"
+  },
+  "devDependencies": {
+    "@eslint/js": "^9.39.1",
+    "eslint": "^9.39.1",
+    "eslint-plugin-react-hooks": "^7.0.1",
+    "eslint-plugin-react-refresh": "^0.4.24",
+    "globals": "^16.5.0",
+    "typescript-eslint": "^8.46.4"
+  }
+}

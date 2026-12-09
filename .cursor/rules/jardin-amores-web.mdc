@@ -1,0 +1,15 @@
+---
+description: Tono visual y de contenido para el sitio público (cementerio de mascotas)
+globs: apps/web/**
+alwaysApply: false
+---
+
+# Jardín Amores — sitio público
+
+- Tono: cálido, sobrio, respetuoso; nunca startup tech ni humor sobre la pérdida.
+- Paleta: tonos naturales (verdes suaves, tierra, crema); un acento discreto para CTAs (contacto, visita).
+- Tipografía: serif o humanista para títulos; sans legible para cuerpo; evitar Inter + gradiente morado.
+- Imágenes: fotografía real de naturaleza/jardín; si no hay assets del cliente, placeholders sobrios con alt text claro.
+- Layout: amplio respiro, secciones claras (servicios, el lugar, cómo llegar, contacto); mobile-first.
+- Accesibilidad y SEO: seguir effective-ui-design (contraste WCAG AA, meta description, títulos jerárquicos).
+- Dirección visual distintiva: aplicar frontend-design antes de implementar (plan de color, tipo y layout en 2 pasos).
