@@ -1,0 +1,34 @@
+import { Link } from 'react-router'
+import { formatPrice, type Service } from '@jardin-amores/core'
+
+/** Servicios como un índice de catálogo: nombre, resumen y precio por fila. */
+export function ServiciosLista({ services }: { services: Service[] }) {
+  return (
+    <ul className="border-t border-bosque/25">
+      {services.map((service) => (
+        <li key={service.id} className="border-b border-bosque/25">
+          <Link
+            to={`/servicios/${service.slug}`}
+            viewTransition
+            className="group grid gap-x-8 gap-y-3 py-8 no-underline transition-[padding,background-color] duration-300 ease-out md:grid-cols-[1fr_auto] md:items-end md:py-10 [@media(hover:hover)]:hover:bg-salvia-clara/50 [@media(hover:hover)]:hover:px-5"
+          >
+            <div>
+              <h3 className="text-h2">{service.name}</h3>
+              <p className="mt-3 max-w-[52ch] text-tinta-suave">
+                {service.summary}
+              </p>
+            </div>
+            <div className="flex items-baseline gap-5 md:flex-col md:items-end md:gap-1">
+              <p className="display text-h3 text-bosque tabular-nums">
+                {formatPrice(service.price)}
+              </p>
+              <span className="enlace text-ui font-semibold">
+                Ver el servicio
+              </span>
+            </div>
+          </Link>
+        </li>
+      ))}
+    </ul>
+  )
+}
