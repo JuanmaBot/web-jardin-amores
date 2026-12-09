@@ -11,7 +11,7 @@ Redes sociales quedan fuera de este plan.
 | Alcance | Fase 1: sitio + contratación de servicios + homenajes + admin. Fase 2: planes previsionales |
 | Precios | Fijos por servicio. El traslado se cotiza aparte y se cobra con un link de pago generado desde el admin |
 | Pagos | Mercado Pago (tarjetas, débito, dinero en cuenta). Sin Rapipago/Pago Fácil en fase 1 |
-| Web pública | React Router v7 en modo framework (Vite): páginas institucionales prerenderizadas, homenajes con SSR |
+| Web pública | React Router v8 en modo framework (Vite): páginas institucionales prerenderizadas, homenajes con SSR |
 | Admin | SPA Vite + React Router, login con Supabase Auth |
 | Homenajes | Los carga solo el admin. Condolencias modeladas pero desactivadas |
 | Planes (fase 2) | Precio congelado al contratar, pagado con cuotas de tarjeta vía Mercado Pago. Certificado al aprobarse el pago |
@@ -37,7 +37,7 @@ Se siente como una publicación sobre naturaleza, no como una funeraria.
   - Terracota `#B8643F` — único acento, CTAs principales
 - **Tipografía:** Fraunces (titulares, serif expresiva con eje óptico) + una sans humanista para texto (p. ej. Source Sans 3 o Figtree). Escala fluida con `clamp()`.
 - **Imagen:** fotografía grande del paisaje del delta y del predio. Mientras no haya fotos propias, stock curado con tratamiento de color uniforme (cálido, poco saturado) para que el reemplazo sea directo. Ilustración botánica de línea fina como detalle de marca.
-- **Motion:** sereno. Fundidos y desplazamientos cortos al entrar en pantalla, hovers discretos, nada que rebote. Tokens en `apps/web/src/styles/motion.css`, siempre respetando `prefers-reduced-motion`.
+- **Motion:** sereno. Fundidos y desplazamientos cortos al entrar en pantalla, hovers discretos, nada que rebote. Tokens en `packages/ui/src/theme.css` y animaciones en `apps/web/app/app.css`, siempre respetando `prefers-reduced-motion`.
 - **Tono de texto:** contención, calidez, el predio como un lugar vivo. Lo ecológico como identidad, no como argumento de venta. Nunca humor sobre la pérdida.
 - **Logo:** no existe. Proponer un wordmark en Fraunces con un isotipo botánico simple (hoja o rama), usable en favicon.
 
@@ -72,7 +72,7 @@ Usa el mismo sistema de tokens que la web, en una versión más sobria y densa.
 ## Arquitectura
 
 ```
-apps/web          React Router v7 (framework mode, Vite) — sitio público
+apps/web          React Router v8 (framework mode, Vite) — sitio público
 apps/admin        Vite SPA — panel privado
 packages/ui       Tokens de diseño (CSS), fuentes, componentes compartidos básicos
 packages/core     Tipos de dominio + interfaces de repositorios y pagos + implementación mock
@@ -102,7 +102,7 @@ En esta etapa solo existe la implementación **mock**: datos de ejemplo en memor
 
 ### Etapa 0 — Fundaciones
 
-- Migrar `apps/web` a React Router v7 framework mode, con prerender configurado.
+- Migrar `apps/web` a React Router v8 framework mode, con prerender configurado.
 - Corregir la marca visible a "El Jardín de mis Amores".
 - Crear `packages/ui` (tokens, fuentes autohosteadas, reset, motion) y `packages/core` (tipos, interfaces, mocks con datos de ejemplo realistas).
 - Ajustar CI para que construya los paquetes nuevos.

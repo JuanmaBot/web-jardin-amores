@@ -21,4 +21,6 @@
 
 Reglas Cursor: `.cursor/rules/jardin-amores-web.mdc`, `.cursor/rules/design-workflow.mdc`.
 
-Motion tokens: `apps/web/src/styles/motion.css`.
+Tokens de diseño (color, tipografía, curvas): `packages/ui/src/theme.css`. Animaciones de la web: `apps/web/app/app.css`.
+
+Estado actual: demo visual. Los datos son de ejemplo (`packages/core`) y se guardan en el navegador; ver `docs/pendientes-cliente.md`.

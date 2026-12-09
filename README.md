@@ -1,58 +1,50 @@
-# Jardín Amores
+# El Jardín de mis Amores
 
-Monorepo para el sitio de un cementerio de mascotas.
+Monorepo del sitio de El Jardín de mis Amores, parque cementerio ecológico para mascotas en Río Tala, San Pedro.
 
-| App | Carpeta | Uso |
+**Estado actual: demo visual.** El diseño y los recorridos están completos, pero los datos son de ejemplo y se guardan en el navegador. No hay base de datos ni cobros reales todavía. Lo que falta definir con el cliente está en [`docs/pendientes-cliente.md`](docs/pendientes-cliente.md) y el plan completo en [`docs/plan-implementacion.md`](docs/plan-implementacion.md).
+
+| App | Carpeta | Qué es |
 | --- | --- | --- |
-| **Web (pública)** | `apps/web` | Sitio para familias y visitantes |
-| **Admin (privada)** | `apps/admin` | Panel interno con login (Supabase Auth) |
+| Web pública | `apps/web` | Sitio para las familias. React Router v8 en modo framework, con SSR y páginas prerenderizadas |
+| Admin | `apps/admin` | Panel interno: órdenes, precios y homenajes. SPA con Vite |
 
-Paquete compartido: `packages/supabase` (cliente Supabase).
-
-## Requisitos
-
-- Node.js 20+
-- Proyecto en [Supabase](https://supabase.com) (cuando lo tengan)
-
-## Configuración
-
-1. `npm install` en la raíz del repo.
-2. Copiá `.env.example` a `apps/web/.env` y `apps/admin/.env` (mismas variables).
-3. Completá `VITE_SUPABASE_URL` y `VITE_SUPABASE_ANON_KEY` desde el dashboard de Supabase.
-
-En Supabase, creá usuarios de admin con email/contraseña (Authentication → Users) para ingresar al panel.
+| Paquete | Qué tiene |
+| --- | --- |
+| `packages/ui` | Sistema de diseño: tokens (`theme.css`), botones, campos de formulario y marca |
+| `packages/core` | Datos de ejemplo, tipos y formato de precios y fechas |
+| `packages/supabase` | Cliente de Supabase, listo para cuando haya proyecto |
 
 ## Desarrollo
 
+Requiere Node.js 22 o superior.
+
 ```bash
+npm install
 npm run dev:web      # http://localhost:5173
-npm run dev:admin    # http://localhost:5174 (puerto alternativo si 5173 está ocupado)
+npm run dev:admin    # http://localhost:5174
 ```
+
+No hace falta configurar nada para la demo. Al panel se entra con cualquier email y contraseña.
 
 ## Scripts
 
-- `npm run lint` — ESLint en todo el monorepo
-- `npm run build` — build de producción de ambas apps
+- `npm run lint`: ESLint en todo el monorepo
+- `npm run build`: build de producción de las dos apps
+- `npm run start:web`: sirve el build de la web
+- `node scripts/optimize-images.mjs`: regenera las fotos optimizadas a partir de los originales
 
-## CI
+GitHub Actions corre `lint` y `build` en cada push y PR a `main`.
 
-GitHub Actions (`.github/workflows/ci.yml`): `lint` y `build` en cada push/PR a `main`.
+## Modo demo
 
-## Skills de diseño (Cursor)
+- La web y el panel leen los datos de `packages/core` y guardan los cambios en `localStorage`.
+- Cada app corre en su propio origen, así que no comparten esos cambios: una orden creada en la web no aparece en el panel, y un precio editado en el panel no cambia en la web.
+- El pago es una pantalla simulada (`/pago-simulado`) en el lugar donde va a ir el checkout de Mercado Pago.
+- El login del panel no protege nada hasta que se conecte Supabase. Cuando existan `VITE_SUPABASE_URL` y `VITE_SUPABASE_ANON_KEY` (ver `.env.example`), el panel pasa a pedir un usuario real de Supabase Auth.
 
-En `.agents/skills/` (ver también `AGENTS.md`):
+## Diseño
 
-| Skill | Rol |
-| --- | --- |
-| frontend-design | Dirección visual |
-| effective-ui-design | Accesibilidad, layout, SEO |
-| emil-design-eng | Transiciones y microinteracciones |
-| web-design-guidelines | Auditoría pre-launch (Vercel) |
-| visual-qa-testing / verifying-in-browser | QA en browser integrado |
-| responsive-testing | Móvil, tablet, desktop |
-
-Reglas: `.cursor/rules/jardin-amores-web.mdc`, `.cursor/rules/design-workflow.mdc`.
-
-Tokens de motion: `apps/web/src/styles/motion.css`.
-
-Reiniciá Cursor para ver las skills en **Customize → Skills**. Invocalas con `/` en el chat.
+- Tokens de color, tipografía y curvas: `packages/ui/src/theme.css`
+- Animaciones de la web: `apps/web/app/app.css`
+- Skills de diseño para agentes en `.agents/skills/` (ver `AGENTS.md`) y reglas en `.cursor/rules/`

@@ -40,7 +40,7 @@ export default function Planes() {
   return (
     <>
       <section className="relative isolate overflow-hidden bg-bosque text-papel">
-        <div className="grano absolute inset-0 -z-10">
+        <div className="grano absolute inset-x-0 bottom-0 -z-10 h-[27rem] md:inset-0 md:h-auto">
           <Foto
             name="campo-atardecer"
             widths={[800, 1400]}
@@ -49,11 +49,11 @@ export default function Planes() {
             height={788}
             priority
             alt=""
-            className="object-[70%_60%]"
+            className="object-[72%_100%] md:object-[70%_60%]"
           />
-          <div className="absolute inset-0 bg-linear-to-r from-bosque/90 via-bosque/55 to-bosque/10" />
+          <div className="absolute inset-0 bg-linear-to-b from-bosque via-bosque/45 via-40% to-bosque/0 md:bg-linear-to-r md:from-bosque/90 md:via-bosque/55 md:via-50% md:to-bosque/10" />
         </div>
-        <div className="pagina pb-24 pt-40 lg:pb-40 lg:pt-56">
+        <div className="pagina pb-72 pt-36 md:pb-24 md:pt-40 lg:pb-40 lg:pt-56">
           <p className="inline-flex rounded-full border border-papel/50 px-4 py-1.5 text-small font-semibold">
             Próximamente
           </p>

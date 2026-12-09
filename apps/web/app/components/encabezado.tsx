@@ -12,10 +12,15 @@ const NAV = [
   { to: '/contacto', label: 'Contacto' },
 ]
 
+/** Páginas cuya portada es una foto oscura a sangre. */
+const PORTADAS_OSCURAS = ['/planes-previsionales']
+
 export function Encabezado() {
   const [scrolled, setScrolled] = useState(false)
   const menu = useRef<HTMLDialogElement>(null)
   const location = useLocation()
+  // Sobre una portada oscura, el encabezado va en claro hasta que se hace scroll.
+  const sobreOscuro = PORTADAS_OSCURAS.includes(location.pathname) && !scrolled
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 24)
@@ -33,7 +38,8 @@ export function Encabezado() {
     <header
       data-scrolled={scrolled}
       className={cx(
-        'fixed inset-x-0 top-0 z-40 transition-[background-color,box-shadow] duration-300',
+        'fixed inset-x-0 top-0 z-40 transition-[background-color,box-shadow,color] duration-300',
+        sobreOscuro ? 'text-papel' : 'text-bosque',
         'data-[scrolled=true]:bg-papel/85 data-[scrolled=true]:shadow-[0_1px_0_0_var(--color-borde-suave)] data-[scrolled=true]:backdrop-blur-md',
       )}
     >
@@ -48,7 +54,7 @@ export function Encabezado() {
           to="/"
           viewTransition
           aria-label={`${site.name}, ir al inicio`}
-          className="-ml-1 rounded-lg p-1 text-bosque no-underline"
+          className="-ml-1 rounded-lg p-1 text-inherit no-underline"
         >
           <Wordmark />
         </Link>
@@ -62,8 +68,8 @@ export function Encabezado() {
                   viewTransition
                   className={({ isActive }) =>
                     cx(
-                      'relative flex min-h-12 items-center px-4 text-ui font-semibold text-bosque no-underline',
-                      'after:absolute after:inset-x-4 after:bottom-2.5 after:h-px after:origin-left after:bg-bosque after:transition-transform after:duration-300 after:ease-out',
+                      'relative flex min-h-12 items-center px-4 text-ui font-semibold text-inherit no-underline',
+                      'after:absolute after:inset-x-4 after:bottom-2.5 after:h-px after:origin-left after:bg-current after:transition-transform after:duration-300 after:ease-out',
                       isActive
                         ? 'after:scale-x-100'
                         : 'after:scale-x-0 [@media(hover:hover)]:hover:after:scale-x-100',
@@ -83,7 +89,10 @@ export function Encabezado() {
               href={whatsappUrl('Hola, quiero hacer una consulta.')}
               target="_blank"
               rel="noreferrer"
-              className={buttonStyles({ variant: 'secondary', size: 'sm' })}
+              className={buttonStyles({
+                variant: sobreOscuro ? 'onDark' : 'secondary',
+                size: 'sm',
+              })}
             >
               <IconoWhatsApp />
               Escribinos
@@ -92,7 +101,7 @@ export function Encabezado() {
           <button
             type="button"
             onClick={() => menu.current?.showModal()}
-            className="-mr-2 inline-flex h-12 w-12 items-center justify-center rounded-full text-bosque lg:hidden"
+            className="-mr-2 inline-flex h-12 w-12 items-center justify-center rounded-full text-inherit lg:hidden"
             aria-label="Abrir el menú"
           >
             <IconoMenu width="1.75em" height="1.75em" />

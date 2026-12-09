@@ -10,7 +10,7 @@ Orden sugerido al crear o cambiar UI:
 
 1. **frontend-design** — plan breve: paleta (hex), tipografías, jerarquía de secciones; evitar defaults genéricos.
 2. **effective-ui-design** — implementar con grid 8pt, contraste WCAG AA, tipografía fluida, meta/SEO.
-3. **emil-design-eng** — motion solo donde suma (hero ocasional, CTAs, cards); sin animar nav repetitiva; usar tokens en `src/styles/motion.css`; tablas Before/After al revisar.
+3. **emil-design-eng** — motion solo donde suma (hero ocasional, CTAs, cards); sin animar nav repetitiva; usar tokens de `packages/ui/src/theme.css` y las animaciones de `app/app.css`; tablas Before/After al revisar.
 4. **verifying-in-browser** / **visual-qa-testing** — dev server, browser MCP, consola sin errores, capturas en mobile y desktop.
 5. **responsive-testing** — 375px, 768px, 1280px como mínimo antes de dar por cerrado.
 6. **web-design-guidelines** — auditoría final de accesibilidad, UX y performance antes de merge.

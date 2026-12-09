@@ -13,5 +13,5 @@ alwaysApply: false
 - Layout: amplio respiro, secciones claras (servicios, el lugar, cómo llegar, contacto); mobile-first.
 - Accesibilidad y SEO: seguir effective-ui-design (contraste WCAG AA, meta description, títulos jerárquicos).
 - Dirección visual distintiva: aplicar frontend-design antes de implementar (plan de color, tipo y layout en 2 pasos).
-- Motion (emil-design-eng): entrada suave solo en hero y bloques destacados; hovers discretos en CTAs; respetar `prefers-reduced-motion`; tokens en `apps/web/src/styles/motion.css` — nada de animar menú o scroll infinito.
+- Motion (emil-design-eng): entrada suave solo en hero y bloques destacados; hovers discretos en CTAs; respetar `prefers-reduced-motion`; tokens en `packages/ui/src/theme.css` y animaciones en `apps/web/app/app.css` — nada de animar menú o scroll infinito.
 - Cierre: verifying-in-browser + responsive-testing + web-design-guidelines antes de merge (ver `design-workflow.mdc`).
