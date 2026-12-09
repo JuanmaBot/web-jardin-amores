@@ -1,0 +1,155 @@
+/*
+ * Sistema de diseño de El Jardín de mis Amores.
+ * Dirección "jardín editorial": papel crema, verde bosque, salvia y un único
+ * acento terracota. Fraunces para titulares, Source Sans 3 para texto.
+ */
+@import '@fontsource-variable/fraunces/full.css';
+@import '@fontsource-variable/fraunces/full-italic.css';
+@import '@fontsource-variable/source-sans-3/wght.css';
+
+@theme {
+  /* Color: paleta cerrada. Se anula la de Tailwind para no salirse de ella. */
+  --color-*: initial;
+  --color-papel: oklch(96% 0.022 92);
+  --color-papel-hondo: oklch(92.5% 0.03 95);
+  --color-salvia-clara: oklch(90% 0.035 130);
+  --color-salvia: oklch(80% 0.05 135);
+  --color-musgo: oklch(45% 0.065 138);
+  --color-bosque: oklch(30% 0.05 158);
+  --color-tinta: oklch(24% 0.035 160);
+  --color-tinta-suave: oklch(42% 0.03 150);
+  --color-terracota: oklch(50% 0.13 42);
+  --color-terracota-hondo: oklch(43% 0.12 40);
+  --color-fruto: oklch(78% 0.13 78);
+  --color-borde: oklch(56% 0.035 140);
+  --color-borde-suave: oklch(85% 0.03 115);
+  --color-error: oklch(45% 0.16 27);
+  --color-blanco: oklch(99% 0.006 92);
+
+  --font-display: 'Fraunces Variable', 'Iowan Old Style', 'Palatino Linotype', Georgia, serif;
+  --font-sans: 'Source Sans 3 Variable', 'Segoe UI', system-ui, sans-serif;
+
+  /* Escala tipográfica fluida. */
+  --text-display: clamp(2.75rem, 1.35rem + 6.2vw, 6.5rem);
+  --text-display--line-height: 0.98;
+  --text-display--letter-spacing: -0.03em;
+  --text-h1: clamp(2.375rem, 1.6rem + 3.4vw, 4.25rem);
+  --text-h1--line-height: 1.04;
+  --text-h1--letter-spacing: -0.025em;
+  --text-h2: clamp(1.875rem, 1.4rem + 2.1vw, 3rem);
+  --text-h2--line-height: 1.1;
+  --text-h2--letter-spacing: -0.02em;
+  --text-h3: clamp(1.375rem, 1.25rem + 0.6vw, 1.75rem);
+  --text-h3--line-height: 1.2;
+  --text-h3--letter-spacing: -0.01em;
+  --text-lead: clamp(1.1875rem, 1.1rem + 0.5vw, 1.4375rem);
+  --text-lead--line-height: 1.5;
+  --text-body: clamp(1.0625rem, 1.02rem + 0.2vw, 1.1875rem);
+  --text-body--line-height: 1.6;
+  --text-ui: 1rem;
+  --text-ui--line-height: 1.4;
+  --text-small: 0.9375rem;
+  --text-small--line-height: 1.45;
+
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+  --ease-sereno: cubic-bezier(0.16, 1, 0.3, 1);
+
+  --radius-arco: 999px 999px 0.75rem 0.75rem;
+
+  --shadow-suave: 0 1px 2px oklch(30% 0.05 158 / 0.06), 0 12px 32px -12px oklch(30% 0.05 158 / 0.18);
+}
+
+@layer base {
+  html {
+    background: var(--color-papel);
+    color: var(--color-tinta);
+    font-family: var(--font-sans);
+    font-size: 100%;
+    -webkit-text-size-adjust: 100%;
+    text-rendering: optimizeLegibility;
+    -webkit-font-smoothing: antialiased;
+    scroll-padding-top: 6rem;
+  }
+
+  body {
+    font-size: var(--text-body);
+    line-height: var(--text-body--line-height);
+    min-height: 100dvh;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4 {
+    font-family: var(--font-display);
+    font-weight: 380;
+    font-variation-settings: 'SOFT' 60, 'WONK' 0;
+    font-optical-sizing: auto;
+    color: var(--color-bosque);
+    text-wrap: balance;
+  }
+
+  p {
+    text-wrap: pretty;
+  }
+
+  a {
+    color: inherit;
+    text-decoration-thickness: 0.06em;
+    text-underline-offset: 0.2em;
+  }
+
+  ::selection {
+    background: var(--color-salvia);
+    color: var(--color-tinta);
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-bosque);
+    outline-offset: 3px;
+    border-radius: 2px;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      animation-delay: 0ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+      scroll-behavior: auto !important;
+    }
+  }
+}
+
+/* Tipografía de titulares fuera de h1–h4 (cifras, citas). */
+@utility display {
+  font-family: var(--font-display);
+  font-weight: 380;
+  font-variation-settings: 'SOFT' 60, 'WONK' 0;
+  font-optical-sizing: auto;
+}
+
+/* Enlace de texto: subrayado fino que se afirma al pasar el cursor. */
+@utility enlace {
+  color: var(--color-bosque);
+  text-decoration-line: underline;
+  text-decoration-color: color-mix(in oklch, currentColor 45%, transparent);
+  transition: text-decoration-color 160ms ease;
+
+  @media (hover: hover) and (pointer: fine) {
+    &:hover {
+      text-decoration-color: currentColor;
+    }
+  }
+}
+
+/* Contenedor de página con márgenes fluidos. */
+@utility pagina {
+  width: 100%;
+  max-width: 82rem;
+  margin-inline: auto;
+  padding-inline: clamp(1.25rem, 0.5rem + 3.5vw, 4rem);
+}

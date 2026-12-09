@@ -1,0 +1,17 @@
+{
+  "name": "@jardin-amores/ui",
+  "private": true,
+  "version": "0.0.0",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts",
+    "./theme.css": "./src/theme.css"
+  },
+  "dependencies": {
+    "@fontsource-variable/fraunces": "^5.2.0",
+    "@fontsource-variable/source-sans-3": "^5.2.0"
+  },
+  "peerDependencies": {
+    "react": "^19.0.0"
+  }
+}

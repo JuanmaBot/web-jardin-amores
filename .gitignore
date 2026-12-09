@@ -1,6 +1,8 @@
 node_modules
 dist
 dist-ssr
+build
+.react-router
 *.local
 .env
 .env.*
@@ -10,3 +12,4 @@ dist-ssr
 coverage
 .vite
 .turbo
+*.tsbuildinfo
