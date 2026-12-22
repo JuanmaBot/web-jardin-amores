@@ -1,23 +1,30 @@
-import { useState, type FormEvent } from 'react'
-import { formatPrice, services } from '@jardin-amores/core'
+import { useEffect, useState, type FormEvent } from 'react'
+import { formatPrice, type Service } from '@jardin-amores/core'
 import { Button, TextAreaField, TextField } from '@jardin-amores/ui'
+import { useRepoOutlet } from '../data/context'
 
 export function Services() {
+  const { repos, reload } = useRepoOutlet()
   const [savedId, setSavedId] = useState<string | null>(null)
-  const list = services.list({ includeInactive: true })
+  const [list, setList] = useState<Service[]>([])
 
-  function save(id: string, event: FormEvent<HTMLFormElement>) {
+  useEffect(() => {
+    void repos.services.list({ includeInactive: true }).then(setList)
+  }, [repos])
+
+  async function save(id: string, event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
     const form = new FormData(event.currentTarget)
     const price = Number(String(form.get('price')).replace(/\D/g, ''))
     if (!price) return
-    services.update(id, {
+    await repos.services.update(id, {
       name: String(form.get('name')).trim(),
       summary: String(form.get('summary')).trim(),
       price,
       active: form.get('active') === 'on',
     })
     setSavedId(id)
+    reload()
   }
 
   return (
@@ -32,7 +39,7 @@ export function Services() {
         {list.map((service) => (
           <form
             key={service.id}
-            onSubmit={(event) => save(service.id, event)}
+            onSubmit={(event) => void save(service.id, event)}
             className="rounded-xl border border-borde-suave bg-blanco p-6"
           >
             <div className="grid gap-5 lg:grid-cols-[1fr_12rem]">

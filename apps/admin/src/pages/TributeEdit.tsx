@@ -1,9 +1,10 @@
-import { useState, type ChangeEvent, type FormEvent } from 'react'
+import { useEffect, useState, type ChangeEvent, type FormEvent } from 'react'
 import { Link, useNavigate, useParams } from 'react-router'
-import { tributes, type TributePhoto } from '@jardin-amores/core'
+import { type Tribute, type TributePhoto } from '@jardin-amores/core'
 import { Button, TextAreaField, TextField } from '@jardin-amores/ui'
+import { useRepoOutlet } from '../data/context'
 
-/** Reduce la foto en el navegador para que entre en el almacenamiento de demo. */
+/** Reduce la foto en el navegador para almacenamiento en demo o path en Supabase. */
 async function resizePhoto(file: File): Promise<string> {
   const bitmap = await createImageBitmap(file)
   const scale = Math.min(1, 900 / Math.max(bitmap.width, bitmap.height))
@@ -17,9 +18,24 @@ async function resizePhoto(file: File): Promise<string> {
 export function TributeEdit() {
   const { id } = useParams()
   const navigate = useNavigate()
-  const existing = id ? tributes.get(id) : undefined
-  const [photos, setPhotos] = useState<TributePhoto[]>(existing?.photos ?? [])
+  const { repos, reload } = useRepoOutlet()
+  const [existing, setExisting] = useState<Tribute | null | undefined>(
+    id ? undefined : null,
+  )
+  const [photos, setPhotos] = useState<TributePhoto[]>([])
   const [error, setError] = useState<string | null>(null)
+
+  useEffect(() => {
+    if (!id) return
+    void repos.tributes.get(id).then((tribute) => {
+      setExisting(tribute ?? null)
+      setPhotos(tribute?.photos ?? [])
+    })
+  }, [id, repos])
+
+  if (id && existing === undefined) {
+    return <p className="text-tinta-suave">Cargando homenaje…</p>
+  }
 
   if (id && !existing) {
     return (
@@ -44,14 +60,14 @@ export function TributeEdit() {
     }
   }
 
-  function onSubmit(event: FormEvent<HTMLFormElement>) {
+  async function onSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
     const form = new FormData(event.currentTarget)
     const text = (name: string) => String(form.get(name) ?? '').trim()
     const year = (name: string) => Number(text(name)) || null
     const petName = text('petName')
     try {
-      tributes.save({
+      await repos.tributes.save({
         id: existing?.id,
         petName,
         species: text('species'),
@@ -71,6 +87,7 @@ export function TributeEdit() {
         featured: form.get('featured') === 'on',
         orderId: existing?.orderId ?? null,
       })
+      reload()
       navigate('/homenajes')
     } catch {
       setError(
@@ -82,8 +99,11 @@ export function TributeEdit() {
   function remove() {
     if (!existing) return
     if (!window.confirm(`¿Borrar el homenaje de ${existing.petName}? No se puede deshacer.`)) return
-    tributes.remove(existing.id)
-    navigate('/homenajes')
+    void (async () => {
+      await repos.tributes.remove(existing.id)
+      reload()
+      navigate('/homenajes')
+    })()
   }
 
   return (
@@ -97,7 +117,11 @@ export function TributeEdit() {
         {existing ? `Homenaje de ${existing.petName}` : 'Cargar un homenaje'}
       </h1>
 
-      <form onSubmit={onSubmit} className="mt-8 grid gap-8 lg:grid-cols-[14rem_1fr]">
+      <form
+        key={existing?.id ?? 'new'}
+        onSubmit={(event) => void onSubmit(event)}
+        className="mt-8 grid gap-8 lg:grid-cols-[14rem_1fr]"
+      >
         <div>
           <div className="aspect-[3/4] overflow-hidden rounded-arco bg-salvia-clara">
             {photos[0] && (
@@ -204,7 +228,7 @@ export function TributeEdit() {
               {existing ? 'Guardar cambios' : 'Guardar homenaje'}
             </Button>
             {existing && (
-              <Button variant="quiet" onClick={remove} className="ml-auto text-error">
+              <Button type="button" variant="quiet" onClick={remove} className="ml-auto text-error">
                 Borrar homenaje
               </Button>
             )}

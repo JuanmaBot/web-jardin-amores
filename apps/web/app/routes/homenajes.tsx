@@ -1,4 +1,4 @@
-import { tributes } from '@jardin-amores/core'
+import { getRepositories } from '@jardin-amores/core'
 import { cx } from '@jardin-amores/ui'
 import { CabeceraPagina } from '~/components/cabecera-pagina'
 import { CierreContacto } from '~/components/cierre-contacto'
@@ -6,8 +6,9 @@ import { HomenajeTarjeta } from '~/components/homenaje-tarjeta'
 import { seo } from '~/seo'
 import type { Route } from './+types/homenajes'
 
-export function loader() {
-  return { tributes: tributes.list() }
+export async function loader() {
+  const repos = await getRepositories()
+  return { tributes: await repos.tributes.list() }
 }
 
 export function meta() {

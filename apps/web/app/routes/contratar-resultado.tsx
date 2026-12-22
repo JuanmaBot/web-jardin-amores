@@ -1,7 +1,7 @@
 import { Link } from 'react-router'
 import {
   formatPrice,
-  orders,
+  getRepositories,
   site,
   whatsappUrl,
   type PaymentStatus,
@@ -17,12 +17,15 @@ export function meta() {
   ]
 }
 
-export function clientLoader({ request }: Route.ClientLoaderArgs) {
+export async function clientLoader({ request }: Route.ClientLoaderArgs) {
   const params = new URL(request.url).searchParams
   const estado = params.get('estado')
   const status: PaymentStatus =
     estado === 'approved' || estado === 'pending' ? estado : 'rejected'
-  return { order: orders.get(params.get('orden') ?? '') ?? null, status }
+  const repos = await getRepositories()
+  const id = params.get('orden') ?? ''
+  const order = id ? await repos.orders.get(id) : undefined
+  return { order: order ?? null, status }
 }
 clientLoader.hydrate = true as const
 

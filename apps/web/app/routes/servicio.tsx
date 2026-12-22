@@ -1,7 +1,7 @@
 import { data, Link } from 'react-router'
 import {
   formatPrice,
-  services,
+  getRepositories,
   site,
   siteUrl,
   whatsappUrl,
@@ -28,12 +28,14 @@ const FOTOS: Record<string, { name: string; alt: string }> = {
   },
 }
 
-export function loader({ params }: Route.LoaderArgs) {
-  const service = services.getBySlug(params.slug)
+export async function loader({ params }: Route.LoaderArgs) {
+  const repos = await getRepositories()
+  const service = await repos.services.getBySlug(params.slug)
   if (!service) throw data(null, { status: 404 })
+  const all = await repos.services.list()
   return {
     service,
-    others: services.list().filter((item) => item.id !== service.id),
+    others: all.filter((item) => item.id !== service.id),
   }
 }
 

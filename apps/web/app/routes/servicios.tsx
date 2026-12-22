@@ -1,4 +1,4 @@
-import { services, whatsappUrl } from '@jardin-amores/core'
+import { getRepositories, whatsappUrl } from '@jardin-amores/core'
 import { CabeceraPagina } from '~/components/cabecera-pagina'
 import { CierreContacto } from '~/components/cierre-contacto'
 import { Rama } from '~/components/rama'
@@ -6,8 +6,9 @@ import { ServiciosLista } from '~/components/servicios-lista'
 import { seo } from '~/seo'
 import type { Route } from './+types/servicios'
 
-export function loader() {
-  return { services: services.list() }
+export async function loader() {
+  const repos = await getRepositories()
+  return { services: await repos.services.list() }
 }
 
 export function meta() {

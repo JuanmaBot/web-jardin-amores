@@ -1,6 +1,6 @@
 import { useState, type FormEvent } from 'react'
 import { data, Link, useNavigate } from 'react-router'
-import { formatPrice, orders, services } from '@jardin-amores/core'
+import { formatPrice, getRepositories } from '@jardin-amores/core'
 import {
   Button,
   SelectField,
@@ -10,8 +10,9 @@ import {
 import { seo } from '~/seo'
 import type { Route } from './+types/contratar'
 
-export function loader({ params }: Route.LoaderArgs) {
-  const service = services.getBySlug(params.servicio)
+export async function loader({ params }: Route.LoaderArgs) {
+  const repos = await getRepositories()
+  const service = await repos.services.getBySlug(params.servicio)
   if (!service) throw data(null, { status: 404 })
   return { service }
 }
@@ -35,23 +36,28 @@ export default function Contratar({ loaderData }: Route.ComponentProps) {
   const [pickup, setPickup] = useState(true)
   const [sending, setSending] = useState(false)
 
-  function onSubmit(event: FormEvent<HTMLFormElement>) {
+  async function onSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
     const form = new FormData(event.currentTarget)
     const text = (name: string) => String(form.get(name) ?? '').trim()
     setSending(true)
-    const order = orders.create({
-      serviceId: service.id,
-      customer: {
-        name: text('name'),
-        email: text('email'),
-        phone: text('phone'),
-      },
-      pet: { name: text('petName'), species: text('species') },
-      pickup: { needed: pickup, locality: pickup ? text('locality') : '' },
-      notes: text('notes'),
-    })
-    navigate(`/pago-simulado?orden=${order.id}`)
+    try {
+      const repos = await getRepositories()
+      const order = await repos.orders.create({
+        serviceId: service.id,
+        customer: {
+          name: text('name'),
+          email: text('email'),
+          phone: text('phone'),
+        },
+        pet: { name: text('petName'), species: text('species') },
+        pickup: { needed: pickup, locality: pickup ? text('locality') : '' },
+        notes: text('notes'),
+      })
+      navigate(`/pago-simulado?orden=${order.id}`)
+    } finally {
+      setSending(false)
+    }
   }
 
   return (

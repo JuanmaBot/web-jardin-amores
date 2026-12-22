@@ -2,10 +2,9 @@ import type { CSSProperties } from 'react'
 import { Link } from 'react-router'
 import {
   faqs,
-  services,
+  getRepositories,
   site,
   siteUrl,
-  tributes,
   whatsappUrl,
 } from '@jardin-amores/core'
 import { buttonStyles } from '@jardin-amores/ui'
@@ -20,10 +19,15 @@ import { ServiciosLista } from '~/components/servicios-lista'
 import { seo } from '~/seo'
 import type { Route } from './+types/home'
 
-export function loader() {
+export async function loader() {
+  const repos = await getRepositories()
+  const [serviceList, tributeList] = await Promise.all([
+    repos.services.list(),
+    repos.tributes.list(),
+  ])
   return {
-    services: services.list(),
-    tributes: tributes.list().filter((tribute) => tribute.featured).slice(0, 3),
+    services: serviceList,
+    tributes: tributeList.filter((tribute) => tribute.featured).slice(0, 3),
     faqs: faqs.slice(0, 4),
   }
 }

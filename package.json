@@ -13,7 +13,13 @@
     "build": "npm run build -w @jardin-amores/web && npm run build -w @jardin-amores/admin",
     "lint": "eslint .",
     "start:web": "npm run start -w @jardin-amores/web",
-    "preview:admin": "npm run preview -w @jardin-amores/admin"
+    "preview:admin": "npm run preview -w @jardin-amores/admin",
+    "supabase:start": "supabase start",
+    "supabase:stop": "supabase stop",
+    "supabase:status": "supabase status",
+    "supabase:reset": "supabase db reset",
+    "supabase:types": "supabase gen types typescript --local > packages/supabase/src/database.types.ts",
+    "env:local": "node scripts/sync-local-env.mjs"
   },
   "devDependencies": {
     "@eslint/js": "^9.39.1",
@@ -23,6 +29,7 @@
     "eslint-plugin-react-refresh": "^0.4.24",
     "globals": "^16.5.0",
     "sharp": "^0.35.6",
+    "supabase": "^3.7.0",
     "typescript-eslint": "^8.46.4"
   }
 }

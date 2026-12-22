@@ -1,17 +1,24 @@
-import { useReducer } from 'react'
+import { useEffect, useState } from 'react'
 import { Link } from 'react-router'
-import { tributes, tributeYears } from '@jardin-amores/core'
+import { tributeYears, type Tribute } from '@jardin-amores/core'
 import { buttonStyles } from '@jardin-amores/ui'
+import { useRepoOutlet } from '../data/context'
 
 export function Tributes() {
-  const [, refresh] = useReducer((count: number) => count + 1, 0)
-  const list = tributes.list({ includeUnpublished: true })
+  const { repos, reload } = useRepoOutlet()
+  const [list, setList] = useState<Tribute[]>([])
 
-  function toggle(id: string, field: 'published' | 'featured') {
-    const tribute = tributes.get(id)
+  useEffect(() => {
+    void repos.tributes.list({ includeUnpublished: true }).then(setList)
+  }, [repos])
+
+  async function toggle(id: string, field: 'published' | 'featured') {
+    const tribute = await repos.tributes.get(id)
     if (!tribute) return
-    tributes.save({ ...tribute, [field]: !tribute[field] })
-    refresh()
+    await repos.tributes.save({ ...tribute, [field]: !tribute[field] })
+    const next = await repos.tributes.list({ includeUnpublished: true })
+    setList(next)
+    reload()
   }
 
   return (
@@ -64,7 +71,7 @@ export function Tributes() {
                 <input
                   type="checkbox"
                   checked={tribute.published}
-                  onChange={() => toggle(tribute.id, 'published')}
+                  onChange={() => void toggle(tribute.id, 'published')}
                   className="h-5 w-5 accent-bosque"
                 />
                 Publicado
@@ -73,7 +80,7 @@ export function Tributes() {
                 <input
                   type="checkbox"
                   checked={tribute.featured}
-                  onChange={() => toggle(tribute.id, 'featured')}
+                  onChange={() => void toggle(tribute.id, 'featured')}
                   className="h-5 w-5 accent-bosque"
                 />
                 En la portada

@@ -1,7 +1,7 @@
 import { Link, useNavigate } from 'react-router'
 import {
   formatPrice,
-  orders,
+  getRepositories,
   site,
   type PaymentStatus,
 } from '@jardin-amores/core'
@@ -16,9 +16,11 @@ export function meta() {
   return [{ title: 'Pago simulado' }, { name: 'robots', content: 'noindex' }]
 }
 
-export function clientLoader({ request }: Route.ClientLoaderArgs) {
+export async function clientLoader({ request }: Route.ClientLoaderArgs) {
   const id = new URL(request.url).searchParams.get('orden') ?? ''
-  return { order: orders.get(id) ?? null }
+  const repos = await getRepositories()
+  const order = id ? await repos.orders.get(id) : undefined
+  return { order: order ?? null }
 }
 clientLoader.hydrate = true as const
 
@@ -43,13 +45,16 @@ export default function PagoSimulado({ loaderData }: Route.ComponentProps) {
 
   function finish(status: PaymentStatus) {
     if (!order) return
-    if (status === 'approved') {
-      orders.update(order.id, {
-        status: 'pagada',
-        paymentId: `demo-${Date.now().toString(36)}`,
-      })
-    }
-    navigate(`/contratar/resultado?orden=${order.id}&estado=${status}`)
+    void (async () => {
+      if (status === 'approved') {
+        const repos = await getRepositories()
+        await repos.orders.update(order.id, {
+          status: 'pagada',
+          paymentId: `demo-${Date.now().toString(36)}`,
+        })
+      }
+      navigate(`/contratar/resultado?orden=${order.id}&estado=${status}`)
+    })()
   }
 
   return (

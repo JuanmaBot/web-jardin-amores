@@ -2,7 +2,7 @@
 
 Monorepo del sitio de El Jardín de mis Amores, parque cementerio ecológico para mascotas en Río Tala, San Pedro.
 
-**Estado actual: demo visual.** El diseño y los recorridos están completos, pero los datos son de ejemplo y se guardan en el navegador. No hay base de datos ni cobros reales todavía. Lo que falta definir con el cliente está en [`docs/pendientes-cliente.md`](docs/pendientes-cliente.md) y el plan completo en [`docs/plan-implementacion.md`](docs/plan-implementacion.md).
+**Estado actual:** diseño listo; **datos en Supabase local** (Postgres + Auth + RLS) con fallback `VITE_DATA_SOURCE=mock` si hace falta. Mercado Pago y emails siguen simulados. Pendientes con el cliente: [`docs/pendientes-cliente.md`](docs/pendientes-cliente.md). Plan: [`docs/plan-implementacion.md`](docs/plan-implementacion.md).
 
 | App | Carpeta | Qué es |
 | --- | --- | --- |
@@ -21,11 +21,13 @@ Requiere Node.js 22 o superior.
 
 ```bash
 npm install
-npm run dev:web      # http://localhost:5173
-npm run dev:admin    # http://localhost:5174
+npm run supabase:start
+npm run env:local        # apps/web/.env y apps/admin/.env
+npm run dev:web          # http://localhost:5173
+npm run dev:admin        # http://localhost:5174
 ```
 
-No hace falta configurar nada para la demo. Al panel se entra con cualquier email y contraseña.
+Panel local: **admin@jardin.local** / **localdev-admin** (ver [`docs/supabase-local.md`](docs/supabase-local.md)). Sin Supabase ni `.env`, `VITE_DATA_SOURCE=mock` sigue permitiendo demo con cualquier usuario.
 
 ## Scripts
 

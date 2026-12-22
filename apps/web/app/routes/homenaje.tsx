@@ -1,21 +1,20 @@
 import { useState } from 'react'
 import { data, Link } from 'react-router'
-import { siteUrl, tributes, tributeYears } from '@jardin-amores/core'
+import { getRepositories, siteUrl, tributeYears } from '@jardin-amores/core'
 import { Button, buttonStyles, TalaMark } from '@jardin-amores/ui'
 import { HomenajeTarjeta } from '~/components/homenaje-tarjeta'
 import { IconoWhatsApp } from '~/components/iconos'
 import { seo } from '~/seo'
 import type { Route } from './+types/homenaje'
 
-export function loader({ params }: Route.LoaderArgs) {
-  const tribute = tributes.getBySlug(params.slug)
+export async function loader({ params }: Route.LoaderArgs) {
+  const repos = await getRepositories()
+  const tribute = await repos.tributes.getBySlug(params.slug)
   if (!tribute) throw data(null, { status: 404 })
+  const all = await repos.tributes.list()
   return {
     tribute,
-    others: tributes
-      .list()
-      .filter((item) => item.id !== tribute.id)
-      .slice(0, 3),
+    others: all.filter((item) => item.id !== tribute.id).slice(0, 3),
   }
 }
 
