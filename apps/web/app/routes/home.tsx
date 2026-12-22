@@ -1,6 +1,11 @@
 import type { CSSProperties } from 'react'
 import { Link } from 'react-router'
-import { getRepositories, site, siteUrl } from '@jardin-amores/core'
+import {
+  defaultSiteSettings,
+  getRepositories,
+  site,
+  siteUrl,
+} from '@jardin-amores/core'
 import { fetchSiteSettings, useSiteContact } from '~/site-contact'
 import { buttonStyles } from '@jardin-amores/ui'
 import { CierreContacto } from '~/components/cierre-contacto'
@@ -15,25 +20,34 @@ import { seo } from '~/seo'
 import type { Route } from './+types/home'
 
 export async function loader() {
-  const repos = await getRepositories()
-  const [serviceList, tributeList, faqList, siteSettings] = await Promise.all([
-    repos.services.list(),
-    repos.tributes.list(),
-    repos.faqs.list(),
-    fetchSiteSettings(),
-  ])
-  return {
-    services: serviceList,
-    tributes: tributeList.filter((tribute) => tribute.featured).slice(0, 3),
-    faqs: faqList.slice(0, 4),
-    siteSettings,
+  try {
+    const repos = await getRepositories()
+    const [serviceList, tributeList, faqList, siteSettings] = await Promise.all([
+      repos.services.list(),
+      repos.tributes.list(),
+      repos.faqs.list(),
+      fetchSiteSettings(),
+    ])
+    return {
+      services: serviceList,
+      tributes: tributeList.filter((tribute) => tribute.featured).slice(0, 3),
+      faqs: faqList.slice(0, 4),
+      siteSettings,
+    }
+  } catch (error) {
+    console.error('[home loader]', error)
+    return {
+      services: [],
+      tributes: [],
+      faqs: [],
+      siteSettings: defaultSiteSettings,
+    }
   }
 }
 
 export function meta({ loaderData }: Route.MetaArgs) {
-  const telephone = loaderData
-    ? `+${loaderData.siteSettings.whatsapp}`
-    : `+${site.whatsapp}`
+  const whatsapp = loaderData?.siteSettings?.whatsapp ?? site.whatsapp
+  const telephone = `+${whatsapp}`
   return [
     ...seo({
       title: 'El Jardín de mis Amores | Parque cementerio para mascotas',
