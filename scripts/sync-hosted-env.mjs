@@ -3,6 +3,7 @@
  * Plantilla de variables para Supabase hosted + Vercel.
  * Completá VITE_SUPABASE_ANON_KEY y Cloudinary desde los dashboards.
  */
+import { execSync } from 'node:child_process'
 import { readFileSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 
@@ -19,24 +20,34 @@ try {
 
 const apiUrl = `https://${projectRef}.supabase.co`
 
-const template = (siteUrl) => `# Generado por npm run env:hosted — completá las claves marcadas.
-VITE_DATA_SOURCE=supabase
-VITE_SITE_URL=${siteUrl}
+let anonKey = ''
+try {
+  const raw = execSync(
+    `npx supabase projects api-keys --remote=${projectRef} -o json`,
+    { cwd: root, encoding: 'utf8' },
+  )
+  const keys = JSON.parse(raw)
+  anonKey =
+    keys.find((k) => k.name === 'anon' && k.type === 'legacy')?.api_key ??
+    keys.find((k) => k.type === 'publishable')?.api_key ??
+    ''
+} catch {
+  /* completar a mano */
+}
+
+const webEnv = `VITE_DATA_SOURCE=supabase
+VITE_SITE_URL=http://localhost:5173
 VITE_SUPABASE_URL=${apiUrl}
-VITE_SUPABASE_ANON_KEY=
-
-# Cloudinary (opcional en local: upload preset sin firma)
-VITE_CLOUDINARY_CLOUD_NAME=
-VITE_CLOUDINARY_UPLOAD_PRESET=
-
-# Producción: subida firmada vía Edge Function (secrets en Supabase, no acá):
-# CLOUDINARY_CLOUD_NAME, CLOUDINARY_API_KEY, CLOUDINARY_API_SECRET
+VITE_SUPABASE_ANON_KEY=${anonKey}
 `
 
-writeFileSync(join(root, 'apps/web/.env'), template('https://TU-DOMINIO-WEB.vercel.app'))
-writeFileSync(
-  join(root, 'apps/admin/.env'),
-  template('https://TU-DOMINIO-ADMIN.vercel.app'),
-)
-console.log(`Plantillas .env para proyecto Supabase ${projectRef}`)
-console.log('Completá ANON_KEY: Dashboard → Settings → API → anon public')
+const adminEnv = `${webEnv.replace('5173', '5174')}
+# Cloudinary (subida directa en local; en Vercel producción usa Edge Function)
+VITE_CLOUDINARY_CLOUD_NAME=
+VITE_CLOUDINARY_UPLOAD_PRESET=jardin_tributes
+`
+
+writeFileSync(join(root, 'apps/web/.env'), webEnv)
+writeFileSync(join(root, 'apps/admin/.env'), adminEnv)
+console.log(`apps/web/.env y apps/admin/.env → Supabase ${projectRef}`)
+if (!anonKey) console.log('Completá VITE_SUPABASE_ANON_KEY desde el dashboard.')
