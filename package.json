@@ -6,6 +6,9 @@
     "apps/*",
     "packages/*"
   ],
+  "engines": {
+    "node": "22.x"
+  },
   "scripts": {
     "dev": "npm run dev -w @jardin-amores/web",
     "dev:web": "npm run dev -w @jardin-amores/web",
