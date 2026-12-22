@@ -10,6 +10,7 @@
   },
   "dependencies": {
     "@jardin-amores/core": "*",
+    "@jardin-amores/media": "*",
     "@jardin-amores/supabase": "*",
     "@jardin-amores/ui": "*",
     "react": "^19.3.1",

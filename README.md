@@ -27,7 +27,9 @@ npm run dev:web          # http://localhost:5173
 npm run dev:admin        # http://localhost:5174
 ```
 
-Panel local: **admin@jardin.local** / **localdev-admin** (ver [`docs/supabase-local.md`](docs/supabase-local.md)). Sin Supabase ni `.env`, `VITE_DATA_SOURCE=mock` sigue permitiendo demo con cualquier usuario.
+Panel local: **admin@jardin.local** / **localdev-admin** (ver [`docs/supabase-local.md`](docs/supabase-local.md)).
+
+**Producción:** Supabase hosted + Vercel (web y admin) + Cloudinary → [`docs/deploy-hosted.md`](docs/deploy-hosted.md).
 
 ## Scripts
 

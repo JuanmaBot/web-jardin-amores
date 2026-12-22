@@ -19,7 +19,11 @@
     "supabase:status": "supabase status",
     "supabase:reset": "supabase db reset",
     "supabase:types": "supabase gen types typescript --local > packages/supabase/src/database.types.ts",
-    "env:local": "node scripts/sync-local-env.mjs"
+    "env:local": "node scripts/sync-local-env.mjs",
+    "env:hosted": "node scripts/sync-hosted-env.mjs",
+    "supabase:push": "supabase db push --remote --yes",
+    "supabase:seed:remote": "supabase db query --remote --yes -f supabase/seed.sql",
+    "supabase:functions:deploy": "supabase functions deploy upload-tribute-photo mercadopago-webhook --remote --yes"
   },
   "devDependencies": {
     "@eslint/js": "^9.39.1",
@@ -30,6 +34,7 @@
     "globals": "^16.5.0",
     "sharp": "^0.35.6",
     "supabase": "^3.7.0",
+    "vercel": "^48.0.0",
     "typescript-eslint": "^8.46.4"
   }
 }

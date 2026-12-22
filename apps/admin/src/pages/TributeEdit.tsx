@@ -1,18 +1,23 @@
 import { useEffect, useState, type ChangeEvent, type FormEvent } from 'react'
 import { Link, useNavigate, useParams } from 'react-router'
 import { type Tribute, type TributePhoto } from '@jardin-amores/core'
+import { uploadTributePhoto } from '@jardin-amores/media'
 import { Button, TextAreaField, TextField } from '@jardin-amores/ui'
 import { useRepoOutlet } from '../data/context'
 
-/** Reduce la foto en el navegador para almacenamiento en demo o path en Supabase. */
-async function resizePhoto(file: File): Promise<string> {
+async function preparePhoto(file: File): Promise<File> {
   const bitmap = await createImageBitmap(file)
-  const scale = Math.min(1, 900 / Math.max(bitmap.width, bitmap.height))
+  const scale = Math.min(1, 1600 / Math.max(bitmap.width, bitmap.height))
+  if (scale >= 1) return file
   const canvas = document.createElement('canvas')
   canvas.width = Math.round(bitmap.width * scale)
   canvas.height = Math.round(bitmap.height * scale)
   canvas.getContext('2d')?.drawImage(bitmap, 0, 0, canvas.width, canvas.height)
-  return canvas.toDataURL('image/jpeg', 0.8)
+  const blob = await new Promise<Blob | null>((resolve) =>
+    canvas.toBlob(resolve, 'image/jpeg', 0.85),
+  )
+  if (!blob) return file
+  return new File([blob], file.name.replace(/\.\w+$/, '.jpg'), { type: 'image/jpeg' })
 }
 
 export function TributeEdit() {
@@ -52,7 +57,8 @@ export function TributeEdit() {
     const file = event.target.files?.[0]
     if (!file) return
     try {
-      const url = await resizePhoto(file)
+      const prepared = await preparePhoto(file)
+      const url = await uploadTributePhoto(prepared)
       setPhotos([{ id: `ph-${Date.now()}`, url, alt: '' }])
       setError(null)
     } catch {
