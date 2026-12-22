@@ -1,87 +1,68 @@
-import { useEffect, useState, type FormEvent } from 'react'
+import { useEffect, useState } from 'react'
+import { Link } from 'react-router'
 import { formatPrice, type Service } from '@jardin-amores/core'
-import { Button, TextAreaField, TextField } from '@jardin-amores/ui'
+import { buttonStyles } from '@jardin-amores/ui'
 import { useRepoOutlet } from '../data/context'
 
 export function Services() {
-  const { repos, reload } = useRepoOutlet()
-  const [savedId, setSavedId] = useState<string | null>(null)
+  const { repos } = useRepoOutlet()
   const [list, setList] = useState<Service[]>([])
 
   useEffect(() => {
     void repos.services.list({ includeInactive: true }).then(setList)
   }, [repos])
 
-  async function save(id: string, event: FormEvent<HTMLFormElement>) {
-    event.preventDefault()
-    const form = new FormData(event.currentTarget)
-    const price = Number(String(form.get('price')).replace(/\D/g, ''))
-    if (!price) return
-    await repos.services.update(id, {
-      name: String(form.get('name')).trim(),
-      summary: String(form.get('summary')).trim(),
-      price,
-      active: form.get('active') === 'on',
-    })
-    setSavedId(id)
-    reload()
-  }
-
   return (
     <>
-      <h1 className="text-h2">Servicios y precios</h1>
-      <p className="mt-2 max-w-[60ch] text-tinta-suave">
-        Lo que cambies acá es lo que ven las familias en la web. Los precios
-        son finales y no incluyen el traslado.
-      </p>
-
-      <div className="mt-8 flex flex-col gap-6">
-        {list.map((service) => (
-          <form
-            key={service.id}
-            onSubmit={(event) => void save(service.id, event)}
-            className="rounded-xl border border-borde-suave bg-blanco p-6"
-          >
-            <div className="grid gap-5 lg:grid-cols-[1fr_12rem]">
-              <TextField label="Nombre" name="name" defaultValue={service.name} required />
-              <TextField
-                label="Precio en pesos"
-                name="price"
-                inputMode="numeric"
-                defaultValue={service.price}
-                hint={`Hoy: ${formatPrice(service.price)}`}
-                required
-              />
-            </div>
-            <TextAreaField
-              label="Resumen"
-              name="summary"
-              rows={2}
-              defaultValue={service.summary}
-              hint="Una o dos líneas. Aparece en el listado de servicios."
-              required
-              className="mt-5"
-            />
-            <div className="mt-5 flex flex-wrap items-center gap-x-6 gap-y-3">
-              <label className="flex min-h-11 items-center gap-3">
-                <input
-                  type="checkbox"
-                  name="active"
-                  defaultChecked={service.active}
-                  className="h-5 w-5 accent-bosque"
-                />
-                Visible en la web
-              </label>
-              <Button type="submit" size="sm" className="ml-auto">
-                Guardar cambios
-              </Button>
-              <p role="status" className="w-full text-small font-semibold text-musgo empty:hidden">
-                {savedId === service.id ? 'Cambios guardados.' : ''}
-              </p>
-            </div>
-          </form>
-        ))}
+      <div className="flex flex-wrap items-end justify-between gap-4">
+        <div>
+          <h1 className="text-h2">Servicios y precios</h1>
+          <p className="mt-2 max-w-[56ch] text-tinta-suave">
+            Cada servicio tiene su página en la web con descripción, foto, lo que
+            incluye y precio. Los precios son finales y no incluyen el traslado.
+          </p>
+        </div>
+        <Link to="/servicios/nuevo" className={buttonStyles({ size: 'sm' })}>
+          Agregar servicio
+        </Link>
       </div>
+
+      {list.length === 0 ? (
+        <p className="mt-8 rounded-xl border border-borde-suave p-6 text-tinta-suave">
+          Todavía no hay servicios cargados.
+        </p>
+      ) : (
+        <ul className="mt-8 flex flex-col gap-3">
+          {list.map((service) => (
+            <li
+              key={service.id}
+              className="flex flex-wrap items-center gap-x-5 gap-y-3 rounded-xl border border-borde-suave bg-blanco p-4"
+            >
+              <div className="h-16 w-24 shrink-0 overflow-hidden rounded-lg bg-salvia-clara">
+                {service.imageUrl && (
+                  <img
+                    src={service.imageUrl}
+                    alt=""
+                    className="h-full w-full object-cover"
+                  />
+                )}
+              </div>
+              <div className="min-w-0 flex-1">
+                <Link to={`/servicios/${service.id}`} className="enlace display text-h3">
+                  {service.name}
+                </Link>
+                <p className="mt-1.5 text-small text-tinta-suave">
+                  /servicios/{service.slug}
+                  {!service.active && ' · Oculto en la web'}
+                </p>
+              </div>
+              <p className="display text-h3 tabular-nums text-bosque">
+                {formatPrice(service.price)}
+              </p>
+            </li>
+          ))}
+        </ul>
+      )}
     </>
   )
 }

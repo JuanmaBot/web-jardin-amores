@@ -7,6 +7,9 @@ export interface Service {
   /** Párrafos de la página de detalle. */
   description: string[]
   includes: string[]
+  /** URL de imagen (Cloudinary) o ruta estática del sitio. */
+  imageUrl: string
+  imageAlt: string
   /** Precio en pesos argentinos, sin centavos. */
   price: number
   active: boolean
@@ -95,6 +98,8 @@ export interface Faq {
   id: string
   question: string
   answer: string
+  sortOrder: number
+  published: boolean
 }
 
 export type PaymentStatus = 'approved' | 'pending' | 'rejected'

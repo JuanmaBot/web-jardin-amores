@@ -3,9 +3,9 @@ import {
   formatPrice,
   getRepositories,
   site,
-  whatsappUrl,
   type PaymentStatus,
 } from '@jardin-amores/core'
+import { useSiteContact } from '~/site-contact'
 import { buttonStyles, TalaMark } from '@jardin-amores/ui'
 import { IconoWhatsApp } from '~/components/iconos'
 import type { Route } from './+types/contratar-resultado'
@@ -49,6 +49,7 @@ const COPY: Record<PaymentStatus, { title: string; text: string }> = {
 }
 
 export default function ContratarResultado({ loaderData }: Route.ComponentProps) {
+  const contact = useSiteContact()
   const { order, status } = loaderData
   const copy = COPY[status]
 
@@ -86,7 +87,7 @@ export default function ContratarResultado({ loaderData }: Route.ComponentProps)
           </Link>
         )}
         <a
-          href={whatsappUrl(
+          href={contact.whatsappUrl(
             order ? `Hola, les escribo por la orden ${order.code}.` : undefined,
           )}
           target="_blank"

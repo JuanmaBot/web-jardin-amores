@@ -23,6 +23,9 @@ export const seedServices: Service[] = [
       'Homenaje en nuestra web, si querés compartirlo',
     ],
     price: 420000,
+    imageUrl: '/img/predio-jardin-1200.webp',
+    imageAlt:
+      'Un rincón del parque con árboles jóvenes, flores silvestres y piedras de río',
     active: true,
     position: 1,
   },
@@ -43,6 +46,9 @@ export const seedServices: Service[] = [
       'Homenaje en nuestra web, si querés compartirlo',
     ],
     price: 180000,
+    imageUrl: '/img/predio-sendero-1200.webp',
+    imageAlt:
+      'Un sendero de pasto bajo los árboles, con un banco de madera a un costado',
     active: true,
     position: 2,
   },
@@ -63,6 +69,8 @@ export const seedServices: Service[] = [
       'Homenaje en nuestra web, si querés compartirlo',
     ],
     price: 260000,
+    imageUrl: '/img/campo-atardecer-1400.webp',
+    imageAlt: 'Un árbol solitario en el campo al atardecer',
     active: true,
     position: 3,
   },

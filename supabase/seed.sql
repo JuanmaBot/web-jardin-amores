@@ -8,6 +8,8 @@ insert into public.services (
   summary,
   description,
   includes,
+  image_url,
+  image_alt,
   price,
   active,
   position
@@ -45,6 +47,66 @@ values
     260000,
     true,
     3
+  )
+on conflict (id) do nothing;
+
+insert into public.faqs (id, question, answer, sort_order, published)
+values
+  (
+    'que-hago-ahora',
+    'Mi mascota acaba de fallecer. ¿Qué hago?',
+    'Escribinos por WhatsApp o llamanos. Te explicamos cómo cuidar su cuerpo mientras tanto y coordinamos el retiro o tu llegada al parque. No hace falta que tengas nada decidido antes de hablar con nosotros.',
+    1,
+    true
+  ),
+  (
+    'que-mascotas',
+    '¿Qué mascotas reciben?',
+    'Perros y gatos, y también otras mascotas pequeñas y medianas: conejos, cobayos, hurones, aves y otras. Si tenés dudas sobre tu caso, consultanos.',
+    2,
+    true
+  ),
+  (
+    'retiro',
+    '¿Retiran a mi mascota en mi casa o en la veterinaria?',
+    'Sí, en la Ciudad de Buenos Aires y el AMBA. El traslado se cotiza aparte según la zona y te pasamos el valor antes de confirmar.',
+    3,
+    true
+  ),
+  (
+    'diferencia',
+    '¿Qué diferencia hay entre parcela individual y sector compartido?',
+    'En la parcela individual tu mascota tiene un lugar propio, señalado con su nombre. En el sector compartido descansa junto a otras mascotas, sin una ubicación individual, y el costo es menor. En los dos casos podés visitar el parque.',
+    4,
+    true
+  ),
+  (
+    'visitas',
+    '¿Puedo visitar el parque?',
+    'Sí. Podés venir a conocerlo antes de decidir y visitar a tu mascota cuando quieras dentro del horario de atención. Te pedimos que nos avises antes para recibirte.',
+    5,
+    true
+  ),
+  (
+    'pago',
+    '¿Cómo se paga?',
+    'Podés contratar y pagar desde esta web con Mercado Pago, con tarjeta de crédito, débito o dinero en cuenta. Si necesitás otra forma de pago, escribinos.',
+    6,
+    true
+  ),
+  (
+    'ecologico',
+    '¿Por qué es un parque ecológico?',
+    'Porque la inhumación es directamente en tierra, sin materiales que no se degraden, y el predio se mantiene como un parque con árboles nativos. Más adelante vamos a sumar compostaje ecológico como una alternativa más.',
+    7,
+    true
+  ),
+  (
+    'planes',
+    '¿Puedo dejar pago el servicio con anticipación?',
+    'Estamos preparando planes previsionales para mascotas mayores o con problemas de salud, que se van a poder pagar en cuotas. Si te interesa, dejanos tus datos en la página de planes y te avisamos cuando estén disponibles.',
+    8,
+    true
   )
 on conflict (id) do nothing;
 

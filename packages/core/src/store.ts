@@ -1,8 +1,15 @@
+import { faqs as seedFaqs } from './data/faqs'
 import { seedOrders } from './data/orders'
 import { seedServices } from './data/services'
 import { seedTributes } from './data/tributes'
 import { slugify } from './format'
+import {
+  defaultSiteSettings,
+  mergeSiteSettings,
+  type SiteSettings,
+} from './site-settings'
 import type {
+  Faq,
   NewOrder,
   Order,
   OrderStatus,
@@ -30,6 +37,21 @@ function write<T>(key: string, value: T[]) {
   localStorage.setItem(`jda:${key}`, JSON.stringify(value))
 }
 
+function readObject<T>(key: string, seed: T): T {
+  if (typeof localStorage === 'undefined') return seed
+  try {
+    const raw = localStorage.getItem(`jda:${key}`)
+    return raw ? ({ ...seed, ...JSON.parse(raw) } as T) : seed
+  } catch {
+    return seed
+  }
+}
+
+function writeObject<T>(key: string, value: T) {
+  if (typeof localStorage === 'undefined') return
+  localStorage.setItem(`jda:${key}`, JSON.stringify(value))
+}
+
 function newId(prefix: string) {
   return `${prefix}-${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}`
 }
@@ -41,15 +63,46 @@ export const services = {
       .sort((a, b) => a.position - b.position)
   },
   getBySlug(slug: string): Service | undefined {
-    return services.list().find((service) => service.slug === slug)
+    return services
+      .list({ includeInactive: true })
+      .find((service) => service.slug === slug)
   },
-  update(id: string, patch: Partial<Service>) {
+  get(id: string): Service | undefined {
+    return services
+      .list({ includeInactive: true })
+      .find((service) => service.id === id)
+  },
+  save(input: Omit<Service, 'id'> & { id?: string }) {
     const all = read('services', seedServices)
+    if (input.id) {
+      write(
+        'services',
+        all.map((service) =>
+          service.id === input.id ? { ...service, ...input } : service,
+        ),
+      )
+      return input.id
+    }
+    const takenSlugs = new Set(all.map((service) => service.slug))
+    const base = slugify(input.name) || 'servicio'
+    let slug = input.slug.trim() || base
+    for (let n = 2; takenSlugs.has(slug); n += 1) {
+      slug = `${input.slug.trim() ? `${slug}-${n}` : `${base}-${n}`}`
+    }
+    const id = newId('srv')
+    const position =
+      input.position ||
+      Math.max(0, ...all.map((service) => service.position)) + 1
+    write('services', [
+      { ...input, id, slug, position } as Service,
+      ...all,
+    ])
+    return id
+  },
+  remove(id: string) {
     write(
       'services',
-      all.map((service) =>
-        service.id === id ? { ...service, ...patch } : service,
-      ),
+      read('services', seedServices).filter((service) => service.id !== id),
     )
   },
 }
@@ -159,6 +212,65 @@ export const tributes = {
     write(
       'tributes',
       read('tributes', seedTributes).filter((tribute) => tribute.id !== id),
+    )
+  },
+}
+
+export const siteSettingsStore = {
+  get(): SiteSettings {
+    return mergeSiteSettings(readObject('site-settings', defaultSiteSettings))
+  },
+  update(patch: Partial<SiteSettings>) {
+    writeObject('site-settings', mergeSiteSettings({ ...readObject('site-settings', defaultSiteSettings), ...patch }))
+  },
+}
+
+export const faqs = {
+  list(options: { includeUnpublished?: boolean } = {}): Faq[] {
+    return read('faqs', seedFaqs)
+      .filter((faq) => options.includeUnpublished || faq.published)
+      .sort((a, b) => a.sortOrder - b.sortOrder)
+  },
+  get(id: string): Faq | undefined {
+    return faqs.list({ includeUnpublished: true }).find((faq) => faq.id === id)
+  },
+  save(input: Omit<Faq, 'id'> & { id?: string }) {
+    const all = read('faqs', seedFaqs)
+    const existing = input.id ? all.find((faq) => faq.id === input.id) : undefined
+    if (existing && input.id) {
+      write(
+        'faqs',
+        all.map((faq) => (faq.id === input.id ? { ...faq, ...input } : faq)),
+      )
+      return input.id
+    }
+    const taken = new Set(all.map((faq) => faq.id))
+    const base = input.id?.trim() || slugify(input.question) || 'pregunta'
+    let id = base
+    for (let n = 2; taken.has(id); n += 1) id = `${base}-${n}`
+    const sortOrder =
+      input.sortOrder ||
+      Math.max(0, ...all.map((faq) => faq.sortOrder)) + 1
+    const { id: _ignored, ...rest } = input
+    write('faqs', [...all, { ...rest, id, sortOrder } as Faq])
+    return id
+  },
+  remove(id: string) {
+    write(
+      'faqs',
+      read('faqs', seedFaqs).filter((faq) => faq.id !== id),
+    )
+  },
+  reorder(ids: string[]) {
+    const all = read('faqs', seedFaqs)
+    const order = new Map(ids.map((id, index) => [id, index + 1]))
+    write(
+      'faqs',
+      all.map((faq) =>
+        order.has(faq.id)
+          ? { ...faq, sortOrder: order.get(faq.id)! }
+          : faq,
+      ),
     )
   },
 }

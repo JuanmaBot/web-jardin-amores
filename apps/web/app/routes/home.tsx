@@ -1,12 +1,7 @@
 import type { CSSProperties } from 'react'
 import { Link } from 'react-router'
-import {
-  faqs,
-  getRepositories,
-  site,
-  siteUrl,
-  whatsappUrl,
-} from '@jardin-amores/core'
+import { getRepositories, site, siteUrl } from '@jardin-amores/core'
+import { fetchSiteSettings, useSiteContact } from '~/site-contact'
 import { buttonStyles } from '@jardin-amores/ui'
 import { CierreContacto } from '~/components/cierre-contacto'
 import { Foto } from '~/components/foto'
@@ -21,18 +16,24 @@ import type { Route } from './+types/home'
 
 export async function loader() {
   const repos = await getRepositories()
-  const [serviceList, tributeList] = await Promise.all([
+  const [serviceList, tributeList, faqList, siteSettings] = await Promise.all([
     repos.services.list(),
     repos.tributes.list(),
+    repos.faqs.list(),
+    fetchSiteSettings(),
   ])
   return {
     services: serviceList,
     tributes: tributeList.filter((tribute) => tribute.featured).slice(0, 3),
-    faqs: faqs.slice(0, 4),
+    faqs: faqList.slice(0, 4),
+    siteSettings,
   }
 }
 
-export function meta() {
+export function meta({ loaderData }: Route.MetaArgs) {
+  const telephone = loaderData
+    ? `+${loaderData.siteSettings.whatsapp}`
+    : `+${site.whatsapp}`
   return [
     ...seo({
       title: 'El Jardín de mis Amores | Parque cementerio para mascotas',
@@ -47,8 +48,8 @@ export function meta() {
         description: site.description,
         url: siteUrl('/'),
         image: siteUrl('/img/og-default.jpg'),
-        telephone: `+${site.whatsapp}`,
-        email: site.email,
+        telephone,
+        email: loaderData?.siteSettings.email ?? site.email,
         address: {
           '@type': 'PostalAddress',
           addressLocality: `${site.locality}, ${site.city}`,
@@ -79,6 +80,7 @@ const PASOS = [
 ]
 
 export default function Home({ loaderData }: Route.ComponentProps) {
+  const contact = useSiteContact()
   return (
     <>
       {/* Portada */}
@@ -149,7 +151,7 @@ export default function Home({ loaderData }: Route.ComponentProps) {
             style={{ '--i': 3 } as CSSProperties}
           >
             <a
-              href={whatsappUrl('Hola, mi mascota falleció y necesito ayuda.')}
+              href={contact.whatsappUrl('Hola, mi mascota falleció y necesito ayuda.')}
               target="_blank"
               rel="noreferrer"
               className="inline-flex max-w-full items-center gap-3.5 rounded-full bg-papel/92 py-2.5 pl-3 pr-6 text-bosque no-underline shadow-suave backdrop-blur-sm transition-transform duration-150 ease-out active:scale-[0.98]"
@@ -219,7 +221,7 @@ export default function Home({ loaderData }: Route.ComponentProps) {
           <p className="mt-8 text-tinta-suave">
             ¿No sabés cuál elegir?{' '}
             <a
-              href={whatsappUrl('Hola, quiero que me asesoren sobre los servicios.')}
+              href={contact.whatsappUrl('Hola, quiero que me asesoren sobre los servicios.')}
               target="_blank"
               rel="noreferrer"
               className="enlace font-semibold"

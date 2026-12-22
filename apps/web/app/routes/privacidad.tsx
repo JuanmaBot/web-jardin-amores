@@ -1,5 +1,6 @@
 import { site } from '@jardin-amores/core'
 import { Legal } from '~/components/legal'
+import { useSiteContact } from '~/site-contact'
 import { seo } from '~/seo'
 
 export function meta() {
@@ -11,6 +12,7 @@ export function meta() {
 }
 
 export default function Privacidad() {
+  const contact = useSiteContact()
   return (
     <Legal
       title="Política de privacidad"
@@ -36,7 +38,7 @@ export default function Privacidad() {
         {
           title: 'Tus derechos',
           paragraphs: [
-            `Podés pedir acceso, corrección o eliminación de tus datos escribiendo a ${site.email}, según la Ley 25.326 de Protección de Datos Personales.`,
+            `Podés pedir acceso, corrección o eliminación de tus datos escribiendo a ${contact.email}, según la Ley 25.326 de Protección de Datos Personales.`,
           ],
         },
       ]}

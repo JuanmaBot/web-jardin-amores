@@ -1,4 +1,5 @@
-import { getRepositories, whatsappUrl } from '@jardin-amores/core'
+import { getRepositories } from '@jardin-amores/core'
+import { useSiteContact } from '~/site-contact'
 import { CabeceraPagina } from '~/components/cabecera-pagina'
 import { CierreContacto } from '~/components/cierre-contacto'
 import { Rama } from '~/components/rama'
@@ -21,6 +22,7 @@ export function meta() {
 }
 
 export default function Servicios({ loaderData }: Route.ComponentProps) {
+  const contact = useSiteContact()
   return (
     <>
       <CabeceraPagina
@@ -64,7 +66,7 @@ export default function Servicios({ loaderData }: Route.ComponentProps) {
             <p className="mt-12 text-tinta-suave">
               ¿Tenés un caso particular?{' '}
               <a
-                href={whatsappUrl('Hola, quiero consultar por un caso particular.')}
+                href={contact.whatsappUrl('Hola, quiero consultar por un caso particular.')}
                 target="_blank"
                 rel="noreferrer"
                 className="enlace font-semibold"

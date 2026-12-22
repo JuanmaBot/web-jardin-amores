@@ -8,6 +8,8 @@ const NAV = [
   { to: '/ordenes', label: 'Órdenes' },
   { to: '/servicios', label: 'Servicios y precios' },
   { to: '/homenajes', label: 'Homenajes' },
+  { to: '/preguntas-frecuentes', label: 'Preguntas frecuentes' },
+  { to: '/configuracion', label: 'Configuración' },
 ]
 
 export function Shell() {

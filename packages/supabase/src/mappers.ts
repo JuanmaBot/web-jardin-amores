@@ -1,5 +1,6 @@
 import type {
   ChargeStatus,
+  Faq,
   Order,
   OrderCharge,
   OrderStatus,
@@ -21,6 +22,8 @@ export function rowToService(row: {
   summary: string
   description: Json
   includes: Json
+  image_url: string
+  image_alt: string
   price: number
   active: boolean
   position: number
@@ -32,6 +35,8 @@ export function rowToService(row: {
     summary: row.summary,
     description: stringArray(row.description),
     includes: stringArray(row.includes),
+    imageUrl: row.image_url,
+    imageAlt: row.image_alt,
     price: row.price,
     active: row.active,
     position: row.position,
@@ -140,5 +145,21 @@ export function rowToTribute(
     featured: row.featured,
     orderId: row.order_id,
     createdAt: row.created_at,
+  }
+}
+
+export function rowToFaq(row: {
+  id: string
+  question: string
+  answer: string
+  sort_order: number
+  published: boolean
+}): Faq {
+  return {
+    id: row.id,
+    question: row.question,
+    answer: row.answer,
+    sortOrder: row.sort_order,
+    published: row.published,
   }
 }

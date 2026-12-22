@@ -6,8 +6,11 @@ import { Dashboard } from './pages/Dashboard'
 import { Login } from './pages/Login'
 import { OrderDetail } from './pages/OrderDetail'
 import { Orders } from './pages/Orders'
+import { ServiceEdit } from './pages/ServiceEdit'
 import { Services } from './pages/Services'
 import { TributeEdit } from './pages/TributeEdit'
+import { Faqs } from './pages/Faqs'
+import { Settings } from './pages/Settings'
 import { Tributes } from './pages/Tributes'
 
 function Protected() {
@@ -28,9 +31,13 @@ export default function App() {
             <Route path="ordenes" element={<Orders />} />
             <Route path="ordenes/:id" element={<OrderDetail />} />
             <Route path="servicios" element={<Services />} />
+            <Route path="servicios/nuevo" element={<ServiceEdit />} />
+            <Route path="servicios/:id" element={<ServiceEdit />} />
             <Route path="homenajes" element={<Tributes />} />
             <Route path="homenajes/nuevo" element={<TributeEdit />} />
             <Route path="homenajes/:id" element={<TributeEdit />} />
+            <Route path="configuracion" element={<Settings />} />
+            <Route path="preguntas-frecuentes" element={<Faqs />} />
           </Route>
           <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>

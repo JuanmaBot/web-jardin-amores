@@ -4,29 +4,14 @@ import {
   getRepositories,
   site,
   siteUrl,
-  whatsappUrl,
 } from '@jardin-amores/core'
+import { useSiteContact } from '~/site-contact'
 import { buttonStyles } from '@jardin-amores/ui'
 import { CierreContacto } from '~/components/cierre-contacto'
-import { Foto } from '~/components/foto'
+import { ServicioFoto } from '~/components/servicio-foto'
 import { IconoCheck, IconoWhatsApp } from '~/components/iconos'
 import { seo } from '~/seo'
 import type { Route } from './+types/servicio'
-
-const FOTOS: Record<string, { name: string; alt: string }> = {
-  'inhumacion-individual': {
-    name: 'predio-jardin',
-    alt: 'Un rincón del parque con árboles jóvenes, flores silvestres y piedras de río',
-  },
-  'inhumacion-colectiva': {
-    name: 'predio-sendero',
-    alt: 'Un sendero de pasto bajo los árboles, con un banco de madera a un costado',
-  },
-  cremacion: {
-    name: 'campo-atardecer',
-    alt: 'Un árbol solitario en el campo al atardecer',
-  },
-}
 
 export async function loader({ params }: Route.LoaderArgs) {
   const repos = await getRepositories()
@@ -69,8 +54,7 @@ export function meta({ loaderData }: Route.MetaArgs) {
 
 export default function Servicio({ loaderData }: Route.ComponentProps) {
   const { service, others } = loaderData
-  const foto = FOTOS[service.slug] ?? FOTOS['inhumacion-individual']
-  const widths = foto.name === 'campo-atardecer' ? [800, 1400] : [640, 1200]
+  const contact = useSiteContact()
 
   return (
     <>
@@ -89,14 +73,7 @@ export default function Servicio({ loaderData }: Route.ComponentProps) {
           </div>
 
           <div className="grano relative mt-14 aspect-[16/10] overflow-hidden rounded-xl">
-            <Foto
-              name={foto.name}
-              widths={widths}
-              sizes="(min-width: 1024px) 55vw, 92vw"
-              width={1200}
-              height={750}
-              alt={foto.alt}
-            />
+            <ServicioFoto service={service} />
           </div>
 
           <h2 className="mt-16 text-h2">Qué incluye</h2>
@@ -131,7 +108,7 @@ export default function Servicio({ loaderData }: Route.ComponentProps) {
                 Contratar este servicio
               </Link>
               <a
-                href={whatsappUrl(`Hola, quiero consultar por ${service.name}.`)}
+                href={contact.whatsappUrl(`Hola, quiero consultar por ${service.name}.`)}
                 target="_blank"
                 rel="noreferrer"
                 className={buttonStyles({ variant: 'secondary' })}

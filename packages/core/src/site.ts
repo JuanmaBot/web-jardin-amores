@@ -32,3 +32,12 @@ export function whatsappUrl(message?: string): string {
   const query = message ? `?text=${encodeURIComponent(message)}` : ''
   return `https://wa.me/${site.whatsapp}${query}`
 }
+
+export {
+  defaultSiteSettings,
+  mergeSiteSettings,
+  normalizeWhatsappInput,
+  validateSiteSettings,
+  whatsappUrlFor,
+  type SiteSettings,
+} from './site-settings'

@@ -23,9 +23,13 @@ export function resetRepositoriesForTests() {
 }
 
 export type {
+  FaqInput,
+  FaqsRepository,
   OrdersRepository,
   Repositories,
+  ServiceInput,
   ServicesRepository,
+  SiteSettingsRepository,
   TributeInput,
   TributesRepository,
 } from './types'

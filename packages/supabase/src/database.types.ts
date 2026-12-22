@@ -23,7 +23,21 @@ export type Database = {
           }
         },"public": {
           Tables: {
-            "order_charges": {
+            "faqs": {
+                  Row: {
+                    "answer": string,"created_at": string,"id": string,"published": boolean,"question": string,"sort_order": number,"updated_at": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "answer": string,"created_at"?: string,"id": string,"published"?: boolean,"question": string,"sort_order"?: number,"updated_at"?: string
+                  }
+                  Update: {
+                    "answer"?: string,"created_at"?: string,"id"?: string,"published"?: boolean,"question"?: string,"sort_order"?: number,"updated_at"?: string
+                  }
+                  Relationships: [
+                    
+                  ]
+                },"order_charges": {
                   Row: {
                     "amount": number,"concept": string,"created_at": string,"id": string,"order_id": string,"payment_link": string,"status": string
                   }
@@ -65,14 +79,28 @@ isOneToOne: false
                   ]
                 },"services": {
                   Row: {
-                    "active": boolean,"created_at": string,"description": NonNullable<Json>,"id": string,"includes": NonNullable<Json>,"name": string,"position": number,"price": number,"slug": string,"summary": string,"updated_at": string
+                    "active": boolean,"created_at": string,"description": NonNullable<Json>,"id": string,"image_alt": string,"image_url": string,"includes": NonNullable<Json>,"name": string,"position": number,"price": number,"slug": string,"summary": string,"updated_at": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "active"?: boolean,"created_at"?: string,"description"?: NonNullable<Json>,"id": string,"includes"?: NonNullable<Json>,"name": string,"position"?: number,"price": number,"slug": string,"summary": string,"updated_at"?: string
+                    "active"?: boolean,"created_at"?: string,"description"?: NonNullable<Json>,"id": string,"image_alt"?: string,"image_url"?: string,"includes"?: NonNullable<Json>,"name": string,"position"?: number,"price": number,"slug": string,"summary": string,"updated_at"?: string
                   }
                   Update: {
-                    "active"?: boolean,"created_at"?: string,"description"?: NonNullable<Json>,"id"?: string,"includes"?: NonNullable<Json>,"name"?: string,"position"?: number,"price"?: number,"slug"?: string,"summary"?: string,"updated_at"?: string
+                    "active"?: boolean,"created_at"?: string,"description"?: NonNullable<Json>,"id"?: string,"image_alt"?: string,"image_url"?: string,"includes"?: NonNullable<Json>,"name"?: string,"position"?: number,"price"?: number,"slug"?: string,"summary"?: string,"updated_at"?: string
+                  }
+                  Relationships: [
+                    
+                  ]
+                },"site_settings": {
+                  Row: {
+                    "email": string,"id": string,"phone_display": string,"updated_at": string,"whatsapp": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "email": string,"id"?: string,"phone_display": string,"updated_at"?: string,"whatsapp": string
+                  }
+                  Update: {
+                    "email"?: string,"id"?: string,"phone_display"?: string,"updated_at"?: string,"whatsapp"?: string
                   }
                   Relationships: [
                     

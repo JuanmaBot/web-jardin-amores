@@ -1,5 +1,14 @@
-import { orders as mockOrders, services as mockServices, tributes as mockTributes } from '../store'
+import {
+  faqs as mockFaqs,
+  orders as mockOrders,
+  services as mockServices,
+  siteSettingsStore,
+  tributes as mockTributes,
+} from '../store'
+import type { SiteSettings } from '../site-settings'
 import type {
+  FaqInput,
+  FaqsRepository,
   OrdersRepository,
   Repositories,
   ServicesRepository,
@@ -9,8 +18,10 @@ import type {
 
 const services: ServicesRepository = {
   list: (options) => Promise.resolve(mockServices.list(options)),
+  get: (id) => Promise.resolve(mockServices.get(id)),
   getBySlug: (slug) => Promise.resolve(mockServices.getBySlug(slug)),
-  update: (id, patch) => Promise.resolve(mockServices.update(id, patch)),
+  save: (input) => Promise.resolve(mockServices.save(input)),
+  remove: (id) => Promise.resolve(mockServices.remove(id)),
 }
 
 const orders: OrdersRepository = {
@@ -31,4 +42,24 @@ const tributes: TributesRepository = {
   remove: (id) => Promise.resolve(mockTributes.remove(id)),
 }
 
-export const mockRepositories: Repositories = { services, orders, tributes }
+const siteSettings = {
+  get: () => Promise.resolve(siteSettingsStore.get()),
+  update: (patch: Partial<SiteSettings>) =>
+    Promise.resolve(siteSettingsStore.update(patch)),
+}
+
+const faqs: FaqsRepository = {
+  list: (options) => Promise.resolve(mockFaqs.list(options)),
+  get: (id) => Promise.resolve(mockFaqs.get(id)),
+  save: (input: FaqInput) => Promise.resolve(mockFaqs.save(input)),
+  remove: (id) => Promise.resolve(mockFaqs.remove(id)),
+  reorder: (ids) => Promise.resolve(mockFaqs.reorder(ids)),
+}
+
+export const mockRepositories: Repositories = {
+  services,
+  orders,
+  tributes,
+  siteSettings,
+  faqs,
+}

@@ -1,11 +1,13 @@
 import { Link } from 'react-router'
-import { site, whatsappUrl } from '@jardin-amores/core'
+import { site } from '@jardin-amores/core'
+import { useSiteContact } from '~/site-contact'
 import { TalaMark } from '@jardin-amores/ui'
 
 const enlace =
   'inline-flex min-h-11 items-center text-papel/85 underline decoration-papel/30 underline-offset-4 transition-colors [@media(hover:hover)]:hover:text-papel [@media(hover:hover)]:hover:decoration-papel'
 
 export function Pie() {
+  const contact = useSiteContact()
   return (
     <footer className="bg-bosque text-papel">
       <div className="pagina grid gap-14 pb-10 pt-20 lg:grid-cols-12 lg:pt-28">
@@ -39,13 +41,13 @@ export function Pie() {
           </h2>
           <ul className="mt-3 flex flex-col">
             <li>
-              <a href={whatsappUrl()} target="_blank" rel="noreferrer" className={enlace}>
-                WhatsApp {site.phoneDisplay}
+              <a href={contact.whatsappUrl()} target="_blank" rel="noreferrer" className={enlace}>
+                WhatsApp {contact.phoneDisplay}
               </a>
             </li>
             <li>
-              <a href={`mailto:${site.email}`} className={`${enlace} break-all`}>
-                {site.email}
+              <a href={contact.mailtoHref} className={`${enlace} break-all`}>
+                {contact.email}
               </a>
             </li>
             <li className="flex min-h-11 items-center text-papel/85">{site.hours}</li>

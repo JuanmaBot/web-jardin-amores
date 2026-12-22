@@ -1,9 +1,14 @@
-import type { NewOrder, Order, OrderStatus, Service, Tribute } from '../types'
+import type { Faq, NewOrder, Order, OrderStatus, Service, Tribute } from '../types'
+import type { SiteSettings } from '../site-settings'
+
+export type ServiceInput = Omit<Service, 'id'> & { id?: string }
 
 export interface ServicesRepository {
   list(options?: { includeInactive?: boolean }): Promise<Service[]>
+  get(id: string): Promise<Service | undefined>
   getBySlug(slug: string): Promise<Service | undefined>
-  update(id: string, patch: Partial<Service>): Promise<void>
+  save(input: ServiceInput): Promise<string>
+  remove(id: string): Promise<void>
 }
 
 export interface OrdersRepository {
@@ -27,8 +32,25 @@ export interface TributesRepository {
   remove(id: string): Promise<void>
 }
 
+export interface SiteSettingsRepository {
+  get(): Promise<SiteSettings>
+  update(patch: Partial<SiteSettings>): Promise<void>
+}
+
+export type FaqInput = Omit<Faq, 'id'> & { id?: string }
+
+export interface FaqsRepository {
+  list(options?: { includeUnpublished?: boolean }): Promise<Faq[]>
+  get(id: string): Promise<Faq | undefined>
+  save(input: FaqInput): Promise<string>
+  remove(id: string): Promise<void>
+  reorder(ids: string[]): Promise<void>
+}
+
 export interface Repositories {
   services: ServicesRepository
   orders: OrdersRepository
   tributes: TributesRepository
+  siteSettings: SiteSettingsRepository
+  faqs: FaqsRepository
 }

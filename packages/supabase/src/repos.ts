@@ -1,17 +1,23 @@
-import { slugify } from '@jardin-amores/core'
-import type {
-  NewOrder,
-  Order,
-  OrderStatus,
-  Repositories,
-  Service,
-  Tribute,
-  TributeInput,
+import {
+  defaultSiteSettings,
+  mergeSiteSettings,
+  slugify,
+  validateSiteSettings,
+  type FaqInput,
+  type NewOrder,
+  type Order,
+  type OrderStatus,
+  type Repositories,
+  type ServiceInput,
+  type SiteSettings,
+  type Tribute,
+  type TributeInput,
 } from '@jardin-amores/core'
 import { getSupabase } from './index'
 import {
   photoPathToUrl,
   rowToCharge,
+  rowToFaq,
   rowToOrder,
   rowToService,
   rowToTribute,
@@ -83,6 +89,15 @@ export function createSupabaseRepositories(): Repositories {
       if (error) throw error
       return (data ?? []).map(rowToService)
     },
+    async get(id: string) {
+      const { data, error } = await client()
+        .from('services')
+        .select('*')
+        .eq('id', id)
+        .maybeSingle()
+      if (error) throw error
+      return data ? rowToService(data) : undefined
+    },
     async getBySlug(slug: string) {
       const { data, error } = await client()
         .from('services')
@@ -92,19 +107,51 @@ export function createSupabaseRepositories(): Repositories {
       if (error) throw error
       return data ? rowToService(data) : undefined
     },
-    async update(id: string, patch: Partial<Service>) {
-      const { error } = await client()
+    async save(input: ServiceInput) {
+      const basePayload = {
+        name: input.name,
+        summary: input.summary,
+        description: input.description,
+        includes: input.includes,
+        image_url: input.imageUrl,
+        image_alt: input.imageAlt,
+        price: input.price,
+        active: input.active,
+        position: input.position,
+        updated_at: new Date().toISOString(),
+      }
+
+      if (input.id) {
+        const slug = input.slug.trim()
+        const { error } = await client()
+          .from('services')
+          .update({ ...basePayload, slug })
+          .eq('id', input.id)
+        if (error) throw error
+        return input.id
+      }
+
+      const { data: takenRows, error: slugError } = await client()
         .from('services')
-        .update({
-          ...(patch.name !== undefined && { name: patch.name }),
-          ...(patch.summary !== undefined && { summary: patch.summary }),
-          ...(patch.description !== undefined && { description: patch.description }),
-          ...(patch.includes !== undefined && { includes: patch.includes }),
-          ...(patch.price !== undefined && { price: patch.price }),
-          ...(patch.active !== undefined && { active: patch.active }),
-          ...(patch.position !== undefined && { position: patch.position }),
-        })
-        .eq('id', id)
+        .select('slug')
+      if (slugError) throw slugError
+      const taken = new Set((takenRows ?? []).map((row) => row.slug))
+      const base = slugify(input.name) || 'servicio'
+      let slug = input.slug.trim() || base
+      for (let n = 2; taken.has(slug); n += 1) slug = `${base}-${n}`
+
+      const id = `srv-${slug}`
+      const { error } = await client().from('services').insert({
+        id,
+        slug,
+        ...basePayload,
+        created_at: new Date().toISOString(),
+      })
+      if (error) throw error
+      return id
+    },
+    async remove(id: string) {
+      const { error } = await client().from('services').delete().eq('id', id)
       if (error) throw error
     },
   }
@@ -314,5 +361,104 @@ export function createSupabaseRepositories(): Repositories {
     },
   }
 
-  return { services, orders, tributes }
+  const faqs = {
+    async list(options: { includeUnpublished?: boolean } = {}) {
+      let query = client().from('faqs').select('*').order('sort_order')
+      if (!options.includeUnpublished) query = query.eq('published', true)
+      const { data, error } = await query
+      if (error) throw error
+      return (data ?? []).map(rowToFaq)
+    },
+    async get(id: string) {
+      const { data, error } = await client()
+        .from('faqs')
+        .select('*')
+        .eq('id', id)
+        .maybeSingle()
+      if (error) throw error
+      return data ? rowToFaq(data) : undefined
+    },
+    async save(input: FaqInput) {
+      const payload = {
+        question: input.question,
+        answer: input.answer,
+        sort_order: input.sortOrder,
+        published: input.published,
+        updated_at: new Date().toISOString(),
+      }
+      const existing = input.id ? await faqs.get(input.id) : undefined
+      if (existing && input.id) {
+        const { error } = await client()
+          .from('faqs')
+          .update(payload)
+          .eq('id', input.id)
+        if (error) throw error
+        return input.id
+      }
+      const taken = new Set(
+        ((await client().from('faqs').select('id')).data ?? []).map((row) => row.id),
+      )
+      const base = input.id?.trim() || slugify(input.question) || 'pregunta'
+      let id = base
+      for (let n = 2; taken.has(id); n += 1) id = `${base}-${n}`
+      const { error } = await client().from('faqs').insert({
+        id,
+        ...payload,
+        created_at: new Date().toISOString(),
+      })
+      if (error) throw error
+      return id
+    },
+    async remove(id: string) {
+      const { error } = await client().from('faqs').delete().eq('id', id)
+      if (error) throw error
+    },
+    async reorder(ids: string[]) {
+      await Promise.all(
+        ids.map((id, index) =>
+          client()
+            .from('faqs')
+            .update({ sort_order: index + 1, updated_at: new Date().toISOString() })
+            .eq('id', id)
+            .then(({ error }) => {
+              if (error) throw error
+            }),
+        ),
+      )
+    },
+  }
+
+  const siteSettings = {
+    async get(): Promise<SiteSettings> {
+      const { data, error } = await client()
+        .from('site_settings')
+        .select('whatsapp, phone_display, email')
+        .eq('id', 'default')
+        .maybeSingle()
+      if (error) throw error
+      if (!data) return defaultSiteSettings
+      return mergeSiteSettings({
+        whatsapp: data.whatsapp,
+        phoneDisplay: data.phone_display,
+        email: data.email,
+      })
+    },
+    async update(patch: Partial<SiteSettings>) {
+      const current = await siteSettings.get()
+      const validated = validateSiteSettings({ ...current, ...patch })
+      if ('error' in validated) throw new Error(validated.error)
+      const { error } = await client()
+        .from('site_settings')
+        .update({
+          whatsapp: validated.whatsapp,
+          phone_display: validated.phoneDisplay,
+          email: validated.email,
+          updated_at: new Date().toISOString(),
+        })
+        .eq('id', 'default')
+      if (error) throw error
+    },
+  }
+
+  return { services, orders, tributes, siteSettings, faqs }
 }

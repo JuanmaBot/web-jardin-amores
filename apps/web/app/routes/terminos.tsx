@@ -1,5 +1,6 @@
 import { site } from '@jardin-amores/core'
 import { Legal } from '~/components/legal'
+import { useSiteContact } from '~/site-contact'
 import { seo } from '~/seo'
 
 export function meta() {
@@ -11,6 +12,7 @@ export function meta() {
 }
 
 export default function Terminos() {
+  const contact = useSiteContact()
   return (
     <Legal
       title="Términos y condiciones"
@@ -37,7 +39,7 @@ export default function Terminos() {
         {
           title: 'Consultas y reclamos',
           paragraphs: [
-            `Escribinos a ${site.email}. También podés acudir a la Dirección Nacional de Defensa del Consumidor.`,
+            `Escribinos a ${contact.email}. También podés acudir a la Dirección Nacional de Defensa del Consumidor.`,
           ],
         },
       ]}

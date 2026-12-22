@@ -1,6 +1,7 @@
 import { useState, type FormEvent } from 'react'
 import { Link } from 'react-router'
-import { site, whatsappUrl } from '@jardin-amores/core'
+import { site } from '@jardin-amores/core'
+import { useSiteContact } from '~/site-contact'
 import { Button, buttonStyles, TextAreaField, TextField } from '@jardin-amores/ui'
 import { CabeceraPagina } from '~/components/cabecera-pagina'
 import {
@@ -22,6 +23,7 @@ export function meta() {
 }
 
 export default function Contacto() {
+  const contact = useSiteContact()
   const [sent, setSent] = useState(false)
 
   function onSubmit(event: FormEvent<HTMLFormElement>) {
@@ -38,7 +40,7 @@ export default function Contacto() {
       >
         <div className="mt-9 flex flex-wrap gap-3">
           <a
-            href={whatsappUrl('Hola, necesito ayuda con mi mascota.')}
+            href={contact.whatsappUrl('Hola, necesito ayuda con mi mascota.')}
             target="_blank"
             rel="noreferrer"
             className={buttonStyles()}
@@ -46,9 +48,9 @@ export default function Contacto() {
             <IconoWhatsApp />
             Escribinos por WhatsApp
           </a>
-          <a href={`tel:+${site.whatsapp}`} className={buttonStyles({ variant: 'secondary' })}>
+          <a href={contact.telHref} className={buttonStyles({ variant: 'secondary' })}>
             <IconoTelefono />
-            Llamar al {site.phoneDisplay}
+            Llamar al {contact.phoneDisplay}
           </a>
         </div>
       </CabeceraPagina>
@@ -60,8 +62,8 @@ export default function Contacto() {
             <div className="min-w-0">
               <dt className="display text-h3 text-bosque">Email</dt>
               <dd className="mt-1">
-                <a href={`mailto:${site.email}`} className="enlace break-all">
-                  {site.email}
+                <a href={contact.mailtoHref} className="enlace break-all">
+                  {contact.email}
                 </a>
               </dd>
             </div>
