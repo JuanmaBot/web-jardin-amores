@@ -81,11 +81,28 @@ cd apps/admin && npx vercel link  # proyecto admin
 
 ## Cloudinary — imágenes de homenajes
 
-1. En [Cloudinary](https://cloudinary.com): anotá **cloud name**, **API key** y **API secret**.
-2. **Producción (recomendado):** secrets en Supabase + función `upload-tribute-photo` (el panel no expone el secret).
-3. **Desarrollo opcional:** upload preset **unsigned** limitado a carpeta `jardin-amores/tributes` → `VITE_CLOUDINARY_UPLOAD_PRESET` en `apps/admin/.env`.
+### Automático (recomendado, en tu terminal)
 
-Plugin **Cloudinary** en Cursor: activá el MCP en Settings → Tools (asset-mgmt / env-config) para revisar assets y presets desde el IDE.
+Dashboard → **Product environment credentials** (cloud name, API key, API secret). Luego:
+
+```bash
+CLOUDINARY_CLOUD_NAME=xxx CLOUDINARY_API_KEY=xxx CLOUDINARY_API_SECRET=xxx npm run setup:cloudinary
+```
+
+Eso crea el preset unsigned `jardin_tributes`, guarda secrets en Supabase y completa `apps/admin/.env`.
+
+En **Vercel (admin)** opcional solo si usás preset directo en el navegador:
+
+- `VITE_CLOUDINARY_CLOUD_NAME`
+- `VITE_CLOUDINARY_UPLOAD_PRESET=jardin_tributes`
+
+En producción alcanza con los secrets en Supabase (subida vía Edge Function).
+
+### MCP en Cursor
+
+Conectaste el plugin, pero **asset-mgmt** y **env-config** suelen pedir un click más: Settings → Tools → servidor Cloudinary → **Authenticate** (OAuth). Desde el agente en la nube no se puede completar ese login; en el IDE de escritorio sí.
+
+El servidor `cloudinary-smd` (metadata) no crea upload presets.
 
 ---
 

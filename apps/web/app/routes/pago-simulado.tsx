@@ -13,7 +13,7 @@ import type { Route } from './+types/pago-simulado'
  * Cuando se integre el pago real, esta ruta desaparece.
  */
 export function meta() {
-  return [{ title: 'Pago simulado' }, { name: 'robots', content: 'noindex' }]
+  return [{ title: 'Pago' }, { name: 'robots', content: 'noindex' }]
 }
 
 export async function clientLoader({ request }: Route.ClientLoaderArgs) {
@@ -60,11 +60,7 @@ export default function PagoSimulado({ loaderData }: Route.ComponentProps) {
   return (
     <main className="flex min-h-dvh items-center justify-center bg-papel-hondo p-5">
       <div className="w-full max-w-md rounded-2xl bg-blanco p-7 shadow-suave sm:p-9">
-        <p className="rounded-lg bg-fruto/30 px-4 py-3 text-small text-tinta">
-          Pago simulado para la demo. Acá va a estar el checkout de Mercado
-          Pago; no se cobra nada.
-        </p>
-        <h1 className="mt-7 text-h3">{site.name}</h1>
+        <h1 className="text-h3">{site.name}</h1>
         <p className="mt-1 text-tinta-suave">
           {order.serviceName}, orden {order.code}
         </p>
@@ -72,12 +68,12 @@ export default function PagoSimulado({ loaderData }: Route.ComponentProps) {
           {formatPrice(order.amount)}
         </p>
         <div className="mt-8 flex flex-col gap-3">
-          <Button onClick={() => finish('approved')}>Simular pago aprobado</Button>
+          <Button onClick={() => finish('approved')}>Pagar</Button>
           <Button variant="secondary" onClick={() => finish('pending')}>
-            Simular pago pendiente
+            El pago quedó pendiente
           </Button>
           <Button variant="secondary" onClick={() => finish('rejected')}>
-            Simular pago rechazado
+            Cancelar
           </Button>
         </div>
       </div>

@@ -23,7 +23,8 @@
     "env:hosted": "node scripts/sync-hosted-env.mjs",
     "supabase:push": "supabase db push --remote --yes",
     "supabase:seed:remote": "supabase db query --remote --yes -f supabase/seed.sql",
-    "supabase:functions:deploy": "supabase functions deploy upload-tribute-photo mercadopago-webhook --remote --yes"
+    "supabase:functions:deploy": "supabase functions deploy upload-tribute-photo mercadopago-webhook --remote --yes",
+    "setup:cloudinary": "node scripts/setup-cloudinary.mjs"
   },
   "devDependencies": {
     "@eslint/js": "^9.39.1",

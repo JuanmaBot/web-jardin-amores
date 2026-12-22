@@ -2,7 +2,7 @@ import { useEffect, useState, type ChangeEvent, type FormEvent } from 'react'
 import { Link, useNavigate, useParams } from 'react-router'
 import { type Tribute, type TributePhoto } from '@jardin-amores/core'
 import { uploadTributePhoto } from '@jardin-amores/media'
-import { Button, TextAreaField, TextField } from '@jardin-amores/ui'
+import { Button, buttonStyles, TextAreaField, TextField } from '@jardin-amores/ui'
 import { useRepoOutlet } from '../data/context'
 
 async function preparePhoto(file: File): Promise<File> {
@@ -97,7 +97,7 @@ export function TributeEdit() {
       navigate('/homenajes')
     } catch {
       setError(
-        'No pudimos guardar el homenaje. En modo demo el espacio es limitado: probá con una foto más liviana.',
+        'No pudimos guardar el homenaje. Revisá el tamaño y formato de las fotos e intentá de nuevo.',
       )
     }
   }
@@ -134,18 +134,31 @@ export function TributeEdit() {
               <img src={photos[0].url} alt="" className="h-full w-full object-cover" />
             )}
           </div>
-          <label className="mt-4 flex flex-col gap-1.5">
-            <span className="font-semibold text-bosque">Foto</span>
+          <div className="mt-4 flex flex-col gap-1.5">
+            <span className="font-semibold text-bosque" id="tribute-photo-label">
+              Foto
+            </span>
             <span className="text-small text-tinta-suave">
               JPG o PNG. Queda mejor si es vertical.
             </span>
+            <label
+              htmlFor="tribute-photo"
+              className={buttonStyles({
+                variant: 'secondary',
+                className: 'mt-1 w-fit cursor-pointer',
+              })}
+            >
+              Elegir foto
+            </label>
             <input
+              id="tribute-photo"
               type="file"
               accept="image/*"
               onChange={onPhoto}
-              className="text-small file:mr-3 file:min-h-11 file:rounded-full file:border file:border-bosque/70 file:bg-transparent file:px-4 file:font-semibold file:text-bosque"
+              aria-labelledby="tribute-photo-label"
+              className="sr-only"
             />
-          </label>
+          </div>
         </div>
 
         <div className="flex max-w-xl flex-col gap-5">

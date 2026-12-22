@@ -1,6 +1,5 @@
 import { NavLink, Outlet } from 'react-router'
 import { cx, Wordmark } from '@jardin-amores/ui'
-import { usesSupabase } from '@jardin-amores/core'
 import { useAuth } from '../auth/context'
 import { useRepositories } from '../data/useRepositories'
 
@@ -12,7 +11,7 @@ const NAV = [
 ]
 
 export function Shell() {
-  const { email, demo, signOut } = useAuth()
+  const { email, signOut } = useAuth()
   const { repos, loading, error, reload } = useRepositories()
 
   return (
@@ -54,18 +53,6 @@ export function Shell() {
       </aside>
 
       <div className="min-w-0">
-        {demo ? (
-          <p className="bg-fruto/35 px-6 py-2.5 text-small text-tinta lg:px-10">
-            Modo demo: los datos son de ejemplo y los cambios se guardan solo
-            en este navegador.
-          </p>
-        ) : (
-          usesSupabase() && (
-            <p className="bg-salvia-clara px-6 py-2.5 text-small text-tinta lg:px-10">
-              Datos en Supabase local (Postgres + RLS).
-            </p>
-          )
-        )}
         <main className="mx-auto max-w-5xl px-6 py-10 lg:px-10 lg:py-12">
           {loading && <p className="text-tinta-suave">Cargando datos…</p>}
           {error && (
