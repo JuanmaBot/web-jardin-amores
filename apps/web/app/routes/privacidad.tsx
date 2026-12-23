@@ -1,13 +1,15 @@
 import { site } from '@jardin-amores/core'
 import { Legal } from '~/components/legal'
 import { useSiteContact } from '~/site-contact'
-import { seo } from '~/seo'
+import { ogImageFromMatches, seo } from '~/seo'
+import type { Route } from './+types/privacidad'
 
-export function meta() {
+export function meta({ matches }: Route.MetaArgs) {
   return seo({
     title: 'Política de privacidad',
     description: `Cómo ${site.name} usa y protege tus datos personales.`,
     path: '/privacidad',
+    image: ogImageFromMatches(matches),
   })
 }
 

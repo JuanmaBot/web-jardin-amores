@@ -1,9 +1,22 @@
 import { useEffect, useState, type ChangeEvent, type FormEvent } from 'react'
 import { Link, useNavigate, useParams } from 'react-router'
-import { formatPrice, slugify, type Service } from '@jardin-amores/core'
-import { uploadTributePhoto } from '@jardin-amores/media'
+import {
+  formatPrice,
+  lowestCatalogPrice,
+  slugify,
+  type Service,
+  type ServiceCatalog,
+} from '@jardin-amores/core'
+import {
+  cloudinaryTransformUrl,
+  deleteOwnedCloudinaryAsset,
+  isOwnedCloudinaryUrl,
+  uploadTributePhoto,
+} from '@jardin-amores/media'
 import { Button, buttonStyles, TextAreaField, TextField } from '@jardin-amores/ui'
+import { CatalogEditor } from '../components/CatalogEditor'
 import { useRepoOutlet } from '../data/context'
+import { releaseUnusedCloudinaryUrl } from '../media-cleanup'
 
 async function preparePhoto(file: File): Promise<File> {
   const bitmap = await createImageBitmap(file)
@@ -26,7 +39,9 @@ export function ServiceEdit() {
   const { repos, reload } = useRepoOutlet()
   const [existing, setExisting] = useState<Service | null | undefined>(id ? undefined : null)
   const [imageUrl, setImageUrl] = useState('')
+  const [pendingUpload, setPendingUpload] = useState('')
   const [slug, setSlug] = useState('')
+  const [catalog, setCatalog] = useState<ServiceCatalog>({ kind: 'simple' })
   const [error, setError] = useState<string | null>(null)
 
   useEffect(() => {
@@ -35,6 +50,7 @@ export function ServiceEdit() {
       setExisting(service ?? null)
       setImageUrl(service?.imageUrl ?? '')
       setSlug(service?.slug ?? '')
+      setCatalog(service?.catalog ?? { kind: 'simple' })
     })
   }, [id, repos])
 
@@ -55,12 +71,27 @@ export function ServiceEdit() {
 
   async function onPhoto(event: ChangeEvent<HTMLInputElement>) {
     const file = event.target.files?.[0]
+    event.target.value = ''
     if (!file) return
     try {
       const prepared = await preparePhoto(file)
       const url = await uploadTributePhoto(prepared)
+      let cleanupWarning: string | null = null
+      if (
+        pendingUpload &&
+        pendingUpload !== (existing?.imageUrl ?? '').trim() &&
+        isOwnedCloudinaryUrl(pendingUpload)
+      ) {
+        try {
+          await deleteOwnedCloudinaryAsset(pendingUpload)
+        } catch {
+          cleanupWarning =
+            'Subimos la foto nueva, pero no pudimos borrar el archivo anterior que todavía no estaba guardado.'
+        }
+      }
+      setPendingUpload(url)
       setImageUrl(url)
-      setError(null)
+      setError(cleanupWarning)
     } catch {
       setError('No pudimos subir esa imagen. Probá con un JPG o PNG.')
     }
@@ -76,12 +107,15 @@ export function ServiceEdit() {
     event.preventDefault()
     const form = new FormData(event.currentTarget)
     const text = (field: string) => String(form.get(field) ?? '').trim()
-    const price = Number(text('price').replace(/\D/g, ''))
-    if (!price) {
+    const typedPrice = Number(text('price').replace(/\D/g, ''))
+    const price = lowestCatalogPrice(catalog, typedPrice)
+    if (!price && catalog.kind !== 'composting') {
       setError('Indicá un precio válido.')
       return
     }
     const nextSlug = text('slug') || slugify(text('name')) || 'servicio'
+    const nextImageUrl = imageUrl || text('imageUrl')
+    const previousImageUrl = existing?.imageUrl ?? ''
     try {
       await repos.services.save({
         id: existing?.id,
@@ -96,21 +130,42 @@ export function ServiceEdit() {
           .split('\n')
           .map((line) => line.trim())
           .filter(Boolean),
-        imageUrl: imageUrl || text('imageUrl'),
+        imageUrl: nextImageUrl,
         imageAlt: text('imageAlt'),
         price,
         active: form.get('active') === 'on',
         position: Number(text('position')) || existing?.position || 0,
+        kind: existing?.kind ?? catalog.kind,
+        purchasable: existing?.purchasable ?? catalog.kind === 'simple',
+        comingSoon: existing?.comingSoon ?? catalog.kind === 'composting',
+        catalog,
       })
-      reload()
-      navigate('/servicios')
     } catch {
+      if (pendingUpload && pendingUpload === nextImageUrl) {
+        try {
+          await deleteOwnedCloudinaryAsset(pendingUpload)
+        } catch {
+          // El archivo nuevo queda huérfano; el error principal es el guardado.
+        }
+      }
       setError(
         existing
           ? 'No pudimos guardar los cambios. Si el slug ya existe, probá con otro.'
           : 'No pudimos crear el servicio. Revisá que el slug sea único.',
       )
+      return
     }
+    try {
+      await releaseUnusedCloudinaryUrl(repos, previousImageUrl, nextImageUrl)
+    } catch {
+      setError(
+        'El servicio se guardó, pero no pudimos borrar la imagen anterior en Cloudinary.',
+      )
+      reload()
+      return
+    }
+    reload()
+    navigate('/servicios')
   }
 
   function remove() {
@@ -125,15 +180,27 @@ export function ServiceEdit() {
     void (async () => {
       try {
         await repos.services.remove(existing.id)
-        reload()
-        navigate('/servicios')
       } catch {
         setError('No se pudo borrar: puede haber órdenes que usan este servicio.')
+        return
       }
+      try {
+        await releaseUnusedCloudinaryUrl(repos, existing.imageUrl)
+      } catch {
+        setError(
+          'El servicio se borró, pero no pudimos borrar su imagen en Cloudinary.',
+        )
+        reload()
+        return
+      }
+      reload()
+      navigate('/servicios')
     })()
   }
 
-  const previewSrc = imageUrl || existing?.imageUrl
+  const previewSrc = cloudinaryTransformUrl(imageUrl || existing?.imageUrl || '', {
+    width: 800,
+  })
 
   return (
     <>
@@ -224,14 +291,16 @@ export function ServiceEdit() {
             hint="Un ítem por línea. Aparece como lista en la ficha del servicio."
             required
           />
+          <CatalogEditor catalog={catalog} onChange={setCatalog} />
           <div className="grid gap-5 sm:grid-cols-2">
             <TextField
-              label="Precio en pesos"
+              label={catalog.kind === 'simple' ? 'Precio en pesos' : 'Precio desde (referencia)'}
               name="price"
               inputMode="numeric"
               defaultValue={existing?.price}
               hint={existing ? `Hoy: ${formatPrice(existing.price)}` : undefined}
-              required
+              required={catalog.kind === 'simple'}
+              optional={catalog.kind !== 'simple'}
             />
             <TextField
               label="Orden en el listado"

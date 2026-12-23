@@ -1,6 +1,7 @@
 import { Link } from 'react-router'
 import { site } from '@jardin-amores/core'
 import { useSiteContact } from '~/site-contact'
+import { EnlacesSociales } from '~/components/enlaces-sociales'
 import { TalaMark } from '@jardin-amores/ui'
 
 const enlace =
@@ -53,6 +54,16 @@ export function Pie() {
             <li className="flex min-h-11 items-center text-papel/85">{site.hours}</li>
             <li><Link to="/el-predio#como-llegar" className={enlace}>Cómo llegar</Link></li>
           </ul>
+          {contact.socials.length > 0 && (
+            <div className="mt-8">
+              <h2 className="text-ui font-semibold text-salvia [font-family:var(--font-sans)]">
+                Redes
+              </h2>
+              <div className="mt-3">
+                <EnlacesSociales linkClassName={enlace} />
+              </div>
+            </div>
+          )}
         </div>
       </div>
 
@@ -63,6 +74,19 @@ export function Pie() {
         <Link to="/terminos" className={enlace}>Términos y condiciones</Link>
         <Link to="/privacidad" className={enlace}>Privacidad</Link>
         <Link to="/arrepentimiento" className={enlace}>Botón de arrepentimiento</Link>
+      </div>
+
+      <div className="pagina border-t border-papel/10 py-4">
+        <p className="flex flex-wrap items-center justify-center gap-x-1.5 text-center text-small text-papel/55">
+          <span>Hecha por</span>
+          <button
+            type="button"
+            className="inline-flex min-h-11 max-w-full items-center bg-transparent px-0.5 text-papel/70 underline decoration-papel/25 underline-offset-4 transition-colors [@media(hover:hover)]:hover:text-papel [@media(hover:hover)]:hover:decoration-papel/50 focus-visible:outline-papel"
+            aria-label="Contactar a Juan Manuel Dalmau Rennella"
+          >
+            Juan Manuel Dalmau Rennella
+          </button>
+        </p>
       </div>
     </footer>
   )

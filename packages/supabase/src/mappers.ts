@@ -1,18 +1,46 @@
-import type {
-  ChargeStatus,
-  Faq,
-  Order,
-  OrderCharge,
-  OrderStatus,
-  Service,
-  Tribute,
-  TributePhoto,
+import {
+  defaultKindFromSlug,
+  lowestCatalogPrice,
+  normalizeServiceCatalog,
+  type ChargeStatus,
+  type ContactMessage,
+  type Faq,
+  type Order,
+  type OrderCharge,
+  type OrderStatus,
+  type Service,
+  type ServiceKind,
+  type ServiceSelection,
+  type Tribute,
+  type TributePhoto,
 } from '@jardin-amores/core'
 import type { Json } from './database.types'
 
 function stringArray(value: Json): string[] {
   if (!Array.isArray(value)) return []
   return value.filter((item): item is string => typeof item === 'string')
+}
+
+function asKind(value: string | null | undefined, slug: string): ServiceKind {
+  if (
+    value === 'cremation' ||
+    value === 'burial' ||
+    value === 'plans' ||
+    value === 'composting' ||
+    value === 'simple'
+  ) {
+    return value
+  }
+  return defaultKindFromSlug(slug)
+}
+
+function asSelection(value: Json | null | undefined): ServiceSelection | null {
+  if (!value || typeof value !== 'object' || Array.isArray(value)) return null
+  const kind = (value as { kind?: unknown }).kind
+  if (kind === 'cremation' || kind === 'burial' || kind === 'burial-small') {
+    return value as ServiceSelection
+  }
+  return null
 }
 
 export function rowToService(row: {
@@ -27,7 +55,13 @@ export function rowToService(row: {
   price: number
   active: boolean
   position: number
+  kind?: string | null
+  purchasable?: boolean | null
+  coming_soon?: boolean | null
+  catalog?: Json | null
 }): Service {
+  const kind = asKind(row.kind, row.slug)
+  const catalog = normalizeServiceCatalog(kind, row.catalog)
   return {
     id: row.id,
     slug: row.slug,
@@ -37,9 +71,16 @@ export function rowToService(row: {
     includes: stringArray(row.includes),
     imageUrl: row.image_url,
     imageAlt: row.image_alt,
-    price: row.price,
+    price:
+      catalog.kind === 'simple'
+        ? row.price
+        : lowestCatalogPrice(catalog, row.price),
     active: row.active,
     position: row.position,
+    kind,
+    purchasable: row.purchasable ?? (kind !== 'plans' && kind !== 'composting'),
+    comingSoon: row.coming_soon ?? kind === 'composting',
+    catalog,
   }
 }
 
@@ -78,6 +119,7 @@ export function rowToOrder(
     pickup_locality: string
     notes: string
     payment_id: string | null
+    selection?: Json | null
     created_at: string
     updated_at: string
   },
@@ -100,6 +142,7 @@ export function rowToOrder(
     notes: row.notes,
     charges,
     paymentId: row.payment_id,
+    selection: asSelection(row.selection),
     createdAt: row.created_at,
     updatedAt: row.updated_at,
   }
@@ -161,5 +204,23 @@ export function rowToFaq(row: {
     answer: row.answer,
     sortOrder: row.sort_order,
     published: row.published,
+  }
+}
+
+export function rowToContactMessage(row: {
+  id: string
+  name: string
+  contact: string
+  message: string
+  is_read: boolean
+  created_at: string
+}): ContactMessage {
+  return {
+    id: row.id,
+    name: row.name,
+    contact: row.contact,
+    message: row.message,
+    read: row.is_read,
+    createdAt: row.created_at,
   }
 }

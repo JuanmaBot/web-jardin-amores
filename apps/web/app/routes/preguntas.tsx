@@ -2,7 +2,7 @@ import { getRepositories } from '@jardin-amores/core'
 import { CabeceraPagina } from '~/components/cabecera-pagina'
 import { CierreContacto } from '~/components/cierre-contacto'
 import { Preguntas } from '~/components/preguntas'
-import { seo } from '~/seo'
+import { ogImageFromMatches, seo } from '~/seo'
 import type { Route } from './+types/preguntas'
 
 export async function loader() {
@@ -10,7 +10,7 @@ export async function loader() {
   return { faqs: await repos.faqs.list() }
 }
 
-export function meta({ loaderData }: Route.MetaArgs) {
+export function meta({ loaderData, matches }: Route.MetaArgs) {
   const items = loaderData?.faqs ?? []
   return [
     ...seo({
@@ -18,6 +18,7 @@ export function meta({ loaderData }: Route.MetaArgs) {
       description:
         'Qué hacer cuando fallece tu mascota, qué mascotas recibimos, cómo es el traslado, las visitas al parque y las formas de pago.',
       path: '/preguntas-frecuentes',
+      image: ogImageFromMatches(matches),
     }),
     {
       'script:ld+json': {

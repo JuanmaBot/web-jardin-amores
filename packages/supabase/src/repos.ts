@@ -1,14 +1,21 @@
 import {
+  defaultSitePhotos,
   defaultSiteSettings,
+  mergeSitePhotos,
   mergeSiteSettings,
+  lowestCatalogPrice,
+  quoteService,
   slugify,
+  validateContactMessage,
   validateSiteSettings,
   type FaqInput,
+  type NewContactMessage,
   type NewOrder,
   type Order,
   type OrderStatus,
   type Repositories,
   type ServiceInput,
+  type SitePhotos,
   type SiteSettings,
   type Tribute,
   type TributeInput,
@@ -17,6 +24,7 @@ import { getSupabase } from './index'
 import {
   photoPathToUrl,
   rowToCharge,
+  rowToContactMessage,
   rowToFaq,
   rowToOrder,
   rowToService,
@@ -115,9 +123,13 @@ export function createSupabaseRepositories(): Repositories {
         includes: input.includes,
         image_url: input.imageUrl,
         image_alt: input.imageAlt,
-        price: input.price,
+        price: lowestCatalogPrice(input.catalog, input.price),
         active: input.active,
         position: input.position,
+        kind: input.kind,
+        purchasable: input.purchasable,
+        coming_soon: input.comingSoon,
+        catalog: input.catalog as unknown as import('./database.types').Json & object,
         updated_at: new Date().toISOString(),
       }
 
@@ -178,6 +190,7 @@ export function createSupabaseRepositories(): Repositories {
         .maybeSingle()
       if (serviceError) throw serviceError
       if (!serviceRow) throw new Error('El servicio elegido no existe.')
+      const quote = quoteService(rowToService(serviceRow), input.selection)
 
       const { data: codeData, error: codeError } = await client().rpc(
         'next_order_code',
@@ -191,8 +204,9 @@ export function createSupabaseRepositories(): Repositories {
         .insert({
           code,
           service_id: input.serviceId,
-          service_name: serviceRow.name,
-          amount: serviceRow.price,
+          service_name: quote.serviceName,
+          amount: quote.amount,
+          selection: (input.selection ?? null) as unknown as import('./database.types').Json,
           status: 'pendiente_pago',
           customer_name: input.customer.name,
           customer_email: input.customer.email,
@@ -430,6 +444,21 @@ export function createSupabaseRepositories(): Repositories {
 
   const siteSettings = {
     async get(): Promise<SiteSettings> {
+      const withSocials = await client()
+        .from('site_settings')
+        .select('whatsapp, phone_display, email, socials')
+        .eq('id', 'default')
+        .maybeSingle()
+      if (!withSocials.error) {
+        if (!withSocials.data) return defaultSiteSettings
+        return mergeSiteSettings({
+          whatsapp: withSocials.data.whatsapp,
+          phoneDisplay: withSocials.data.phone_display,
+          email: withSocials.data.email,
+          socials: withSocials.data.socials as SiteSettings['socials'] | undefined,
+        })
+      }
+
       const { data, error } = await client()
         .from('site_settings')
         .select('whatsapp, phone_display, email')
@@ -453,6 +482,7 @@ export function createSupabaseRepositories(): Repositories {
           whatsapp: validated.whatsapp,
           phone_display: validated.phoneDisplay,
           email: validated.email,
+          socials: validated.socials,
           updated_at: new Date().toISOString(),
         })
         .eq('id', 'default')
@@ -460,5 +490,80 @@ export function createSupabaseRepositories(): Repositories {
     },
   }
 
-  return { services, orders, tributes, siteSettings, faqs }
+  const sitePhotos = {
+    async get(): Promise<SitePhotos> {
+      const { data, error } = await client()
+        .from('site_settings')
+        .select('site_photos')
+        .eq('id', 'default')
+        .maybeSingle()
+      if (error) {
+        console.error('[site-photos]', error)
+        return defaultSitePhotos
+      }
+      if (!data) return defaultSitePhotos
+      return mergeSitePhotos(
+        data.site_photos as Partial<Record<string, { imageUrl?: string; imageAlt?: string }>>,
+      )
+    },
+    async update(photos: SitePhotos) {
+      const next = mergeSitePhotos(photos)
+      const { error } = await client()
+        .from('site_settings')
+        .update({
+          site_photos: next,
+          updated_at: new Date().toISOString(),
+        })
+        .eq('id', 'default')
+      if (error) throw error
+    },
+  }
+
+  const contactMessages = {
+    async list() {
+      const { data, error } = await client()
+        .from('contact_messages')
+        .select('*')
+        .order('created_at', { ascending: false })
+      if (error) throw error
+      return (data ?? []).map(rowToContactMessage)
+    },
+    async get(id: string) {
+      const { data, error } = await client()
+        .from('contact_messages')
+        .select('*')
+        .eq('id', id)
+        .maybeSingle()
+      if (error) throw error
+      return data ? rowToContactMessage(data) : undefined
+    },
+    async create(input: NewContactMessage) {
+      const validated = validateContactMessage(input)
+      if ('error' in validated) throw new Error(validated.error)
+      const createdAt = new Date().toISOString()
+      const { error } = await client().from('contact_messages').insert({
+        name: validated.name,
+        contact: validated.contact,
+        message: validated.message,
+        is_read: false,
+        created_at: createdAt,
+      })
+      if (error) throw error
+      return {
+        id: '',
+        ...validated,
+        read: false,
+        createdAt,
+      }
+    },
+    async markRead(id: string) {
+      const { error } = await client()
+        .from('contact_messages')
+        .update({ is_read: true })
+        .eq('id', id)
+      if (error) throw error
+    },
+  }
+
+  return { services, orders, tributes, siteSettings, sitePhotos, faqs, contactMessages }
 }

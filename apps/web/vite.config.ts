@@ -12,6 +12,7 @@ export default defineConfig({
     // Los paquetes del monorepo se consumen como código fuente TypeScript.
     noExternal: [
       '@jardin-amores/core',
+      '@jardin-amores/media',
       '@jardin-amores/supabase',
       '@jardin-amores/ui',
     ],

@@ -1,3 +1,9 @@
+import {
+  defaultKindFromSlug,
+  lowestCatalogPrice,
+  normalizeServiceCatalog,
+  quoteService,
+} from './catalog'
 import { faqs as seedFaqs } from './data/faqs'
 import { seedOrders } from './data/orders'
 import { seedServices } from './data/services'
@@ -8,6 +14,11 @@ import {
   mergeSiteSettings,
   type SiteSettings,
 } from './site-settings'
+import {
+  defaultSitePhotos,
+  mergeSitePhotos,
+  type SitePhotos,
+} from './site-photos'
 import type {
   Faq,
   NewOrder,
@@ -16,6 +27,11 @@ import type {
   Service,
   Tribute,
 } from './types'
+import {
+  validateContactMessage,
+  type ContactMessage,
+  type NewContactMessage,
+} from './contact-messages'
 
 /**
  * Almacenamiento de demo: datos de ejemplo + cambios guardados en localStorage.
@@ -56,9 +72,26 @@ function newId(prefix: string) {
   return `${prefix}-${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}`
 }
 
+function hydrateService(service: Service): Service {
+  const kind = service.kind ?? defaultKindFromSlug(service.slug)
+  const catalog = normalizeServiceCatalog(kind, service.catalog)
+  return {
+    ...service,
+    kind,
+    catalog,
+    purchasable: service.purchasable ?? (kind !== 'plans' && kind !== 'composting'),
+    comingSoon: service.comingSoon ?? kind === 'composting',
+    price:
+      catalog.kind === 'simple'
+        ? service.price
+        : lowestCatalogPrice(catalog, service.price),
+  }
+}
+
 export const services = {
   list(options: { includeInactive?: boolean } = {}): Service[] {
     return read('services', seedServices)
+      .map(hydrateService)
       .filter((service) => options.includeInactive || service.active)
       .sort((a, b) => a.position - b.position)
   },
@@ -122,16 +155,18 @@ export const orders = {
       .list({ includeInactive: true })
       .find((item) => item.id === input.serviceId)
     if (!service) throw new Error('El servicio elegido no existe.')
+    const quote = quoteService(service, input.selection)
     const now = new Date().toISOString()
     const order: Order = {
       ...input,
       id: newId('ord'),
       code: `JA-${String(all.length + 1).padStart(4, '0')}`,
-      serviceName: service.name,
-      amount: service.price,
+      serviceName: quote.serviceName,
+      amount: quote.amount,
       status: 'pendiente_pago',
       charges: [],
       paymentId: null,
+      selection: input.selection ?? null,
       createdAt: now,
       updatedAt: now,
     }
@@ -222,6 +257,46 @@ export const siteSettingsStore = {
   },
   update(patch: Partial<SiteSettings>) {
     writeObject('site-settings', mergeSiteSettings({ ...readObject('site-settings', defaultSiteSettings), ...patch }))
+  },
+}
+
+export const sitePhotosStore = {
+  get(): SitePhotos {
+    return mergeSitePhotos(readObject('site-photos', defaultSitePhotos))
+  },
+  update(photos: SitePhotos) {
+    writeObject('site-photos', mergeSitePhotos(photos))
+  },
+}
+
+export const contactMessages = {
+  list(): ContactMessage[] {
+    return read('contact-messages', [] as ContactMessage[]).sort((a, b) =>
+      b.createdAt.localeCompare(a.createdAt),
+    )
+  },
+  get(id: string): ContactMessage | undefined {
+    return contactMessages.list().find((item) => item.id === id)
+  },
+  create(input: NewContactMessage): ContactMessage {
+    const validated = validateContactMessage(input)
+    if ('error' in validated) throw new Error(validated.error)
+    const item: ContactMessage = {
+      id: newId('msg'),
+      ...validated,
+      read: false,
+      createdAt: new Date().toISOString(),
+    }
+    write('contact-messages', [item, ...read('contact-messages', [] as ContactMessage[])])
+    return item
+  },
+  markRead(id: string) {
+    write(
+      'contact-messages',
+      read('contact-messages', [] as ContactMessage[]).map((item) =>
+        item.id === id ? { ...item, read: true } : item,
+      ),
+    )
   },
 }
 

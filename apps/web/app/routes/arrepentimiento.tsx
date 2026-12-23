@@ -2,13 +2,15 @@ import { useState, type FormEvent } from 'react'
 import { site } from '@jardin-amores/core'
 import { Button, TextAreaField, TextField } from '@jardin-amores/ui'
 import { Legal } from '~/components/legal'
-import { seo } from '~/seo'
+import { ogImageFromMatches, seo } from '~/seo'
+import type { Route } from './+types/arrepentimiento'
 
-export function meta() {
+export function meta({ matches }: Route.MetaArgs) {
   return seo({
     title: 'Botón de arrepentimiento',
     description: `Pedí la cancelación de una contratación hecha en ${site.name} dentro de los 10 días corridos.`,
     path: '/arrepentimiento',
+    image: ogImageFromMatches(matches),
   })
 }
 

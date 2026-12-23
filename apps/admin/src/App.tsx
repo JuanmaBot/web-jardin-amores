@@ -10,6 +10,9 @@ import { ServiceEdit } from './pages/ServiceEdit'
 import { Services } from './pages/Services'
 import { TributeEdit } from './pages/TributeEdit'
 import { Faqs } from './pages/Faqs'
+import { Images } from './pages/Images'
+import { MessageDetail } from './pages/MessageDetail'
+import { Messages } from './pages/Messages'
 import { Settings } from './pages/Settings'
 import { Tributes } from './pages/Tributes'
 
@@ -30,12 +33,15 @@ export default function App() {
             <Route index element={<Dashboard />} />
             <Route path="ordenes" element={<Orders />} />
             <Route path="ordenes/:id" element={<OrderDetail />} />
+            <Route path="mensajes" element={<Messages />} />
+            <Route path="mensajes/:id" element={<MessageDetail />} />
             <Route path="servicios" element={<Services />} />
             <Route path="servicios/nuevo" element={<ServiceEdit />} />
             <Route path="servicios/:id" element={<ServiceEdit />} />
             <Route path="homenajes" element={<Tributes />} />
             <Route path="homenajes/nuevo" element={<TributeEdit />} />
             <Route path="homenajes/:id" element={<TributeEdit />} />
+            <Route path="imagenes" element={<Images />} />
             <Route path="configuracion" element={<Settings />} />
             <Route path="preguntas-frecuentes" element={<Faqs />} />
           </Route>

@@ -4,7 +4,7 @@ import { CabeceraPagina } from '~/components/cabecera-pagina'
 import { CierreContacto } from '~/components/cierre-contacto'
 import { Rama } from '~/components/rama'
 import { ServiciosLista } from '~/components/servicios-lista'
-import { seo } from '~/seo'
+import { ogImageFromMatches, seo } from '~/seo'
 import type { Route } from './+types/servicios'
 
 export async function loader() {
@@ -12,12 +12,13 @@ export async function loader() {
   return { services: await repos.services.list() }
 }
 
-export function meta() {
+export function meta({ matches }: Route.MetaArgs) {
   return seo({
     title: 'Servicios y precios',
     description:
-      'Inhumación en parcela individual, inhumación en sector compartido y cremación para mascotas. Precios finales y contratación online.',
+      'Cremación, sepultura y parque memorial, planes previsionales y compostaje ecológico para mascotas. Precios según peso y modalidad.',
     path: '/servicios',
+    image: ogImageFromMatches(matches),
   })
 }
 
@@ -27,7 +28,7 @@ export default function Servicios({ loaderData }: Route.ComponentProps) {
     <>
       <CabeceraPagina
         title="Servicios y precios"
-        lead="Tres formas de despedir a tu mascota en el parque. Todas incluyen nuestro acompañamiento desde el primer mensaje."
+        lead="Cremación, sepultura en el parque memorial, planes previsionales y, más adelante, compostaje ecológico. Te acompañamos desde el primer mensaje."
       />
 
       <section className="pagina pb-24 lg:pb-36">
@@ -54,7 +55,7 @@ export default function Servicios({ loaderData }: Route.ComponentProps) {
                 ],
                 [
                   'Compostaje ecológico',
-                  'Más adelante vamos a sumarlo como una alternativa más, sustentable y de bajo impacto.',
+                  'Próximamente, por permisos legales. Debe realizarse mediante instalaciones y operadores habilitados.',
                 ],
               ].map(([term, detail]) => (
                 <div key={term} className="border-t border-bosque/25 pt-5">

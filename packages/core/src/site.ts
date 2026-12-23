@@ -37,7 +37,12 @@ export {
   defaultSiteSettings,
   mergeSiteSettings,
   normalizeWhatsappInput,
+  SOCIAL_NETWORK_LABELS,
+  SOCIAL_NETWORKS,
+  socialNetworkLabel,
   validateSiteSettings,
   whatsappUrlFor,
   type SiteSettings,
+  type SocialLink,
+  type SocialNetworkId,
 } from './site-settings'

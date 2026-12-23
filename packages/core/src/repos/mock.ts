@@ -1,13 +1,17 @@
 import {
+  contactMessages as mockContactMessages,
   faqs as mockFaqs,
   orders as mockOrders,
   services as mockServices,
+  sitePhotosStore,
   siteSettingsStore,
   tributes as mockTributes,
 } from '../store'
+import type { SitePhotos } from '../site-photos'
 import type { SiteSettings } from '../site-settings'
 import type {
   FaqInput,
+  ContactMessagesRepository,
   FaqsRepository,
   OrdersRepository,
   Repositories,
@@ -15,6 +19,7 @@ import type {
   TributeInput,
   TributesRepository,
 } from './types'
+import type { NewContactMessage } from '../contact-messages'
 
 const services: ServicesRepository = {
   list: (options) => Promise.resolve(mockServices.list(options)),
@@ -48,6 +53,11 @@ const siteSettings = {
     Promise.resolve(siteSettingsStore.update(patch)),
 }
 
+const sitePhotos = {
+  get: () => Promise.resolve(sitePhotosStore.get()),
+  update: (photos: SitePhotos) => Promise.resolve(sitePhotosStore.update(photos)),
+}
+
 const faqs: FaqsRepository = {
   list: (options) => Promise.resolve(mockFaqs.list(options)),
   get: (id) => Promise.resolve(mockFaqs.get(id)),
@@ -56,10 +66,20 @@ const faqs: FaqsRepository = {
   reorder: (ids) => Promise.resolve(mockFaqs.reorder(ids)),
 }
 
+const contactMessages: ContactMessagesRepository = {
+  list: () => Promise.resolve(mockContactMessages.list()),
+  get: (id) => Promise.resolve(mockContactMessages.get(id)),
+  create: (input: NewContactMessage) =>
+    Promise.resolve(mockContactMessages.create(input)),
+  markRead: (id) => Promise.resolve(mockContactMessages.markRead(id)),
+}
+
 export const mockRepositories: Repositories = {
   services,
   orders,
   tributes,
   siteSettings,
+  sitePhotos,
   faqs,
+  contactMessages,
 }

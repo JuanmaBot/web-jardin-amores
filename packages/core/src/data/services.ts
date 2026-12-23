@@ -1,77 +1,112 @@
+import {
+  BURIAL_CATALOG,
+  COMPOSTING_CATALOG,
+  CREMATION_CATALOG,
+  PLANS_CATALOG,
+} from '../catalog'
 import type { Service } from '../types'
 
-/**
- * PENDIENTE: precios y detalle de lo que incluye cada servicio son de ejemplo.
- * El cliente los edita desde el admin (Servicios y precios).
- */
+/** Catálogo real enviado por el cliente. Los precios están en pesos argentinos. */
 export const seedServices: Service[] = [
   {
-    id: 'srv-individual',
-    slug: 'inhumacion-individual',
-    name: 'Inhumación en parcela individual',
+    id: 'srv-cremacion',
+    slug: 'cremacion',
+    name: 'Cremación de mascotas',
     summary:
-      'Un lugar propio en el jardín, señalado con su nombre, al que podés volver cuando quieras.',
+      'Cremación colectiva, sin devolución de cenizas, o individual, con devolución de cenizas, certificado y urna. El valor depende del peso.',
     description: [
-      'Tu mascota descansa en una parcela propia dentro del parque. La señalamos con su nombre y queda registrada, para que siempre sepas dónde está.',
-      'La despedida la hacemos con vos. Podés venir con tu familia, quedarte el tiempo que necesites y volver a visitarla cualquier día del año.',
+      'Ofrecemos dos modalidades. En la cremación colectiva no hay devolución de cenizas. En la cremación individual se entregan las cenizas, un certificado y una urna.',
+      'El precio se cotiza según el peso: hasta 24 kilos o hasta 50 kilos. Elegí el peso y la modalidad para ver el valor.',
     ],
     includes: [
-      'Parcela individual señalada con su nombre',
-      'Despedida con la familia en el parque',
-      'Registro de la ubicación de la parcela',
-      'Visitas libres en el horario del parque',
-      'Homenaje en nuestra web, si querés compartirlo',
+      'Cremación colectiva sin devolución de cenizas',
+      'Cremación individual con devolución de cenizas, certificado y urna',
+      'Cotización según peso: hasta 24 kg o hasta 50 kg',
     ],
-    price: 420000,
+    price: 190000,
+    imageUrl: '/img/campo-atardecer-1400.webp',
+    imageAlt: 'Un árbol solitario en el campo al atardecer',
+    active: true,
+    position: 1,
+    kind: 'cremation',
+    purchasable: true,
+    comingSoon: false,
+    catalog: CREMATION_CATALOG,
+  },
+  {
+    id: 'srv-sepultura',
+    slug: 'sepultura-parque-memorial',
+    name: 'Sepultura y parque memorial',
+    summary:
+      'Parcela individual premium, estándar o económica, o parcela compartida. El valor depende del tamaño y el peso. Hay tarifas para mascotas de hasta 3 kilos.',
+    description: [
+      'La sepultura se realiza en el parque memorial. El valor depende del tamaño y el peso de la mascota, y del plan elegido: premium, estándar, económica o compartida.',
+      'Para mascotas de hasta 3 kilos hay una tabla propia, equivalente al servicio compartido y al económico de mascotas de mayor peso.',
+    ],
+    includes: [
+      'Plan A. Sepultura compartida',
+      'Plan B. Sepultura individual económica',
+      'Plan C. Sepultura individual estándar',
+      'Plan D. Sepultura individual premium',
+      'Tarifas para pequeñas mascotas de hasta 3 kilos',
+    ],
+    price: 65000,
     imageUrl: '/img/predio-jardin-1200.webp',
     imageAlt:
       'Un rincón del parque con árboles jóvenes, flores silvestres y piedras de río',
     active: true,
-    position: 1,
+    position: 2,
+    kind: 'burial',
+    purchasable: true,
+    comingSoon: false,
+    catalog: BURIAL_CATALOG,
   },
   {
-    id: 'srv-colectiva',
-    slug: 'inhumacion-colectiva',
-    name: 'Inhumación en sector compartido',
+    id: 'srv-planes',
+    slug: 'planes-previsionales',
+    name: 'Planes previsionales',
     summary:
-      'Descansa en tierra junto a otras mascotas, en un sector arbolado del parque. La opción más accesible.',
+      'Plan Individual a $50.000 por año y Plan Familiar a $300.000 en un solo pago. Sólo aplican para CABA.',
     description: [
-      'Tu mascota vuelve a la tierra en un sector del parque que comparte con otras mascotas, entre árboles nativos.',
-      'Es la alternativa más económica y recibe el mismo cuidado. Podés acompañarnos en la despedida y visitar el sector cuando quieras.',
+      'El Plan Individual se paga una vez al año y cubre la sepultura del plan económico o la cremación sin devolución de cenizas, hasta 20 kilos, sin límite de edad.',
+      'El Plan Familiar, para más de dos mascotas, se paga en un solo pago y cubre la sepultura del plan premium o la cremación sin devolución de cenizas, hasta 20 kilos, por un año y medio. Los planes sólo aplican para CABA.',
     ],
     includes: [
-      'Inhumación en el sector compartido del parque',
-      'Despedida con la familia, si querés acompañar',
-      'Visitas libres al sector en el horario del parque',
-      'Homenaje en nuestra web, si querés compartirlo',
+      'Plan Individual: $50.000 anuales',
+      'Plan Familiar: $300.000 en un solo pago',
+      'Sólo aplican para CABA',
     ],
-    price: 180000,
+    price: 50000,
     imageUrl: '/img/predio-sendero-1200.webp',
     imageAlt:
       'Un sendero de pasto bajo los árboles, con un banco de madera a un costado',
     active: true,
-    position: 2,
+    position: 3,
+    kind: 'plans',
+    purchasable: false,
+    comingSoon: false,
+    catalog: PLANS_CATALOG,
   },
   {
-    id: 'srv-cremacion',
-    slug: 'cremacion',
-    name: 'Cremación',
+    id: 'srv-compostaje',
+    slug: 'compostaje-ecologico',
+    name: 'Compostaje ecológico',
     summary:
-      'Cremación con entrega de las cenizas a la familia, o su descanso en el jardín.',
+      'Próximamente, por permisos legales. Compostaje individual, con entrega de una planta conmemorativa y una matera personalizada.',
     description: [
-      'Realizamos la cremación y te entregamos las cenizas para que las conserves o las lleves al lugar que elijas.',
-      'Si preferís, las cenizas pueden quedarse en el parque, en un sector pensado para eso.',
+      'El compostaje ecológico estará disponible cuando contemos con los permisos legales. Debe realizarse mediante instalaciones y operadores habilitados.',
+      'Incluye el retiro de la mascota, un proceso de compostaje individual, la transformación mediante un proceso natural, la entrega de una planta conmemorativa y una matera personalizada con el nombre de la mascota.',
     ],
-    includes: [
-      'Cremación de tu mascota',
-      'Entrega de las cenizas en una urna sencilla',
-      'Posibilidad de dejar las cenizas en el parque',
-      'Homenaje en nuestra web, si querés compartirlo',
-    ],
-    price: 260000,
-    imageUrl: '/img/campo-atardecer-1400.webp',
-    imageAlt: 'Un árbol solitario en el campo al atardecer',
+    includes: COMPOSTING_CATALOG.includes,
+    price: 0,
+    imageUrl: '/img/manos-plantando-1000.webp',
+    imageAlt:
+      'Dos manos plantan un árbol joven en la tierra, entre flores silvestres',
     active: true,
-    position: 3,
+    position: 4,
+    kind: 'composting',
+    purchasable: false,
+    comingSoon: true,
+    catalog: COMPOSTING_CATALOG,
   },
 ]

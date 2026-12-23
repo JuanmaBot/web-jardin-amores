@@ -1,9 +1,15 @@
 import { useEffect, useState, type ChangeEvent, type FormEvent } from 'react'
 import { Link, useNavigate, useParams } from 'react-router'
 import { type Tribute, type TributePhoto } from '@jardin-amores/core'
-import { uploadTributePhoto } from '@jardin-amores/media'
+import {
+  cloudinaryTransformUrl,
+  deleteOwnedCloudinaryAsset,
+  isOwnedCloudinaryUrl,
+  uploadTributePhoto,
+} from '@jardin-amores/media'
 import { Button, buttonStyles, TextAreaField, TextField } from '@jardin-amores/ui'
 import { useRepoOutlet } from '../data/context'
+import { releaseUnusedCloudinaryUrl } from '../media-cleanup'
 
 async function preparePhoto(file: File): Promise<File> {
   const bitmap = await createImageBitmap(file)
@@ -28,6 +34,7 @@ export function TributeEdit() {
     id ? undefined : null,
   )
   const [photos, setPhotos] = useState<TributePhoto[]>([])
+  const [pendingUpload, setPendingUpload] = useState('')
   const [error, setError] = useState<string | null>(null)
 
   useEffect(() => {
@@ -55,12 +62,28 @@ export function TributeEdit() {
 
   async function onPhoto(event: ChangeEvent<HTMLInputElement>) {
     const file = event.target.files?.[0]
+    event.target.value = ''
     if (!file) return
     try {
       const prepared = await preparePhoto(file)
       const url = await uploadTributePhoto(prepared)
+      const persisted = existing?.photos[0]?.url.trim() ?? ''
+      let cleanupWarning: string | null = null
+      if (
+        pendingUpload &&
+        pendingUpload !== persisted &&
+        isOwnedCloudinaryUrl(pendingUpload)
+      ) {
+        try {
+          await deleteOwnedCloudinaryAsset(pendingUpload)
+        } catch {
+          cleanupWarning =
+            'Subimos la foto nueva, pero no pudimos borrar el archivo anterior que todavía no estaba guardado.'
+        }
+      }
+      setPendingUpload(url)
       setPhotos([{ id: `ph-${Date.now()}`, url, alt: '' }])
-      setError(null)
+      setError(cleanupWarning)
     } catch {
       setError('No pudimos leer esa imagen. Probá con un archivo JPG o PNG.')
     }
@@ -72,6 +95,8 @@ export function TributeEdit() {
     const text = (name: string) => String(form.get(name) ?? '').trim()
     const year = (name: string) => Number(text(name)) || null
     const petName = text('petName')
+    const previousUrl = existing?.photos[0]?.url ?? ''
+    const nextUrl = photos[0]?.url ?? ''
     try {
       await repos.tributes.save({
         id: existing?.id,
@@ -93,20 +118,51 @@ export function TributeEdit() {
         featured: form.get('featured') === 'on',
         orderId: existing?.orderId ?? null,
       })
-      reload()
-      navigate('/homenajes')
     } catch {
+      if (pendingUpload && pendingUpload === nextUrl) {
+        try {
+          await deleteOwnedCloudinaryAsset(pendingUpload)
+        } catch {
+          // El archivo nuevo queda huérfano; el error principal es el guardado.
+        }
+      }
       setError(
         'No pudimos guardar el homenaje. Revisá el tamaño y formato de las fotos e intentá de nuevo.',
       )
+      return
     }
+    try {
+      await releaseUnusedCloudinaryUrl(repos, previousUrl, nextUrl)
+    } catch {
+      setError(
+        'El homenaje se guardó, pero no pudimos borrar la imagen anterior en Cloudinary.',
+      )
+      reload()
+      return
+    }
+    reload()
+    navigate('/homenajes')
   }
 
   function remove() {
     if (!existing) return
     if (!window.confirm(`¿Borrar el homenaje de ${existing.petName}? No se puede deshacer.`)) return
     void (async () => {
-      await repos.tributes.remove(existing.id)
+      try {
+        await repos.tributes.remove(existing.id)
+      } catch {
+        setError('No pudimos borrar el homenaje. Probá de nuevo.')
+        return
+      }
+      try {
+        await releaseUnusedCloudinaryUrl(repos, existing.photos[0]?.url ?? '')
+      } catch {
+        setError(
+          'El homenaje se borró, pero no pudimos borrar su imagen en Cloudinary.',
+        )
+        reload()
+        return
+      }
       reload()
       navigate('/homenajes')
     })()
@@ -131,7 +187,11 @@ export function TributeEdit() {
         <div>
           <div className="aspect-[3/4] overflow-hidden rounded-arco bg-salvia-clara">
             {photos[0] && (
-              <img src={photos[0].url} alt="" className="h-full w-full object-cover" />
+              <img
+                src={cloudinaryTransformUrl(photos[0].url, { width: 800 })}
+                alt=""
+                className="h-full w-full object-cover"
+              />
             )}
           </div>
           <div className="mt-4 flex flex-col gap-1.5">

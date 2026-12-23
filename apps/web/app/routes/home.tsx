@@ -7,16 +7,17 @@ import {
   siteUrl,
 } from '@jardin-amores/core'
 import { fetchSiteSettings, useSiteContact } from '~/site-contact'
+import { cloudinaryTransformUrl } from '@jardin-amores/media'
 import { buttonStyles } from '@jardin-amores/ui'
 import { CierreContacto } from '~/components/cierre-contacto'
-import { Foto } from '~/components/foto'
+import { SitioFoto } from '~/components/sitio-foto'
 import { HomenajeTarjeta } from '~/components/homenaje-tarjeta'
 import { IconoWhatsApp } from '~/components/iconos'
 import { Preguntas } from '~/components/preguntas'
 import { Rama } from '~/components/rama'
 import { Revelar } from '~/components/revelar'
 import { ServiciosLista } from '~/components/servicios-lista'
-import { seo } from '~/seo'
+import { ogImageFromMatches, seo } from '~/seo'
 import type { Route } from './+types/home'
 
 export async function loader() {
@@ -45,14 +46,16 @@ export async function loader() {
   }
 }
 
-export function meta({ loaderData }: Route.MetaArgs) {
+export function meta({ loaderData, matches }: Route.MetaArgs) {
   const whatsapp = loaderData?.siteSettings?.whatsapp ?? site.whatsapp
   const telephone = `+${whatsapp}`
+  const image = ogImageFromMatches(matches)
   return [
     ...seo({
       title: 'El Jardín de mis Amores | Parque cementerio para mascotas',
       description: site.description,
       path: '/',
+      image,
     }),
     {
       'script:ld+json': {
@@ -61,7 +64,9 @@ export function meta({ loaderData }: Route.MetaArgs) {
         name: site.name,
         description: site.description,
         url: siteUrl('/'),
-        image: siteUrl('/img/og-default.jpg'),
+        image: siteUrl(
+          cloudinaryTransformUrl(image ?? '/img/og-default.jpg', { width: 1200 }),
+        ),
         telephone,
         email: loaderData?.siteSettings.email ?? site.email,
         address: {
@@ -101,8 +106,8 @@ export default function Home({ loaderData }: Route.ComponentProps) {
       <section className="relative isolate flex min-h-[max(100svh,44rem)] flex-col overflow-hidden bg-papel">
         <div className="portada-paralaje absolute inset-0 -z-10">
           <div className="portada-foto grano relative h-full w-full">
-            <Foto
-              name="hero-parque"
+            <SitioFoto
+              slot="hero-parque"
               widths={[800, 1400]}
               sizes="100vw"
               width={1400}
@@ -219,8 +224,8 @@ export default function Home({ loaderData }: Route.ComponentProps) {
               Los precios son finales; el traslado se cotiza aparte.
             </p>
             <div className="grano relative mt-10 hidden aspect-[3/4] max-w-xs overflow-hidden rounded-xl lg:block">
-              <Foto
-                name="manos-plantando"
+              <SitioFoto
+                slot="manos-plantando"
                 widths={[640, 1000]}
                 sizes="20rem"
                 width={1000}
@@ -252,8 +257,8 @@ export default function Home({ loaderData }: Route.ComponentProps) {
         <div className="pagina grid gap-14 py-24 lg:grid-cols-12 lg:items-center lg:gap-8 lg:py-36">
           <div className="relative lg:col-span-7">
             <Revelar className="grano relative aspect-[4/3] overflow-hidden rounded-xl lg:mr-24">
-              <Foto
-                name="predio-sendero"
+              <SitioFoto
+                slot="predio-sendero"
                 widths={[640, 1200]}
                 sizes="(min-width: 1024px) 48vw, 92vw"
                 width={1200}
@@ -265,8 +270,8 @@ export default function Home({ loaderData }: Route.ComponentProps) {
               orden={2}
               className="grano absolute -bottom-10 right-0 hidden aspect-[4/5] w-[38%] overflow-hidden rounded-xl border-[6px] border-bosque sm:block"
             >
-              <Foto
-                name="predio-jardin"
+              <SitioFoto
+                slot="predio-jardin"
                 widths={[640, 1200]}
                 sizes="20vw"
                 width={1200}
@@ -354,8 +359,8 @@ export default function Home({ loaderData }: Route.ComponentProps) {
       {/* Planes previsionales */}
       <section className="relative isolate overflow-hidden bg-bosque text-papel">
         <div className="grano absolute inset-0 -z-10">
-          <Foto
-            name="campo-atardecer"
+          <SitioFoto
+            slot="campo-atardecer"
             widths={[800, 1400]}
             sizes="100vw"
             width={1400}
@@ -370,9 +375,8 @@ export default function Home({ loaderData }: Route.ComponentProps) {
             Dejar todo resuelto, con tiempo
           </h2>
           <p className="mt-6 max-w-[44ch] text-lead text-papel/90">
-            Estamos preparando planes previsionales para mascotas mayores de 12
-            años o con problemas de salud: pagás en cuotas y recibís un
-            certificado que garantiza el servicio.
+            Plan Individual a $50.000 por año y Plan Familiar a $300.000 en un
+            solo pago. Sólo aplican para CABA.
           </p>
           <Link
             to="/planes-previsionales"

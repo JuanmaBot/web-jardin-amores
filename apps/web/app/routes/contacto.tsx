@@ -1,9 +1,10 @@
 import { useState, type FormEvent } from 'react'
 import { Link } from 'react-router'
-import { site } from '@jardin-amores/core'
+import { getRepositories, site, validateContactMessage } from '@jardin-amores/core'
 import { useSiteContact } from '~/site-contact'
 import { Button, buttonStyles, TextAreaField, TextField } from '@jardin-amores/ui'
 import { CabeceraPagina } from '~/components/cabecera-pagina'
+import { EnlacesSociales } from '~/components/enlaces-sociales'
 import {
   IconoCorreo,
   IconoLugar,
@@ -11,25 +12,51 @@ import {
   IconoTelefono,
   IconoWhatsApp,
 } from '~/components/iconos'
-import { seo } from '~/seo'
+import { ogImageFromMatches, seo } from '~/seo'
+import type { Route } from './+types/contacto'
 
-export function meta() {
+export function meta({ matches }: Route.MetaArgs) {
   return seo({
     title: 'Contacto',
     description:
       'Escribinos por WhatsApp, llamanos o dejanos un mensaje. Atendemos a familias de la Ciudad de Buenos Aires y el AMBA.',
     path: '/contacto',
+    image: ogImageFromMatches(matches),
   })
 }
 
 export default function Contacto() {
   const contact = useSiteContact()
   const [sent, setSent] = useState(false)
+  const [sending, setSending] = useState(false)
+  const [error, setError] = useState<string | null>(null)
 
-  function onSubmit(event: FormEvent<HTMLFormElement>) {
+  async function onSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
-    // Demo: todavía no se envía a ningún lado.
-    setSent(true)
+    const form = new FormData(event.currentTarget)
+    const validated = validateContactMessage({
+      name: form.get('name'),
+      contact: form.get('contact'),
+      message: form.get('message'),
+    })
+    if ('error' in validated) {
+      setError(validated.error)
+      return
+    }
+
+    setSending(true)
+    setError(null)
+    try {
+      const repos = await getRepositories()
+      await repos.contactMessages.create(validated)
+      setSent(true)
+    } catch {
+      setError(
+        'No pudimos enviar el mensaje. Probá de nuevo o escribinos por WhatsApp.',
+      )
+    } finally {
+      setSending(false)
+    }
   }
 
   return (
@@ -87,6 +114,14 @@ export default function Contacto() {
               </dd>
             </div>
           </div>
+          {contact.socials.length > 0 && (
+            <div className="border-t border-bosque/25 pt-5">
+              <dt className="display text-h3 text-bosque">Redes</dt>
+              <dd className="mt-1">
+                <EnlacesSociales linkClassName="enlace" />
+              </dd>
+            </div>
+          )}
         </dl>
 
         <div className="lg:col-span-6 lg:col-start-7">
@@ -99,8 +134,13 @@ export default function Contacto() {
               </p>
             </div>
           ) : (
-            <form onSubmit={onSubmit} className="flex max-w-lg flex-col gap-6">
+            <form onSubmit={(event) => void onSubmit(event)} className="flex max-w-lg flex-col gap-6">
               <h2 className="text-h2">Dejanos un mensaje</h2>
+              {error && (
+                <p role="alert" className="rounded-lg bg-fruto/40 px-4 py-3 text-small">
+                  {error}
+                </p>
+              )}
               <TextField label="Nombre" name="name" autoComplete="name" required />
               <TextField
                 label="Email o teléfono"
@@ -110,7 +150,9 @@ export default function Contacto() {
               />
               <TextAreaField label="Mensaje" name="message" rows={5} required />
               <div>
-                <Button type="submit">Enviar mensaje</Button>
+                <Button type="submit">
+                  {sending ? 'Enviando…' : 'Enviar mensaje'}
+                </Button>
               </div>
             </form>
           )}

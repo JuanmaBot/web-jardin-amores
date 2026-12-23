@@ -1,4 +1,5 @@
-import { site, siteUrl } from '@jardin-amores/core'
+import { ogImageFor, site, siteUrl, type SitePhotos } from '@jardin-amores/core'
+import { cloudinaryTransformUrl } from '@jardin-amores/media'
 
 interface SeoInput {
   title: string
@@ -8,11 +9,33 @@ interface SeoInput {
   noindex?: boolean
 }
 
+type MatchLike = { loaderData?: unknown } | undefined
+
+export function sitePhotosFromMatches(
+  matches: ReadonlyArray<MatchLike> | undefined,
+): SitePhotos | undefined {
+  if (!matches) return undefined
+  for (const match of matches) {
+    const data = match?.loaderData as { sitePhotos?: SitePhotos } | undefined
+    if (data?.sitePhotos) return data.sitePhotos
+  }
+  return undefined
+}
+
+export function ogImageFromMatches(
+  matches: ReadonlyArray<MatchLike> | undefined,
+): string | undefined {
+  const photos = sitePhotosFromMatches(matches)
+  return photos ? ogImageFor(photos) : undefined
+}
+
 /** Meta tags comunes de cada página: título, descripción, canónica y Open Graph. */
 export function seo({ title, description, path, image, noindex }: SeoInput) {
   const fullTitle = path === '/' ? title : `${title} | ${site.name}`
   const url = siteUrl(path)
-  const imageUrl = siteUrl(image ?? '/img/og-default.jpg')
+  const imageUrl = siteUrl(
+    cloudinaryTransformUrl(image ?? '/img/og-default.jpg', { width: 1200 }),
+  )
   return [
     { title: fullTitle },
     { name: 'description', content: description },

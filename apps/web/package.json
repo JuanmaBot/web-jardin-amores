@@ -11,6 +11,7 @@
   },
   "dependencies": {
     "@jardin-amores/core": "*",
+    "@jardin-amores/media": "*",
     "@jardin-amores/ui": "*",
     "@react-router/node": "^8.5.3",
     "@react-router/serve": "^8.5.3",

@@ -1,16 +1,22 @@
+import { useState } from 'react'
 import { data, Link } from 'react-router'
 import {
-  formatPrice,
   getRepositories,
+  parseWeightKg,
+  quoteCremation,
+  servicePriceLabel,
   site,
   siteUrl,
+  type CremationModalityId,
 } from '@jardin-amores/core'
 import { useSiteContact } from '~/site-contact'
 import { buttonStyles } from '@jardin-amores/ui'
 import { CierreContacto } from '~/components/cierre-contacto'
+import { CotizadorCremacion } from '~/components/cotizador-cremacion'
+import { MatrizSepultura } from '~/components/matriz-sepultura'
 import { ServicioFoto } from '~/components/servicio-foto'
 import { IconoCheck, IconoWhatsApp } from '~/components/iconos'
-import { seo } from '~/seo'
+import { ogImageFromMatches, seo } from '~/seo'
 import type { Route } from './+types/servicio'
 
 export async function loader({ params }: Route.LoaderArgs) {
@@ -24,7 +30,7 @@ export async function loader({ params }: Route.LoaderArgs) {
   }
 }
 
-export function meta({ loaderData }: Route.MetaArgs) {
+export function meta({ loaderData, matches }: Route.MetaArgs) {
   if (!loaderData) return [{ title: 'Servicio no encontrado' }]
   const { service } = loaderData
   return [
@@ -32,6 +38,7 @@ export function meta({ loaderData }: Route.MetaArgs) {
       title: `${service.name} para mascotas`,
       description: service.summary,
       path: `/servicios/${service.slug}`,
+      image: ogImageFromMatches(matches),
     }),
     {
       'script:ld+json': {
@@ -55,6 +62,17 @@ export function meta({ loaderData }: Route.MetaArgs) {
 export default function Servicio({ loaderData }: Route.ComponentProps) {
   const { service, others } = loaderData
   const contact = useSiteContact()
+  const [modality, setModality] = useState<CremationModalityId | ''>('')
+  const [weight, setWeight] = useState('')
+  const cremationQuote =
+    service.catalog.kind === 'cremation' && modality
+      ? quoteCremation(service.catalog, modality, parseWeightKg(weight) ?? 0)
+      : null
+
+  const contratarTo =
+    service.catalog.kind === 'cremation' && cremationQuote && modality
+      ? `/contratar/${service.slug}?modalidad=${modality}&peso=${encodeURIComponent(weight)}`
+      : `/contratar/${service.slug}`
 
   return (
     <>
@@ -66,6 +84,11 @@ export default function Servicio({ loaderData }: Route.ComponentProps) {
             </Link>
           </p>
           <h1 className="mt-4 text-display">{service.name}</h1>
+          {service.comingSoon && (
+            <p className="mt-5 inline-flex rounded-full border border-bosque/30 px-4 py-1.5 text-small font-semibold">
+              Próximamente
+            </p>
+          )}
           <div className="mt-10 flex max-w-[58ch] flex-col gap-5 text-lead text-tinta">
             {service.description.map((paragraph) => (
               <p key={paragraph}>{paragraph}</p>
@@ -76,37 +99,107 @@ export default function Servicio({ loaderData }: Route.ComponentProps) {
             <ServicioFoto service={service} />
           </div>
 
-          <h2 className="mt-16 text-h2">Qué incluye</h2>
-          <ul className="mt-6 border-t border-borde-suave">
-            {service.includes.map((item) => (
-              <li
-                key={item}
-                className="flex items-start gap-4 border-b border-borde-suave py-4"
-              >
-                <IconoCheck className="mt-1 shrink-0 text-musgo" />
-                {item}
-              </li>
-            ))}
-          </ul>
+          {service.catalog.kind === 'burial' && (
+            <div className="mt-16">
+              <MatrizSepultura catalog={service.catalog} />
+              <div className="mt-16 flex flex-col gap-10">
+                {service.catalog.plans.map((plan) => (
+                  <section key={plan.id}>
+                    <h2 className="text-h2">{plan.name}</h2>
+                    <ul className="mt-6 border-t border-borde-suave">
+                      {plan.includes.map((item) => (
+                        <li
+                          key={item}
+                          className="flex items-start gap-4 border-b border-borde-suave py-4"
+                        >
+                          <IconoCheck className="mt-1 shrink-0 text-musgo" />
+                          {item}
+                        </li>
+                      ))}
+                    </ul>
+                  </section>
+                ))}
+              </div>
+            </div>
+          )}
+
+          {service.catalog.kind !== 'burial' && (
+            <>
+              <h2 className="mt-16 text-h2">Qué incluye</h2>
+              <ul className="mt-6 border-t border-borde-suave">
+                {service.includes.map((item) => (
+                  <li
+                    key={item}
+                    className="flex items-start gap-4 border-b border-borde-suave py-4"
+                  >
+                    <IconoCheck className="mt-1 shrink-0 text-musgo" />
+                    {item}
+                  </li>
+                ))}
+              </ul>
+            </>
+          )}
+
+          {service.catalog.kind === 'composting' && (
+            <p className="mt-8 max-w-[58ch] text-tinta-suave">
+              {service.catalog.requirement}
+            </p>
+          )}
         </div>
 
         <aside className="lg:col-span-5">
           <div className="rounded-2xl bg-salvia-clara p-7 sm:p-10 lg:sticky lg:top-32">
-            <p className="text-ui text-tinta-suave">Precio final</p>
-            <p className="display mt-1 text-h1 text-bosque tabular-nums">
-              {formatPrice(service.price)}
-            </p>
+            {service.catalog.kind === 'cremation' ? (
+              <>
+                <h2 className="text-h3">Cotizá la cremación</h2>
+                <div className="mt-6">
+                  <CotizadorCremacion
+                    catalog={service.catalog}
+                    modality={modality}
+                    weight={weight}
+                    onModality={setModality}
+                    onWeight={setWeight}
+                  />
+                </div>
+              </>
+            ) : (
+              <>
+                <p className="text-ui text-tinta-suave">
+                  {service.comingSoon ? 'Disponibilidad' : 'Precio'}
+                </p>
+                <p className="display mt-1 text-h1 text-bosque tabular-nums">
+                  {servicePriceLabel(service)}
+                </p>
+              </>
+            )}
             <p className="mt-3 text-small text-tinta-suave">
-              No incluye el traslado, que se cotiza aparte según la zona.
+              {service.kind === 'plans'
+                ? 'Los planes sólo aplican para CABA.'
+                : 'No incluye el traslado, que se cotiza aparte según la zona.'}
             </p>
             <div className="mt-8 flex flex-col gap-3">
-              <Link
-                to={`/contratar/${service.slug}`}
-                viewTransition
-                className={buttonStyles()}
-              >
-                Contratar este servicio
-              </Link>
+              {service.purchasable && !service.comingSoon ? (
+                <Link
+                  to={contratarTo}
+                  viewTransition
+                  className={buttonStyles()}
+                >
+                  Contratar este servicio
+                </Link>
+              ) : service.kind === 'plans' ? (
+                <Link
+                  to="/planes-previsionales"
+                  viewTransition
+                  className={buttonStyles()}
+                >
+                  Ver los planes
+                </Link>
+              ) : (
+                <p className="text-tinta-suave">
+                  Todavía no se puede contratar. Te avisamos cuando esté
+                  disponible.
+                </p>
+              )}
               <a
                 href={contact.whatsappUrl(`Hola, quiero consultar por ${service.name}.`)}
                 target="_blank"
@@ -117,10 +210,6 @@ export default function Servicio({ loaderData }: Route.ComponentProps) {
                 Consultar por WhatsApp
               </a>
             </div>
-            <p className="mt-6 text-small text-tinta-suave">
-              Pagás con Mercado Pago. Después de contratar te llamamos para
-              coordinar el traslado y la despedida.
-            </p>
           </div>
         </aside>
       </article>
@@ -131,7 +220,11 @@ export default function Servicio({ loaderData }: Route.ComponentProps) {
           {others.map((other) => (
             <li key={other.id}>
               <Link
-                to={`/servicios/${other.slug}`}
+                to={
+                  other.kind === 'plans'
+                    ? '/planes-previsionales'
+                    : `/servicios/${other.slug}`
+                }
                 viewTransition
                 className="group block border-t border-bosque/25 pt-5 no-underline"
               >
@@ -142,7 +235,7 @@ export default function Servicio({ loaderData }: Route.ComponentProps) {
                   {other.summary}
                 </p>
                 <p className="display mt-3 text-h3 text-bosque tabular-nums">
-                  {formatPrice(other.price)}
+                  {servicePriceLabel(other)}
                 </p>
               </Link>
             </li>

@@ -43,10 +43,6 @@ async function cloudinary(path, { method = 'GET', form } = {}) {
 async function ensureUploadPreset() {
   const list = await cloudinary('/upload_presets?max_results=500')
   const exists = list.presets?.some((p) => p.name === presetName)
-  if (exists) {
-    console.log(`Upload preset "${presetName}" ya existe.`)
-    return
-  }
 
   const form = new URLSearchParams()
   form.set('name', presetName)
@@ -55,6 +51,16 @@ async function ensureUploadPreset() {
   form.set('allowed_formats', 'jpg,png,webp,jpeg')
   form.set('max_file_size', '10485760')
   form.set('unique_filename', 'true')
+  form.set('transformation', 'c_limit,w_2000,h_2000,q_auto:good')
+
+  if (exists) {
+    await cloudinary(`/upload_presets/${presetName}`, { method: 'PUT', form })
+    console.log(
+      `Upload preset "${presetName}" actualizado (máx. 2000px, q_auto).`,
+    )
+    return
+  }
+
   await cloudinary('/upload_presets', { method: 'POST', form })
   console.log(`Creado upload preset unsigned "${presetName}" → jardin-amores/tributes`)
 }

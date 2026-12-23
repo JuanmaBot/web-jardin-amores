@@ -29,7 +29,9 @@ export type {
   Repositories,
   ServiceInput,
   ServicesRepository,
+  SitePhotosRepository,
   SiteSettingsRepository,
   TributeInput,
   TributesRepository,
+  ContactMessagesRepository,
 } from './types'

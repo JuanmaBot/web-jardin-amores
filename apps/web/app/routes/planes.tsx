@@ -1,48 +1,38 @@
-import { useState, type FormEvent } from 'react'
-import { Button, TextField } from '@jardin-amores/ui'
+import { Link } from 'react-router'
+import { formatPrice, getRepositories, PLANS_CATALOG } from '@jardin-amores/core'
+import { buttonStyles } from '@jardin-amores/ui'
 import { CierreContacto } from '~/components/cierre-contacto'
-import { Foto } from '~/components/foto'
-import { seo } from '~/seo'
+import { SitioFoto } from '~/components/sitio-foto'
+import { ogImageFromMatches, seo } from '~/seo'
+import type { Route } from './+types/planes'
 
-export function meta() {
+export async function loader() {
+  const repos = await getRepositories()
+  const service = await repos.services.getBySlug('planes-previsionales')
+  const catalog =
+    service?.catalog.kind === 'plans' ? service.catalog : PLANS_CATALOG
+  return { catalog }
+}
+
+export function meta({ matches }: Route.MetaArgs) {
   return seo({
-    title: 'Planes previsionales para mascotas mayores',
+    title: 'Planes previsionales para mascotas',
     description:
-      'Próximamente: planes previsionales en cuotas para mascotas mayores de 12 años o con problemas de salud, con certificado digital del servicio.',
+      'Plan Individual a $50.000 por año y Plan Familiar a $300.000. Sólo aplican para CABA.',
     path: '/planes-previsionales',
+    image: ogImageFromMatches(matches),
   })
 }
 
-const PUNTOS = [
-  {
-    title: 'Para quién es',
-    text: 'Para mascotas mayores de 12 años o con una enfermedad diagnosticada, cuando preferís no tener que decidir en el peor momento.',
-  },
-  {
-    title: 'Cómo se paga',
-    text: 'En cuotas con tarjeta, a través de Mercado Pago. El precio queda fijo desde el día en que contratás.',
-  },
-  {
-    title: 'Qué recibís',
-    text: 'Un certificado digital a tu nombre que acredita el servicio. Lo presentás cuando lo necesites, sin pagar nada más.',
-  },
-]
-
-export default function Planes() {
-  const [sent, setSent] = useState(false)
-
-  function onSubmit(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault()
-    // Demo: todavía no se guarda en ningún lado.
-    setSent(true)
-  }
+export default function Planes({ loaderData }: Route.ComponentProps) {
+  const { catalog } = loaderData
 
   return (
     <>
       <section className="relative isolate overflow-hidden bg-bosque text-papel">
         <div className="grano absolute inset-x-0 bottom-0 -z-10 h-[27rem] md:inset-0 md:h-auto">
-          <Foto
-            name="campo-atardecer"
+          <SitioFoto
+            slot="campo-atardecer"
             widths={[800, 1400]}
             sizes="100vw"
             width={1400}
@@ -55,71 +45,62 @@ export default function Planes() {
         </div>
         <div className="pagina pb-72 pt-36 md:pb-24 md:pt-40 lg:pb-40 lg:pt-56">
           <p className="inline-flex rounded-full border border-papel/50 px-4 py-1.5 text-small font-semibold">
-            Próximamente
+            Sólo CABA
           </p>
           <h1 className="mt-6 max-w-[13ch] text-display text-papel">
             Dejar todo resuelto, con tiempo
           </h1>
           <p className="mt-7 max-w-[46ch] text-lead text-papel/90">
-            Estamos preparando planes previsionales para que puedas asegurar la
-            despedida de tu mascota con anticipación y pagarla en cuotas.
+            Planes previsionales para cubrir la despedida de tu mascota con
+            anticipación. Se comercializan mediante un solo pago anual.
           </p>
         </div>
       </section>
 
       <section className="pagina py-24 lg:py-36">
-        <h2 className="max-w-[16ch] text-h1">Cómo van a funcionar</h2>
-        <dl className="mt-14 grid gap-10 md:grid-cols-3">
-          {PUNTOS.map((point) => (
-            <div key={point.title} className="border-t border-bosque/25 pt-5">
-              <dt className="display text-h3 text-bosque">{point.title}</dt>
-              <dd className="mt-2 max-w-[38ch] text-tinta-suave">{point.text}</dd>
-            </div>
+        <h2 className="max-w-[16ch] text-h1">Los planes</h2>
+        <div className="mt-14 grid gap-10 lg:grid-cols-2">
+          {[catalog.individual, catalog.family].map((plan) => (
+            <article key={plan.name} className="border-t border-bosque/25 pt-6">
+              <h3 className="text-h2">{plan.name}</h3>
+              <p className="display mt-4 text-h1 text-bosque tabular-nums">
+                {formatPrice(plan.price)}
+              </p>
+              <p className="mt-2 text-tinta-suave">{plan.billing}</p>
+              <ul className="mt-6 flex flex-col gap-3 text-tinta-suave">
+                {plan.coverage.map((item) => (
+                  <li key={item}>{item}</li>
+                ))}
+              </ul>
+            </article>
           ))}
-        </dl>
+        </div>
       </section>
 
       <section className="bg-papel-hondo">
-        <div className="pagina grid gap-12 py-24 lg:grid-cols-12 lg:gap-16 lg:py-32">
-          <div className="lg:col-span-5">
-            <h2 className="text-h1">Avisame cuando estén disponibles</h2>
-            <p className="mt-6 max-w-[42ch] text-tinta-suave">
-              Dejanos tus datos y te escribimos apenas abramos la contratación.
-              No los usamos para nada más.
-            </p>
-          </div>
-          <div className="lg:col-span-6 lg:col-start-7">
-            {sent ? (
-              <div role="status" className="rounded-2xl bg-salvia-clara p-8 sm:p-10">
-                <h3 className="text-h2">Anotado. Gracias.</h3>
-                <p className="mt-3 text-tinta-suave">
-                  Te vamos a escribir cuando los planes estén disponibles.
-                </p>
-              </div>
-            ) : (
-              <form onSubmit={onSubmit} className="flex max-w-lg flex-col gap-6">
-                <TextField label="Nombre" name="name" autoComplete="name" required />
-                <TextField label="Email" name="email" type="email" autoComplete="email" required />
-                <TextField
-                  label="Edad de tu mascota"
-                  name="age"
-                  inputMode="numeric"
-                  optional
-                  hint="En años, aproximada."
-                  className="max-w-40"
-                />
-                <div>
-                  <Button type="submit">Quiero que me avisen</Button>
-                </div>
-              </form>
-            )}
+        <div className="pagina py-24 lg:py-32">
+          <h2 className="text-h1">Términos de los planes</h2>
+          <ul className="mt-10 flex max-w-[62ch] flex-col gap-4 text-tinta-suave">
+            {catalog.terms.map((term) => (
+              <li key={term}>{term}</li>
+            ))}
+          </ul>
+          <p className="mt-10">
+            <Link to="/terminos" className="enlace font-semibold">
+              Ver términos y condiciones
+            </Link>
+          </p>
+          <div className="mt-10">
+            <Link to="/contacto" className={buttonStyles()}>
+              Consultar por un plan
+            </Link>
           </div>
         </div>
       </section>
 
       <CierreContacto
         title="¿Preferís hablarlo?"
-        text="Si tu mascota es mayor o está enferma y querés ir viendo opciones, escribinos. Te contamos todo sin compromiso."
+        text="Si querés afiliar a tu mascota o tenés dudas sobre la cobertura, escribinos. Te contamos todo sin compromiso."
       />
     </>
   )

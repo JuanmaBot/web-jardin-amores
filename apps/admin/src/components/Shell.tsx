@@ -6,9 +6,11 @@ import { useRepositories } from '../data/useRepositories'
 const NAV = [
   { to: '/', label: 'Inicio', end: true },
   { to: '/ordenes', label: 'Órdenes' },
+  { to: '/mensajes', label: 'Mensajes' },
   { to: '/servicios', label: 'Servicios y precios' },
   { to: '/homenajes', label: 'Homenajes' },
   { to: '/preguntas-frecuentes', label: 'Preguntas frecuentes' },
+  { to: '/imagenes', label: 'Imágenes' },
   { to: '/configuracion', label: 'Configuración' },
 ]
 

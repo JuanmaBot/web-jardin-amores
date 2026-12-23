@@ -3,7 +3,7 @@ import { cx } from '@jardin-amores/ui'
 import { CabeceraPagina } from '~/components/cabecera-pagina'
 import { CierreContacto } from '~/components/cierre-contacto'
 import { HomenajeTarjeta } from '~/components/homenaje-tarjeta'
-import { seo } from '~/seo'
+import { ogImageFromMatches, seo } from '~/seo'
 import type { Route } from './+types/homenajes'
 
 export async function loader() {
@@ -11,12 +11,13 @@ export async function loader() {
   return { tributes: await repos.tributes.list() }
 }
 
-export function meta() {
+export function meta({ matches }: Route.MetaArgs) {
   return seo({
     title: 'Homenajes a las mascotas del jardín',
     description:
       'Recuerdos, fotos y palabras de las familias para las mascotas que descansan en El Jardín de mis Amores.',
     path: '/homenajes',
+    image: ogImageFromMatches(matches),
   })
 }
 

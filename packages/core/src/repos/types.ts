@@ -1,5 +1,7 @@
 import type { Faq, NewOrder, Order, OrderStatus, Service, Tribute } from '../types'
 import type { SiteSettings } from '../site-settings'
+import type { SitePhotos } from '../site-photos'
+import type { ContactMessage, NewContactMessage } from '../contact-messages'
 
 export type ServiceInput = Omit<Service, 'id'> & { id?: string }
 
@@ -37,6 +39,11 @@ export interface SiteSettingsRepository {
   update(patch: Partial<SiteSettings>): Promise<void>
 }
 
+export interface SitePhotosRepository {
+  get(): Promise<SitePhotos>
+  update(photos: SitePhotos): Promise<void>
+}
+
 export type FaqInput = Omit<Faq, 'id'> & { id?: string }
 
 export interface FaqsRepository {
@@ -47,10 +54,19 @@ export interface FaqsRepository {
   reorder(ids: string[]): Promise<void>
 }
 
+export interface ContactMessagesRepository {
+  list(): Promise<ContactMessage[]>
+  get(id: string): Promise<ContactMessage | undefined>
+  create(input: NewContactMessage): Promise<ContactMessage>
+  markRead(id: string): Promise<void>
+}
+
 export interface Repositories {
   services: ServicesRepository
   orders: OrdersRepository
   tributes: TributesRepository
   siteSettings: SiteSettingsRepository
+  sitePhotos: SitePhotosRepository
   faqs: FaqsRepository
+  contactMessages: ContactMessagesRepository
 }

@@ -23,7 +23,21 @@ export type Database = {
           }
         },"public": {
           Tables: {
-            "faqs": {
+            "contact_messages": {
+                  Row: {
+                    "contact": string,"created_at": string,"id": string,"is_read": boolean,"message": string,"name": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "contact": string,"created_at"?: string,"id"?: string,"is_read"?: boolean,"message": string,"name": string
+                  }
+                  Update: {
+                    "contact"?: string,"created_at"?: string,"id"?: string,"is_read"?: boolean,"message"?: string,"name"?: string
+                  }
+                  Relationships: [
+                    
+                  ]
+                },"faqs": {
                   Row: {
                     "answer": string,"created_at": string,"id": string,"published": boolean,"question": string,"sort_order": number,"updated_at": string
                   }
@@ -59,14 +73,14 @@ isOneToOne: false
                   ]
                 },"orders": {
                   Row: {
-                    "amount": number,"code": string,"created_at": string,"customer_email": string,"customer_name": string,"customer_phone": string,"id": string,"notes": string,"payment_id": string | null,"pet_name": string,"pet_species": string,"pickup_locality": string,"pickup_needed": boolean,"service_id": string,"service_name": string,"status": string,"updated_at": string
+                    "amount": number,"code": string,"created_at": string,"customer_email": string,"customer_name": string,"customer_phone": string,"id": string,"notes": string,"payment_id": string | null,"pet_name": string,"pet_species": string,"pickup_locality": string,"pickup_needed": boolean,"selection": Json | null,"service_id": string,"service_name": string,"status": string,"updated_at": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "amount": number,"code": string,"created_at"?: string,"customer_email": string,"customer_name": string,"customer_phone": string,"id"?: string,"notes"?: string,"payment_id"?: string | null,"pet_name": string,"pet_species": string,"pickup_locality"?: string,"pickup_needed"?: boolean,"service_id": string,"service_name": string,"status": string,"updated_at"?: string
+                    "amount": number,"code": string,"created_at"?: string,"customer_email": string,"customer_name": string,"customer_phone": string,"id"?: string,"notes"?: string,"payment_id"?: string | null,"pet_name": string,"pet_species": string,"pickup_locality"?: string,"pickup_needed"?: boolean,"selection"?: Json | null,"service_id": string,"service_name": string,"status": string,"updated_at"?: string
                   }
                   Update: {
-                    "amount"?: number,"code"?: string,"created_at"?: string,"customer_email"?: string,"customer_name"?: string,"customer_phone"?: string,"id"?: string,"notes"?: string,"payment_id"?: string | null,"pet_name"?: string,"pet_species"?: string,"pickup_locality"?: string,"pickup_needed"?: boolean,"service_id"?: string,"service_name"?: string,"status"?: string,"updated_at"?: string
+                    "amount"?: number,"code"?: string,"created_at"?: string,"customer_email"?: string,"customer_name"?: string,"customer_phone"?: string,"id"?: string,"notes"?: string,"payment_id"?: string | null,"pet_name"?: string,"pet_species"?: string,"pickup_locality"?: string,"pickup_needed"?: boolean,"selection"?: Json | null,"service_id"?: string,"service_name"?: string,"status"?: string,"updated_at"?: string
                   }
                   Relationships: [
                     {
@@ -79,28 +93,28 @@ isOneToOne: false
                   ]
                 },"services": {
                   Row: {
-                    "active": boolean,"created_at": string,"description": NonNullable<Json>,"id": string,"image_alt": string,"image_url": string,"includes": NonNullable<Json>,"name": string,"position": number,"price": number,"slug": string,"summary": string,"updated_at": string
+                    "active": boolean,"catalog": NonNullable<Json>,"coming_soon": boolean,"created_at": string,"description": NonNullable<Json>,"id": string,"image_alt": string,"image_url": string,"includes": NonNullable<Json>,"kind": string,"name": string,"position": number,"price": number,"purchasable": boolean,"slug": string,"summary": string,"updated_at": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "active"?: boolean,"created_at"?: string,"description"?: NonNullable<Json>,"id": string,"image_alt"?: string,"image_url"?: string,"includes"?: NonNullable<Json>,"name": string,"position"?: number,"price": number,"slug": string,"summary": string,"updated_at"?: string
+                    "active"?: boolean,"catalog"?: NonNullable<Json>,"coming_soon"?: boolean,"created_at"?: string,"description"?: NonNullable<Json>,"id": string,"image_alt"?: string,"image_url"?: string,"includes"?: NonNullable<Json>,"kind"?: string,"name": string,"position"?: number,"price": number,"purchasable"?: boolean,"slug": string,"summary": string,"updated_at"?: string
                   }
                   Update: {
-                    "active"?: boolean,"created_at"?: string,"description"?: NonNullable<Json>,"id"?: string,"image_alt"?: string,"image_url"?: string,"includes"?: NonNullable<Json>,"name"?: string,"position"?: number,"price"?: number,"slug"?: string,"summary"?: string,"updated_at"?: string
+                    "active"?: boolean,"catalog"?: NonNullable<Json>,"coming_soon"?: boolean,"created_at"?: string,"description"?: NonNullable<Json>,"id"?: string,"image_alt"?: string,"image_url"?: string,"includes"?: NonNullable<Json>,"kind"?: string,"name"?: string,"position"?: number,"price"?: number,"purchasable"?: boolean,"slug"?: string,"summary"?: string,"updated_at"?: string
                   }
                   Relationships: [
                     
                   ]
                 },"site_settings": {
                   Row: {
-                    "email": string,"id": string,"phone_display": string,"updated_at": string,"whatsapp": string
+                    "email": string,"id": string,"phone_display": string,"site_photos": Json,"socials": Json,"updated_at": string,"whatsapp": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "email": string,"id"?: string,"phone_display": string,"updated_at"?: string,"whatsapp": string
+                    "email": string,"id"?: string,"phone_display": string,"site_photos"?: Json,"socials"?: Json,"updated_at"?: string,"whatsapp": string
                   }
                   Update: {
-                    "email"?: string,"id"?: string,"phone_display"?: string,"updated_at"?: string,"whatsapp"?: string
+                    "email"?: string,"id"?: string,"phone_display"?: string,"site_photos"?: Json,"socials"?: Json,"updated_at"?: string,"whatsapp"?: string
                   }
                   Relationships: [
                     

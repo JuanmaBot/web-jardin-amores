@@ -30,7 +30,7 @@ export const faqs: Faq[] = [
     id: 'diferencia',
     question: '¿Qué diferencia hay entre parcela individual y sector compartido?',
     answer:
-      'En la parcela individual tu mascota tiene un lugar propio, señalado con su nombre. En el sector compartido descansa junto a otras mascotas, sin una ubicación individual, y el costo es menor. En los dos casos podés visitar el parque.',
+      'En la sepultura individual la mascota tiene un espacio de descanso propio, con identificación. En la sepultura compartida descansa en un espacio colectivo de hasta 5 mascotas, con placa colectiva. El valor depende del plan y del peso.',
     sortOrder: 4,
     published: true,
   },
@@ -62,7 +62,7 @@ export const faqs: Faq[] = [
     id: 'planes',
     question: '¿Puedo dejar pago el servicio con anticipación?',
     answer:
-      'Estamos preparando planes previsionales para mascotas mayores o con problemas de salud, que se van a poder pagar en cuotas. Si te interesa, dejanos tus datos en la página de planes y te avisamos cuando estén disponibles.',
+      'Sí. El Plan Individual cuesta $50.000 por año y cubre sepultura del plan económico o cremación sin devolución de cenizas hasta 20 kilos, sin límite de edad. El Plan Familiar cuesta $300.000 en un solo pago. Los planes se pagan en un solo pago anual y sólo aplican para CABA. El detalle está en la página de planes previsionales.',
     sortOrder: 8,
     published: true,
   },

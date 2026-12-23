@@ -89,7 +89,7 @@ Dashboard → **Product environment credentials** (cloud name, API key, API secr
 CLOUDINARY_CLOUD_NAME=xxx CLOUDINARY_API_KEY=xxx CLOUDINARY_API_SECRET=xxx npm run setup:cloudinary
 ```
 
-Eso crea el preset unsigned `jardin_tributes`, guarda secrets en Supabase y completa `apps/admin/.env`.
+Eso crea o actualiza el preset unsigned `jardin_tributes` (máx. 2000px, `q_auto`), guarda secrets en Supabase y completa `apps/admin/.env`. El borrado de fotos reemplazadas usa la misma Edge Function `upload-tribute-photo` (el API secret no va al navegador).
 
 En **Vercel (admin)** opcional solo si usás preset directo en el navegador:
 

@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router'
-import { formatPrice, type Service } from '@jardin-amores/core'
+import { servicePriceLabel, type Service } from '@jardin-amores/core'
+import { cloudinaryTransformUrl } from '@jardin-amores/media'
 import { buttonStyles } from '@jardin-amores/ui'
 import { useRepoOutlet } from '../data/context'
 
@@ -18,8 +19,9 @@ export function Services() {
         <div>
           <h1 className="text-h2">Servicios y precios</h1>
           <p className="mt-2 max-w-[56ch] text-tinta-suave">
-            Cada servicio tiene su página en la web con descripción, foto, lo que
-            incluye y precio. Los precios son finales y no incluyen el traslado.
+            Cada categoría tiene su página en la web. Cremación y sepultura se
+            cotizan por peso; los planes previsionales y el compostaje no se
+            contratan como un servicio con un único precio.
           </p>
         </div>
         <Link to="/servicios/nuevo" className={buttonStyles({ size: 'sm' })}>
@@ -41,7 +43,7 @@ export function Services() {
               <div className="h-16 w-24 shrink-0 overflow-hidden rounded-lg bg-salvia-clara">
                 {service.imageUrl && (
                   <img
-                    src={service.imageUrl}
+                    src={cloudinaryTransformUrl(service.imageUrl, { width: 240 })}
                     alt=""
                     className="h-full w-full object-cover"
                   />
@@ -57,7 +59,7 @@ export function Services() {
                 </p>
               </div>
               <p className="display text-h3 tabular-nums text-bosque">
-                {formatPrice(service.price)}
+                {servicePriceLabel(service)}
               </p>
             </li>
           ))}

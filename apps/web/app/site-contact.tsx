@@ -14,13 +14,14 @@ export type SiteContact = SiteSettings & {
 }
 
 function toSiteContact(settings: SiteSettings): SiteContact {
+  const merged = mergeSiteSettings(settings)
   return {
-    ...settings,
+    ...merged,
     whatsappUrl(message?: string) {
-      return whatsappUrlFor(settings, message)
+      return whatsappUrlFor(merged, message)
     },
-    telHref: `tel:+${settings.whatsapp}`,
-    mailtoHref: `mailto:${settings.email}`,
+    telHref: `tel:+${merged.whatsapp}`,
+    mailtoHref: `mailto:${merged.email}`,
   }
 }
 

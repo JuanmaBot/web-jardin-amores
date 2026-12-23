@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router'
 import { tributeYears, type Tribute } from '@jardin-amores/core'
+import { cloudinaryTransformUrl } from '@jardin-amores/media'
 import { buttonStyles } from '@jardin-amores/ui'
 import { useRepoOutlet } from '../data/context'
 
@@ -51,7 +52,7 @@ export function Tributes() {
               <div className="h-20 w-16 shrink-0 overflow-hidden rounded-arco bg-salvia-clara">
                 {tribute.photos[0] && (
                   <img
-                    src={tribute.photos[0].url}
+                    src={cloudinaryTransformUrl(tribute.photos[0].url, { width: 240 })}
                     alt=""
                     className="h-full w-full object-cover"
                   />
