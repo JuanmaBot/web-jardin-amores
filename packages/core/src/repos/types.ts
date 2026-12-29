@@ -1,6 +1,7 @@
 import type { Faq, NewOrder, Order, OrderStatus, Service, Tribute } from '../types'
 import type { SiteSettings } from '../site-settings'
 import type { SitePhotos } from '../site-photos'
+import type { LegalPage, LegalPageId } from '../legal-pages'
 import type { ContactMessage, NewContactMessage } from '../contact-messages'
 
 export type ServiceInput = Omit<Service, 'id'> & { id?: string }
@@ -61,6 +62,12 @@ export interface ContactMessagesRepository {
   markRead(id: string): Promise<void>
 }
 
+export interface LegalPagesRepository {
+  list(): Promise<LegalPage[]>
+  get(id: LegalPageId): Promise<LegalPage>
+  save(page: LegalPage): Promise<void>
+}
+
 export interface Repositories {
   services: ServicesRepository
   orders: OrdersRepository
@@ -69,4 +76,5 @@ export interface Repositories {
   sitePhotos: SitePhotosRepository
   faqs: FaqsRepository
   contactMessages: ContactMessagesRepository
+  legalPages: LegalPagesRepository
 }

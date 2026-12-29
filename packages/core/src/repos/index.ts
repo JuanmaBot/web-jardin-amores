@@ -34,4 +34,5 @@ export type {
   TributeInput,
   TributesRepository,
   ContactMessagesRepository,
+  LegalPagesRepository,
 } from './types'

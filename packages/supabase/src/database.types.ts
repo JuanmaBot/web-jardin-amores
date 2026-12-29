@@ -51,6 +51,20 @@ export type Database = {
                   Relationships: [
                     
                   ]
+                },"legal_pages": {
+                  Row: {
+                    "id": string,"notice": string,"sections": Json,"title": string,"updated_at": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "id": string,"notice"?: string,"sections"?: Json,"title": string,"updated_at"?: string
+                  }
+                  Update: {
+                    "id"?: string,"notice"?: string,"sections"?: Json,"title"?: string,"updated_at"?: string
+                  }
+                  Relationships: [
+                    
+                  ]
                 },"order_charges": {
                   Row: {
                     "amount": number,"concept": string,"created_at": string,"id": string,"order_id": string,"payment_link": string,"status": string

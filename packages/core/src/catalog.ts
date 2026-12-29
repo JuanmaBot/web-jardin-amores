@@ -44,10 +44,7 @@ export const BURIAL_CATALOG: BurialCatalog = {
       weightLabel: '3 a 9 kilos',
       minKg: 3,
       maxKg: 9,
-      premium: 220000,
-      standard: 200000,
-      economic: 180000,
-      shared: 100000,
+      prices: { A: 100000, B: 180000, C: 200000, D: 220000 },
     },
     {
       id: 'pequeno',
@@ -55,10 +52,7 @@ export const BURIAL_CATALOG: BurialCatalog = {
       weightLabel: '10 a 19 kilos',
       minKg: 10,
       maxKg: 19,
-      premium: 300000,
-      standard: 280000,
-      economic: 230000,
-      shared: 140000,
+      prices: { A: 140000, B: 230000, C: 280000, D: 300000 },
     },
     {
       id: 'mediano',
@@ -66,10 +60,7 @@ export const BURIAL_CATALOG: BurialCatalog = {
       weightLabel: '20 a 29 kilos',
       minKg: 20,
       maxKg: 29,
-      premium: 380000,
-      standard: 350000,
-      economic: 280000,
-      shared: 165000,
+      prices: { A: 165000, B: 280000, C: 350000, D: 380000 },
     },
     {
       id: 'grande',
@@ -77,16 +68,14 @@ export const BURIAL_CATALOG: BurialCatalog = {
       weightLabel: '30 a 50 kilos',
       minKg: 30,
       maxKg: 50,
-      premium: 460000,
-      standard: 400000,
-      economic: 350000,
-      shared: 180000,
+      prices: { A: 180000, B: 350000, C: 400000, D: 460000 },
     },
   ],
   plans: [
     {
       id: 'A',
       name: 'Plan A. Sepultura compartida',
+      tableLabel: 'P. compartida',
       includes: [
         'Espacio de descanso colectivo (hasta 5 mascotas)',
         'Servicio de traslado de cuerpo',
@@ -99,6 +88,7 @@ export const BURIAL_CATALOG: BurialCatalog = {
     {
       id: 'B',
       name: 'Plan B. Sepultura individual económica',
+      tableLabel: 'PI económica',
       includes: [
         'Espacio de descanso individual',
         'Servicio de traslado del cuerpo',
@@ -112,6 +102,7 @@ export const BURIAL_CATALOG: BurialCatalog = {
     {
       id: 'C',
       name: 'Plan C. Sepultura individual estándar',
+      tableLabel: 'PI estándar',
       includes: [
         'Parcela individual',
         'Servicio de traslado del cuerpo',
@@ -127,6 +118,7 @@ export const BURIAL_CATALOG: BurialCatalog = {
     {
       id: 'D',
       name: 'Plan D. Sepultura individual premium',
+      tableLabel: 'PI premium',
       includes: [
         'Parcela individual exclusiva de mayor tamaño y mejor ubicación, con posibilidad de elegir',
         'Traslado del cuerpo',
@@ -145,6 +137,11 @@ export const BURIAL_CATALOG: BurialCatalog = {
   ],
   smallPets: {
     note: 'Pequeñas mascotas (hasta 3 kilos). Igual que el servicio compartido y económico de mascotas de mayor peso.',
+    bands: [
+      { id: 'hasta-1', label: 'Hasta 1 kilo', maxKg: 1 },
+      { id: 'hasta-2', label: 'Hasta 2 kilos', maxKg: 2 },
+      { id: 'hasta-3', label: 'Hasta 3 kilos', maxKg: 3 },
+    ],
     individual: { 'hasta-1': 80000, 'hasta-2': 95000, 'hasta-3': 115000 },
     colectiva: { 'hasta-1': 65000, 'hasta-2': 80000, 'hasta-3': 95000 },
   },
@@ -200,14 +197,57 @@ export const COMPOSTING_CATALOG = {
     'Debe realizarse mediante instalaciones y operadores habilitados.',
 }
 
-const PLAN_PRICE_KEY: Record<
-  BurialPlanId,
+const LEGACY_PLAN_PRICE_KEY: Record<
+  string,
   'shared' | 'economic' | 'standard' | 'premium'
 > = {
   A: 'shared',
   B: 'economic',
   C: 'standard',
   D: 'premium',
+}
+
+const LEGACY_TABLE_RANK: Record<string, number> = {
+  A: 0,
+  B: 1,
+  C: 2,
+  D: 3,
+}
+
+function finitePrice(value: unknown): number | null {
+  const amount = typeof value === 'number' ? value : Number(value)
+  return Number.isFinite(amount) ? amount : null
+}
+
+export function burialPlanPrice(
+  size: BurialCatalog['sizes'][number],
+  planId: BurialPlanId,
+) {
+  const fromMap = finitePrice(size.prices?.[planId])
+  if (fromMap != null) return fromMap
+  const legacyKey = LEGACY_PLAN_PRICE_KEY[planId]
+  if (legacyKey) {
+    const legacy = finitePrice(
+      (size as unknown as Record<string, unknown>)[legacyKey],
+    )
+    if (legacy != null) return legacy
+  }
+  return 0
+}
+
+/** Orden de columnas: compartida, económica, estándar, premium; planes nuevos al final. */
+export function burialPlansForPriceTable(plans: BurialCatalog['plans']) {
+  return plans
+    .map((plan, index) => ({ plan, index }))
+    .sort((a, b) => {
+      const rankA = LEGACY_TABLE_RANK[a.plan.id]
+      const rankB = LEGACY_TABLE_RANK[b.plan.id]
+      if (rankA != null && rankB != null) return rankA - rankB
+      if (rankA != null) return -1
+      if (rankB != null) return 1
+      return a.index - b.index
+    })
+    .map((item) => item.plan)
 }
 
 export function parseWeightKg(raw: string): number | null {
@@ -246,11 +286,20 @@ export function quoteCremation(
   }
 }
 
-export function smallPetBandForWeight(weightKg: number): SmallPetBandId | null {
-  if (weightKg <= 1) return 'hasta-1'
-  if (weightKg <= 2) return 'hasta-2'
-  if (weightKg <= 3) return 'hasta-3'
+export function smallPetBandForWeight(
+  catalog: BurialCatalog,
+  weightKg: number,
+): SmallPetBandId | null {
+  const bands = [...catalog.smallPets.bands].sort((a, b) => a.maxKg - b.maxKg)
+  for (const band of bands) {
+    if (weightKg <= band.maxKg) return band.id
+  }
   return null
+}
+
+export function cremationMaxKg(catalog: CremationCatalog): number | null {
+  if (catalog.weightBands.length === 0) return null
+  return Math.max(...catalog.weightBands.map((band) => band.maxKg))
 }
 
 export function burialSizeForWeight(
@@ -268,19 +317,17 @@ export function quoteBurial(
   selection: Extract<ServiceSelection, { kind: 'burial' | 'burial-small' }>,
 ): { price: number; label: string } | null {
   if (selection.kind === 'burial-small') {
-    const expected = smallPetBandForWeight(selection.weightKg)
+    const expected = smallPetBandForWeight(catalog, selection.weightKg)
     if (expected !== selection.band) return null
     const price = catalog.smallPets[selection.smallKind][selection.band]
+    if (!price) return null
     const kindLabel =
       selection.smallKind === 'individual'
         ? 'Sepultura individual'
         : 'Sepultura colectiva (hasta 5 mascotas)'
     const bandLabel =
-      selection.band === 'hasta-1'
-        ? 'hasta 1 kilo'
-        : selection.band === 'hasta-2'
-          ? 'hasta 2 kilos'
-          : 'hasta 3 kilos'
+      catalog.smallPets.bands.find((band) => band.id === selection.band)?.label ??
+      selection.band
     return { price, label: `${kindLabel} · ${bandLabel}` }
   }
 
@@ -289,8 +336,10 @@ export function quoteBurial(
   const size = catalog.sizes.find((row) => row.id === selection.size)
   const plan = catalog.plans.find((row) => row.id === selection.plan)
   if (!size || !plan) return null
+  const price = burialPlanPrice(size, selection.plan)
+  if (!price) return null
   return {
-    price: size[PLAN_PRICE_KEY[selection.plan]],
+    price,
     label: `${plan.name} · ${size.name} (${size.weightLabel})`,
   }
 }
@@ -351,12 +400,9 @@ export function lowestCatalogPrice(catalog: ServiceCatalog, fallback: number) {
     )
   }
   if (catalog.kind === 'burial') {
-    const matrix = catalog.sizes.flatMap((size) => [
-      size.premium,
-      size.standard,
-      size.economic,
-      size.shared,
-    ])
+    const matrix = catalog.sizes.flatMap((size) =>
+      catalog.plans.map((plan) => burialPlanPrice(size, plan.id)),
+    )
     const small = [
       ...Object.values(catalog.smallPets.individual),
       ...Object.values(catalog.smallPets.colectiva),
@@ -375,17 +421,231 @@ export function servicePriceLabel(service: Service): string {
   return `Desde ${formatPrice(service.price)}`
 }
 
+export function serviceKindLabel(kind: ServiceKind): string {
+  if (kind === 'cremation') return 'Cremación por peso'
+  if (kind === 'burial') return 'Sepultura por peso'
+  if (kind === 'plans') return 'Planes previsionales'
+  if (kind === 'composting') return 'Compostaje (próximamente)'
+  return 'Precio único'
+}
+
+export function catalogForKind(kind: ServiceKind): ServiceCatalog {
+  if (kind === 'cremation') return structuredClone(CREMATION_CATALOG)
+  if (kind === 'burial') return structuredClone(BURIAL_CATALOG)
+  if (kind === 'plans') return structuredClone(PLANS_CATALOG)
+  if (kind === 'composting') return structuredClone(COMPOSTING_CATALOG)
+  return { kind: 'simple' }
+}
+
+export function flagsForKind(kind: ServiceKind): {
+  purchasable: boolean
+  comingSoon: boolean
+} {
+  if (kind === 'plans') return { purchasable: false, comingSoon: false }
+  if (kind === 'composting') return { purchasable: false, comingSoon: true }
+  return { purchasable: true, comingSoon: false }
+}
+
+function asRecord(value: unknown): Record<string, unknown> | null {
+  if (!value || typeof value !== 'object' || Array.isArray(value)) return null
+  return value as Record<string, unknown>
+}
+
+function normalizeCremation(raw: Record<string, unknown>): CremationCatalog {
+  const bandsRaw = Array.isArray(raw.weightBands) ? raw.weightBands : []
+  const weightBands = bandsRaw
+    .map((item) => {
+      const row = asRecord(item)
+      if (!row || typeof row.id !== 'string') return null
+      const maxKg = Number(row.maxKg)
+      if (!Number.isFinite(maxKg) || maxKg <= 0) return null
+      return {
+        id: row.id,
+        label: typeof row.label === 'string' && row.label.trim() ? row.label : `Hasta ${maxKg} kg`,
+        maxKg,
+      }
+    })
+    .filter((item): item is CremationCatalog['weightBands'][number] => item != null)
+
+  const bands = weightBands.length > 0 ? weightBands : CREMATION_CATALOG.weightBands
+  const modalitiesRaw = Array.isArray(raw.modalities) ? raw.modalities : []
+  const modalities = CREMATION_CATALOG.modalities.map((fallback) => {
+    const found = modalitiesRaw
+      .map((item) => asRecord(item))
+      .find((item) => item?.id === fallback.id)
+    const pricesRaw = asRecord(found?.prices) ?? {}
+    const prices: Record<string, number> = {}
+    for (const band of bands) {
+      const value = Number(pricesRaw[band.id])
+      prices[band.id] = Number.isFinite(value) && value > 0 ? value : fallback.prices[band.id] ?? 0
+    }
+    return {
+      id: fallback.id,
+      name: typeof found?.name === 'string' && found.name.trim() ? found.name : fallback.name,
+      characteristics:
+        typeof found?.characteristics === 'string' && found.characteristics.trim()
+          ? found.characteristics
+          : fallback.characteristics,
+      prices,
+    }
+  })
+
+  return { kind: 'cremation', weightBands: bands, modalities }
+}
+
+function normalizeBurialPlans(raw: Record<string, unknown>): BurialCatalog['plans'] {
+  const plansRaw = Array.isArray(raw.plans) ? raw.plans : []
+  const plans = plansRaw
+    .map((item) => {
+      const row = asRecord(item)
+      if (!row || typeof row.id !== 'string' || !row.id.trim()) return null
+      const fallback = BURIAL_CATALOG.plans.find((plan) => plan.id === row.id)
+      const includes = Array.isArray(row.includes)
+        ? row.includes
+            .filter((entry): entry is string => typeof entry === 'string')
+            .map((entry) => entry.trim())
+            .filter(Boolean)
+        : []
+      const name =
+        typeof row.name === 'string' && row.name.trim()
+          ? row.name.trim()
+          : (fallback?.name ?? row.id)
+      const tableLabel =
+        typeof row.tableLabel === 'string' && row.tableLabel.trim()
+          ? row.tableLabel.trim()
+          : (fallback?.tableLabel ?? name)
+      return {
+        id: row.id,
+        name,
+        tableLabel,
+        includes: includes.length > 0 ? includes : (fallback?.includes ?? []),
+      }
+    })
+    .filter((item): item is BurialCatalog['plans'][number] => item != null)
+
+  return plans.length > 0 ? plans : BURIAL_CATALOG.plans
+}
+
+function normalizeBurialSizePrices(
+  row: Record<string, unknown>,
+  plans: BurialCatalog['plans'],
+  sizeId: string,
+): Record<string, number> {
+  const pricesRaw = asRecord(row.prices)
+  const fallback = BURIAL_CATALOG.sizes.find((size) => size.id === sizeId)
+  const prices: Record<string, number> = {}
+  for (const plan of plans) {
+    const fromMap = pricesRaw ? Number(pricesRaw[plan.id]) : Number.NaN
+    if (Number.isFinite(fromMap) && fromMap > 0) {
+      prices[plan.id] = fromMap
+      continue
+    }
+    const legacyKey = LEGACY_PLAN_PRICE_KEY[plan.id]
+    const legacy = legacyKey ? Number(row[legacyKey]) : Number.NaN
+    if (Number.isFinite(legacy) && legacy > 0) {
+      prices[plan.id] = legacy
+      continue
+    }
+    prices[plan.id] = fallback?.prices[plan.id] ?? 0
+  }
+  return prices
+}
+
+function normalizeBurial(raw: Record<string, unknown>): BurialCatalog {
+  const plans = normalizeBurialPlans(raw)
+  const sizesRaw = Array.isArray(raw.sizes) ? raw.sizes : []
+  const sizes = sizesRaw
+    .map((item) => {
+      const row = asRecord(item)
+      if (!row || typeof row.id !== 'string') return null
+      const minKg = Number(row.minKg)
+      const maxKg = Number(row.maxKg)
+      if (!Number.isFinite(minKg) || !Number.isFinite(maxKg)) return null
+      return {
+        id: row.id,
+        name: typeof row.name === 'string' ? row.name : row.id,
+        weightLabel:
+          typeof row.weightLabel === 'string' && row.weightLabel.trim()
+            ? row.weightLabel
+            : `${minKg} a ${maxKg} kilos`,
+        minKg,
+        maxKg,
+        prices: normalizeBurialSizePrices(row, plans, row.id),
+      }
+    })
+    .filter((item): item is BurialCatalog['sizes'][number] => item != null)
+
+  const smallRaw = asRecord(raw.smallPets) ?? {}
+  const bandsRaw = Array.isArray(smallRaw.bands) ? smallRaw.bands : []
+  let bands = bandsRaw
+    .map((item) => {
+      const row = asRecord(item)
+      if (!row || typeof row.id !== 'string') return null
+      const maxKg = Number(row.maxKg)
+      if (!Number.isFinite(maxKg) || maxKg <= 0) return null
+      return {
+        id: row.id,
+        label: typeof row.label === 'string' && row.label.trim() ? row.label : `Hasta ${maxKg} kg`,
+        maxKg,
+      }
+    })
+    .filter((item): item is BurialCatalog['smallPets']['bands'][number] => item != null)
+
+  const individualRaw = asRecord(smallRaw.individual) ?? {}
+  const colectivaRaw = asRecord(smallRaw.colectiva) ?? {}
+  if (bands.length === 0) {
+    bands = BURIAL_CATALOG.smallPets.bands.filter(
+      (band) => band.id in individualRaw || band.id in colectivaRaw,
+    )
+    if (bands.length === 0) bands = BURIAL_CATALOG.smallPets.bands
+  }
+
+  const individual: Record<string, number> = {}
+  const colectiva: Record<string, number> = {}
+  for (const band of bands) {
+    individual[band.id] = Number(individualRaw[band.id]) || BURIAL_CATALOG.smallPets.individual[band.id] || 0
+    colectiva[band.id] = Number(colectivaRaw[band.id]) || BURIAL_CATALOG.smallPets.colectiva[band.id] || 0
+  }
+
+  return {
+    kind: 'burial',
+    sizes: sizes.length > 0 ? sizes : BURIAL_CATALOG.sizes,
+    plans,
+    smallPets: {
+      note:
+        typeof smallRaw.note === 'string' && smallRaw.note.trim()
+          ? smallRaw.note
+          : BURIAL_CATALOG.smallPets.note,
+      bands,
+      individual,
+      colectiva,
+    },
+  }
+}
+
 export function normalizeServiceCatalog(
   kind: ServiceKind,
   catalog: unknown,
 ): ServiceCatalog {
-  if (catalog && typeof catalog === 'object' && 'kind' in catalog) {
-    return catalog as ServiceCatalog
+  const raw = asRecord(catalog)
+  const catalogKind =
+    raw?.kind === 'cremation' ||
+    raw?.kind === 'burial' ||
+    raw?.kind === 'plans' ||
+    raw?.kind === 'composting' ||
+    raw?.kind === 'simple'
+      ? raw.kind
+      : kind
+  if (catalogKind === 'cremation') return normalizeCremation(raw ?? {})
+  if (catalogKind === 'burial') return normalizeBurial(raw ?? {})
+  if (catalogKind === 'plans') {
+    return raw?.kind === 'plans' ? (raw as unknown as ServiceCatalog) : PLANS_CATALOG
   }
-  if (kind === 'cremation') return CREMATION_CATALOG
-  if (kind === 'burial') return BURIAL_CATALOG
-  if (kind === 'plans') return PLANS_CATALOG
-  if (kind === 'composting') return COMPOSTING_CATALOG
+  if (catalogKind === 'composting') {
+    return raw?.kind === 'composting'
+      ? (raw as unknown as ServiceCatalog)
+      : COMPOSTING_CATALOG
+  }
   return { kind: 'simple' }
 }
 

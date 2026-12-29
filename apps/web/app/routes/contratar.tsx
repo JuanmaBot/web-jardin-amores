@@ -1,17 +1,13 @@
 import { useMemo, useState, type FormEvent } from 'react'
 import { data, Link, redirect, useNavigate, useSearchParams } from 'react-router'
 import {
-  burialSizeForWeight,
   formatPrice,
   getRepositories,
   parseWeightKg,
   quoteBurial,
   quoteCremation,
-  smallPetBandForWeight,
-  type BurialPlanId,
   type CremationModalityId,
   type ServiceSelection,
-  type SmallPetKind,
 } from '@jardin-amores/core'
 import {
   Button,
@@ -20,6 +16,12 @@ import {
   TextField,
 } from '@jardin-amores/ui'
 import { CotizadorCremacion } from '~/components/cotizador-cremacion'
+import {
+  burialChoiceFromSearch,
+  burialQuoteFromChoice,
+  CotizadorSepultura,
+  type BurialQuoteChoice,
+} from '~/components/cotizador-sepultura'
 import { ogImageFromMatches, seo } from '~/seo'
 import type { Route } from './+types/contratar'
 
@@ -64,31 +66,41 @@ export default function Contratar({ loaderData }: Route.ComponentProps) {
       : '',
   )
   const [weight, setWeight] = useState(params.get('peso') ?? '')
-  const [burialPlan, setBurialPlan] = useState<BurialPlanId | ''>('')
-  const [smallKind, setSmallKind] = useState<SmallPetKind | ''>('')
+  const [burialChoice, setBurialChoice] = useState<BurialQuoteChoice>(() =>
+    service.catalog.kind === 'burial'
+      ? burialChoiceFromSearch(service.catalog, params)
+      : { scale: '', plan: '', size: '', smallBand: '', smallKind: '' },
+  )
 
   const weightKg = parseWeightKg(weight)
+  const burialQuote =
+    service.catalog.kind === 'burial'
+      ? burialQuoteFromChoice(service.catalog, burialChoice)
+      : null
   const selection = useMemo<ServiceSelection | undefined>(() => {
     if (service.catalog.kind === 'cremation' && modality && weightKg != null) {
       return { kind: 'cremation', modality, weightKg }
     }
-    if (service.catalog.kind === 'burial' && weightKg != null) {
-      const smallBand = smallPetBandForWeight(weightKg)
-      const size = burialSizeForWeight(service.catalog, weightKg)
-      if (smallBand && smallKind && weightKg <= 3 && !burialPlan) {
+    if (service.catalog.kind === 'burial' && burialQuote) {
+      if (burialChoice.scale === 'small' && burialChoice.smallBand && burialChoice.smallKind) {
         return {
           kind: 'burial-small',
-          weightKg,
-          smallKind,
-          band: smallBand,
+          weightKg: burialQuote.weightKg,
+          smallKind: burialChoice.smallKind,
+          band: burialChoice.smallBand,
         }
       }
-      if (size && burialPlan) {
-        return { kind: 'burial', weightKg, plan: burialPlan, size }
+      if (burialChoice.scale === 'standard' && burialChoice.plan && burialChoice.size) {
+        return {
+          kind: 'burial',
+          weightKg: burialQuote.weightKg,
+          plan: burialChoice.plan,
+          size: burialChoice.size,
+        }
       }
     }
     return undefined
-  }, [burialPlan, modality, service.catalog, smallKind, weightKg])
+  }, [burialChoice, burialQuote, modality, service.catalog.kind, weightKg])
 
   const quotedAmount = useMemo(() => {
     if (service.catalog.kind === 'cremation' && modality && weightKg != null) {
@@ -103,7 +115,7 @@ export default function Contratar({ loaderData }: Route.ComponentProps) {
   async function onSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
     if (quotedAmount == null || (service.catalog.kind !== 'simple' && !selection)) {
-      setError('Completá el peso y la opción para ver el precio antes de continuar.')
+      setError('Completá las opciones para ver el precio antes de continuar.')
       return
     }
     const form = new FormData(event.currentTarget)
@@ -137,11 +149,6 @@ export default function Contratar({ loaderData }: Route.ComponentProps) {
   }
 
   const burialCatalog = service.catalog.kind === 'burial' ? service.catalog : null
-  const smallBand = weightKg != null ? smallPetBandForWeight(weightKg) : null
-  const burialSize =
-    burialCatalog && weightKg != null
-      ? burialSizeForWeight(burialCatalog, weightKg)
-      : null
 
   return (
     <div className="pagina grid gap-12 pb-24 pt-36 lg:grid-cols-12 lg:gap-16 lg:pb-36 lg:pt-44">
@@ -177,95 +184,13 @@ export default function Contratar({ loaderData }: Route.ComponentProps) {
           {burialCatalog && (
             <fieldset className="flex flex-col gap-6">
               <legend className="display mb-6 text-h3 text-bosque">
-                Peso y plan
+                Parcela y tamaño
               </legend>
-              <TextField
-                label="Peso de la mascota (kg)"
-                name="weight"
-                inputMode="decimal"
-                value={weight}
-                onChange={(event) => {
-                  setWeight(event.target.value)
-                  setBurialPlan('')
-                  setSmallKind('')
-                }}
-                required
+              <CotizadorSepultura
+                catalog={burialCatalog}
+                choice={burialChoice}
+                onChange={setBurialChoice}
               />
-              {smallBand && (
-                <div className="flex flex-col gap-3" role="radiogroup" aria-label="Sepultura para hasta 3 kilos">
-                  <p className="text-small text-tinta-suave">
-                    Hasta 3 kilos: tarifa de pequeñas mascotas.
-                  </p>
-                  <label className={radio}>
-                    <input
-                      type="radio"
-                      name="small-kind"
-                      checked={smallKind === 'individual'}
-                      onChange={() => {
-                        setSmallKind('individual')
-                        setBurialPlan('')
-                      }}
-                      className="h-5 w-5 accent-bosque"
-                    />
-                    Individual · {formatPrice(burialCatalog.smallPets.individual[smallBand])}
-                  </label>
-                  <label className={radio}>
-                    <input
-                      type="radio"
-                      name="small-kind"
-                      checked={smallKind === 'colectiva'}
-                      onChange={() => {
-                        setSmallKind('colectiva')
-                        setBurialPlan('')
-                      }}
-                      className="h-5 w-5 accent-bosque"
-                    />
-                    Colectiva · {formatPrice(burialCatalog.smallPets.colectiva[smallBand])}
-                  </label>
-                </div>
-              )}
-              {burialSize && (
-                <div className="flex flex-col gap-3" role="radiogroup" aria-label="Plan de sepultura">
-                  {weightKg === 3 && (
-                    <p className="text-small text-tinta-suave">
-                      Con 3 kilos también aplica la tabla Mini. Si corresponde,
-                      elegí el plan de esa tabla.
-                    </p>
-                  )}
-                  {burialCatalog.plans.map((plan) => {
-                    const size = burialCatalog.sizes.find((row) => row.id === burialSize)
-                    const price =
-                      plan.id === 'A'
-                        ? size?.shared
-                        : plan.id === 'B'
-                          ? size?.economic
-                          : plan.id === 'C'
-                            ? size?.standard
-                            : size?.premium
-                    return (
-                      <label key={plan.id} className={radio}>
-                        <input
-                          type="radio"
-                          name="burial-plan"
-                          checked={burialPlan === plan.id}
-                          onChange={() => {
-                            setBurialPlan(plan.id)
-                            setSmallKind('')
-                          }}
-                          className="h-5 w-5 accent-bosque"
-                        />
-                        {plan.name}
-                        {price != null ? ` · ${formatPrice(price)}` : ''}
-                      </label>
-                    )
-                  })}
-                </div>
-              )}
-              {weightKg != null && !smallBand && !burialSize && (
-                <p className="text-tinta-suave">
-                  No hay un precio publicado para ese peso. Escribinos y lo vemos.
-                </p>
-              )}
             </fieldset>
           )}
 

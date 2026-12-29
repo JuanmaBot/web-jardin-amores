@@ -13,6 +13,7 @@ import { Faqs } from './pages/Faqs'
 import { Images } from './pages/Images'
 import { MessageDetail } from './pages/MessageDetail'
 import { Messages } from './pages/Messages'
+import { LegalPages } from './pages/LegalPages'
 import { Settings } from './pages/Settings'
 import { Tributes } from './pages/Tributes'
 
@@ -44,6 +45,7 @@ export default function App() {
             <Route path="imagenes" element={<Images />} />
             <Route path="configuracion" element={<Settings />} />
             <Route path="preguntas-frecuentes" element={<Faqs />} />
+            <Route path="textos-legales" element={<LegalPages />} />
           </Route>
           <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>

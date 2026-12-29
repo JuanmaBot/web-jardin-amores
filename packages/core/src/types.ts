@@ -6,10 +6,12 @@ export type ServiceKind =
   | 'simple'
 
 export type CremationModalityId = 'colectiva' | 'individual'
-export type CremationWeightBandId = 'hasta-24' | 'hasta-50'
-export type BurialSizeId = 'mini' | 'pequeno' | 'mediano' | 'grande'
-export type BurialPlanId = 'A' | 'B' | 'C' | 'D'
-export type SmallPetBandId = 'hasta-1' | 'hasta-2' | 'hasta-3'
+/** Id estable del tramo. Los tramos se pueden agregar o cambiar desde el admin. */
+export type CremationWeightBandId = string
+export type BurialSizeId = string
+/** Id estable del plan. Los planes se pueden agregar o cambiar desde el admin. */
+export type BurialPlanId = string
+export type SmallPetBandId = string
 export type SmallPetKind = 'individual' | 'colectiva'
 
 export interface CremationCatalog {
@@ -35,18 +37,23 @@ export interface BurialCatalog {
     weightLabel: string
     minKg: number
     maxKg: number
-    premium: number
-    standard: number
-    economic: number
-    shared: number
+    /** Precio de cada plan, indexado por id del plan. */
+    prices: Record<BurialPlanId, number>
   }[]
   plans: {
     id: BurialPlanId
     name: string
+    /** Encabezado corto en la tabla de precios. */
+    tableLabel: string
     includes: string[]
   }[]
   smallPets: {
     note: string
+    bands: {
+      id: SmallPetBandId
+      label: string
+      maxKg: number
+    }[]
     individual: Record<SmallPetBandId, number>
     colectiva: Record<SmallPetBandId, number>
   }

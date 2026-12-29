@@ -203,6 +203,17 @@
   animation-timing-function: var(--ease-out);
 }
 
+/* Aviso de privacidad: entra desde abajo una sola vez. */
+.aviso-privacidad {
+  animation: aparece 420ms var(--ease-out) both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .aviso-privacidad {
+    animation: none;
+  }
+}
+
 /* Grano fotográfico sutil para unificar las imágenes con el papel. */
 .grano::after {
   content: '';

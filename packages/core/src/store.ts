@@ -19,6 +19,14 @@ import {
   mergeSitePhotos,
   type SitePhotos,
 } from './site-photos'
+import {
+  LEGAL_PAGE_IDS,
+  defaultLegalPages,
+  mergeLegalPage,
+  validateLegalPage,
+  type LegalPage,
+  type LegalPageId,
+} from './legal-pages'
 import type {
   Faq,
   NewOrder,
@@ -266,6 +274,26 @@ export const sitePhotosStore = {
   },
   update(photos: SitePhotos) {
     writeObject('site-photos', mergeSitePhotos(photos))
+  },
+}
+
+export const legalPagesStore = {
+  get(id: LegalPageId): LegalPage {
+    const stored = readObject('legal-pages', defaultLegalPages)
+    return mergeLegalPage(id, stored[id])
+  },
+  list(): LegalPage[] {
+    return LEGAL_PAGE_IDS.map((id) => legalPagesStore.get(id))
+  },
+  save(page: LegalPage) {
+    const validated = validateLegalPage(page)
+    if ('error' in validated) throw new Error(validated.error)
+    const current = {
+      terminos: legalPagesStore.get('terminos'),
+      privacidad: legalPagesStore.get('privacidad'),
+    }
+    current[validated.id] = validated
+    writeObject('legal-pages', current)
   },
 }
 

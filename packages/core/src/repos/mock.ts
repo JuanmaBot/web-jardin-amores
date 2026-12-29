@@ -3,16 +3,19 @@ import {
   faqs as mockFaqs,
   orders as mockOrders,
   services as mockServices,
+  legalPagesStore,
   sitePhotosStore,
   siteSettingsStore,
   tributes as mockTributes,
 } from '../store'
 import type { SitePhotos } from '../site-photos'
 import type { SiteSettings } from '../site-settings'
+import type { LegalPage, LegalPageId } from '../legal-pages'
 import type {
   FaqInput,
   ContactMessagesRepository,
   FaqsRepository,
+  LegalPagesRepository,
   OrdersRepository,
   Repositories,
   ServicesRepository,
@@ -74,6 +77,12 @@ const contactMessages: ContactMessagesRepository = {
   markRead: (id) => Promise.resolve(mockContactMessages.markRead(id)),
 }
 
+const legalPages: LegalPagesRepository = {
+  list: () => Promise.resolve(legalPagesStore.list()),
+  get: (id: LegalPageId) => Promise.resolve(legalPagesStore.get(id)),
+  save: (page: LegalPage) => Promise.resolve(legalPagesStore.save(page)),
+}
+
 export const mockRepositories: Repositories = {
   services,
   orders,
@@ -82,4 +91,5 @@ export const mockRepositories: Repositories = {
   sitePhotos,
   faqs,
   contactMessages,
+  legalPages,
 }

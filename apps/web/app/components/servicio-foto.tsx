@@ -1,6 +1,7 @@
 import {
   isRemoteImageUrl,
   localAssetName,
+  sitePhotoSlot,
   type Service,
   type SitePhotoSlotId,
 } from '@jardin-amores/core'
@@ -72,7 +73,7 @@ export function ServicioFoto({ service }: { service: Service }) {
 
   const localName = url ? localAssetName(url) : undefined
   const slot = slotFromLocalAsset(localName) || fallback.slot
-  const widths = slot === 'campo-atardecer' || slot === 'hero-parque' ? [800, 1400] : [640, 1200]
+  const widths = sitePhotoSlot(slot).widths
 
   return (
     <SitioFoto

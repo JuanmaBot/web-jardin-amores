@@ -1,14 +1,20 @@
 import {
+  defaultLegalPages,
   defaultSitePhotos,
   defaultSiteSettings,
+  isLegalPageId,
+  mergeLegalPage,
   mergeSitePhotos,
   mergeSiteSettings,
   lowestCatalogPrice,
   quoteService,
   slugify,
   validateContactMessage,
+  validateLegalPage,
   validateSiteSettings,
   type FaqInput,
+  type LegalPage,
+  type LegalPageId,
   type NewContactMessage,
   type NewOrder,
   type Order,
@@ -26,6 +32,7 @@ import {
   rowToCharge,
   rowToContactMessage,
   rowToFaq,
+  rowToLegalPage,
   rowToOrder,
   rowToService,
   rowToTribute,
@@ -565,5 +572,61 @@ export function createSupabaseRepositories(): Repositories {
     },
   }
 
-  return { services, orders, tributes, siteSettings, sitePhotos, faqs, contactMessages }
+  const legalPages = {
+    async list(): Promise<LegalPage[]> {
+      const { data, error } = await client()
+        .from('legal_pages')
+        .select('id, title, notice, sections')
+      if (error) {
+        console.error('[legal-pages]', error)
+        return [
+          mergeLegalPage('terminos', defaultLegalPages.terminos),
+          mergeLegalPage('privacidad', defaultLegalPages.privacidad),
+        ]
+      }
+      const byId = new Map(
+        (data ?? [])
+          .map(rowToLegalPage)
+          .filter((page): page is LegalPage => Boolean(page))
+          .map((page) => [page.id, page]),
+      )
+      return (['terminos', 'privacidad'] as LegalPageId[]).map(
+        (id) => byId.get(id) ?? mergeLegalPage(id, defaultLegalPages[id]),
+      )
+    },
+    async get(id: LegalPageId): Promise<LegalPage> {
+      const { data, error } = await client()
+        .from('legal_pages')
+        .select('id, title, notice, sections')
+        .eq('id', id)
+        .maybeSingle()
+      if (error) {
+        console.error('[legal-pages]', error)
+        return mergeLegalPage(id, defaultLegalPages[id])
+      }
+      if (!data) return mergeLegalPage(id, defaultLegalPages[id])
+      return rowToLegalPage(data) ?? mergeLegalPage(id, defaultLegalPages[id])
+    },
+    async save(page: LegalPage) {
+      const validated = validateLegalPage(page)
+      if ('error' in validated) throw new Error(validated.error)
+      if (!isLegalPageId(validated.id)) {
+        throw new Error('Elegí un texto legal válido.')
+      }
+      const { error } = await client().from('legal_pages').upsert({
+        id: validated.id,
+        title: validated.title,
+        notice: validated.notice,
+        sections: validated.sections as unknown as import('./database.types').Json,
+        updated_at: new Date().toISOString(),
+      })
+      if (error) {
+        throw new Error(
+          'No se pudieron guardar los textos legales. Si la tabla todavía no existe, aplicá la migración de la base de datos.',
+        )
+      }
+    },
+  }
+
+  return { services, orders, tributes, siteSettings, sitePhotos, faqs, contactMessages, legalPages }
 }

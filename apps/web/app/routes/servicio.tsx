@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { data, Link } from 'react-router'
 import {
+  formatPrice,
   getRepositories,
   parseWeightKg,
   quoteCremation,
@@ -13,6 +14,12 @@ import { useSiteContact } from '~/site-contact'
 import { buttonStyles } from '@jardin-amores/ui'
 import { CierreContacto } from '~/components/cierre-contacto'
 import { CotizadorCremacion } from '~/components/cotizador-cremacion'
+import {
+  burialChoiceSearch,
+  burialQuoteFromChoice,
+  CotizadorSepultura,
+  type BurialQuoteChoice,
+} from '~/components/cotizador-sepultura'
 import { MatrizSepultura } from '~/components/matriz-sepultura'
 import { ServicioFoto } from '~/components/servicio-foto'
 import { IconoCheck, IconoWhatsApp } from '~/components/iconos'
@@ -64,15 +71,28 @@ export default function Servicio({ loaderData }: Route.ComponentProps) {
   const contact = useSiteContact()
   const [modality, setModality] = useState<CremationModalityId | ''>('')
   const [weight, setWeight] = useState('')
+  const [burialChoice, setBurialChoice] = useState<BurialQuoteChoice>({
+    scale: '',
+    plan: '',
+    size: '',
+    smallBand: '',
+    smallKind: '',
+  })
   const cremationQuote =
     service.catalog.kind === 'cremation' && modality
       ? quoteCremation(service.catalog, modality, parseWeightKg(weight) ?? 0)
+      : null
+  const burialQuote =
+    service.catalog.kind === 'burial'
+      ? burialQuoteFromChoice(service.catalog, burialChoice)
       : null
 
   const contratarTo =
     service.catalog.kind === 'cremation' && cremationQuote && modality
       ? `/contratar/${service.slug}?modalidad=${modality}&peso=${encodeURIComponent(weight)}`
-      : `/contratar/${service.slug}`
+      : service.catalog.kind === 'burial' && burialQuote
+        ? `/contratar/${service.slug}${burialChoiceSearch(burialChoice)}`
+        : `/contratar/${service.slug}`
 
   return (
     <>
@@ -85,7 +105,7 @@ export default function Servicio({ loaderData }: Route.ComponentProps) {
           </p>
           <h1 className="mt-4 text-display">{service.name}</h1>
           {service.comingSoon && (
-            <p className="mt-5 inline-flex rounded-full border border-bosque/30 px-4 py-1.5 text-small font-semibold">
+            <p className="mt-5 inline-flex items-center rounded-full border border-bosque/30 px-4 py-1.5 text-[0.875rem] font-semibold">
               Próximamente
             </p>
           )}
@@ -140,6 +160,31 @@ export default function Servicio({ loaderData }: Route.ComponentProps) {
             </>
           )}
 
+          {service.catalog.kind === 'plans' && (
+            <div className="mt-16 flex flex-col gap-10">
+              {[service.catalog.individual, service.catalog.family].map((plan) => (
+                <section key={plan.name}>
+                  <h2 className="text-h2">{plan.name}</h2>
+                  <p className="display mt-3 text-h3 text-bosque tabular-nums">
+                    {formatPrice(plan.price)}
+                  </p>
+                  <p className="mt-1 text-tinta-suave">{plan.billing}</p>
+                  <ul className="mt-6 border-t border-borde-suave">
+                    {plan.coverage.map((item) => (
+                      <li
+                        key={item}
+                        className="flex items-start gap-4 border-b border-borde-suave py-4"
+                      >
+                        <IconoCheck className="mt-1 shrink-0 text-musgo" />
+                        {item}
+                      </li>
+                    ))}
+                  </ul>
+                </section>
+              ))}
+            </div>
+          )}
+
           {service.catalog.kind === 'composting' && (
             <p className="mt-8 max-w-[58ch] text-tinta-suave">
               {service.catalog.requirement}
@@ -162,12 +207,29 @@ export default function Servicio({ loaderData }: Route.ComponentProps) {
                   />
                 </div>
               </>
+            ) : service.catalog.kind === 'burial' ? (
+              <>
+                <h2 className="text-h3">Cotizá la sepultura</h2>
+                <div className="mt-6">
+                  <CotizadorSepultura
+                    catalog={service.catalog}
+                    choice={burialChoice}
+                    onChange={setBurialChoice}
+                  />
+                </div>
+              </>
             ) : (
               <>
                 <p className="text-ui text-tinta-suave">
                   {service.comingSoon ? 'Disponibilidad' : 'Precio'}
                 </p>
-                <p className="display mt-1 text-h1 text-bosque tabular-nums">
+                <p
+                  className={
+                    service.comingSoon
+                      ? 'display mt-1 text-h2 text-bosque'
+                      : 'display mt-1 text-h1 text-bosque tabular-nums'
+                  }
+                >
                   {servicePriceLabel(service)}
                 </p>
               </>
@@ -220,11 +282,7 @@ export default function Servicio({ loaderData }: Route.ComponentProps) {
           {others.map((other) => (
             <li key={other.id}>
               <Link
-                to={
-                  other.kind === 'plans'
-                    ? '/planes-previsionales'
-                    : `/servicios/${other.slug}`
-                }
+                to={`/servicios/${other.slug}`}
                 viewTransition
                 className="group block border-t border-bosque/25 pt-5 no-underline"
               >

@@ -8,11 +8,7 @@ export function ServiciosLista({ services }: { services: Service[] }) {
       {services.map((service) => (
         <li key={service.id} className="border-b border-bosque/25">
           <Link
-            to={
-              service.kind === 'plans'
-                ? '/planes-previsionales'
-                : `/servicios/${service.slug}`
-            }
+            to={`/servicios/${service.slug}`}
             viewTransition
             className="group grid gap-x-8 gap-y-3 py-8 no-underline transition-[padding,background-color] duration-300 ease-out md:grid-cols-[1fr_auto] md:items-end md:py-10 [@media(hover:hover)]:hover:bg-salvia-clara/50 [@media(hover:hover)]:hover:px-5"
           >

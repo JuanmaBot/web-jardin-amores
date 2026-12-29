@@ -10,6 +10,7 @@ const NAV = [
   { to: '/servicios', label: 'Servicios y precios' },
   { to: '/homenajes', label: 'Homenajes' },
   { to: '/preguntas-frecuentes', label: 'Preguntas frecuentes' },
+  { to: '/textos-legales', label: 'Textos legales' },
   { to: '/imagenes', label: 'Imágenes' },
   { to: '/configuracion', label: 'Configuración' },
 ]

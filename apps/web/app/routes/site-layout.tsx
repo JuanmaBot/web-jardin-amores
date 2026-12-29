@@ -1,5 +1,6 @@
 import { defaultSitePhotos, defaultSiteSettings } from '@jardin-amores/core'
 import { Outlet } from 'react-router'
+import { AvisoPrivacidad } from '~/components/aviso-privacidad'
 import { Encabezado } from '~/components/encabezado'
 import { Pie } from '~/components/pie'
 import { fetchSiteSettings, SiteContactProvider } from '~/site-contact'
@@ -28,6 +29,7 @@ export default function SiteLayout({ loaderData }: Route.ComponentProps) {
           <Outlet />
         </main>
         <Pie />
+        <AvisoPrivacidad />
       </SitePhotosProvider>
     </SiteContactProvider>
   )

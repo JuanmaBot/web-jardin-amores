@@ -30,8 +30,8 @@ export function Legal({
           <section key={section.title}>
             <h2 className="text-h3">{section.title}</h2>
             <div className="mt-3 flex flex-col gap-3 text-tinta-suave">
-              {section.paragraphs.map((paragraph) => (
-                <p key={paragraph}>{paragraph}</p>
+              {section.paragraphs.map((paragraph, index) => (
+                <p key={`${section.title}-${index}`}>{paragraph}</p>
               ))}
             </div>
           </section>

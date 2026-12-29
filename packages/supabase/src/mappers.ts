@@ -1,10 +1,13 @@
 import {
   defaultKindFromSlug,
+  isLegalPageId,
   lowestCatalogPrice,
+  mergeLegalPage,
   normalizeServiceCatalog,
   type ChargeStatus,
   type ContactMessage,
   type Faq,
+  type LegalPage,
   type Order,
   type OrderCharge,
   type OrderStatus,
@@ -223,4 +226,21 @@ export function rowToContactMessage(row: {
     read: row.is_read,
     createdAt: row.created_at,
   }
+}
+
+export function rowToLegalPage(row: {
+  id: string
+  title: string
+  notice: string
+  sections: Json
+}): LegalPage | undefined {
+  if (!isLegalPageId(row.id)) return undefined
+  return mergeLegalPage(row.id, {
+    id: row.id,
+    title: row.title,
+    notice: row.notice,
+    sections: Array.isArray(row.sections)
+      ? (row.sections as LegalPage['sections'])
+      : [],
+  })
 }

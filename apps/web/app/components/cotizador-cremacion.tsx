@@ -1,14 +1,17 @@
-import { useMemo, useState } from 'react'
+import { useMemo } from 'react'
 import {
+  cremationMaxKg,
   formatPrice,
   parseWeightKg,
   quoteCremation,
   type CremationCatalog,
   type CremationModalityId,
 } from '@jardin-amores/core'
-
-const radio =
-  'flex min-h-14 cursor-pointer items-center gap-3 rounded-lg border border-borde bg-blanco px-4 has-checked:border-bosque has-checked:ring-2 has-checked:ring-bosque/25'
+import {
+  CotizadorGrupo,
+  CotizadorOpcion,
+  CotizadorResultado,
+} from '~/components/cotizador-opciones'
 
 export function CotizadorCremacion({
   catalog,
@@ -24,33 +27,31 @@ export function CotizadorCremacion({
   onWeight: (value: string) => void
 }) {
   const weightKg = parseWeightKg(weight)
+  const maxKg = cremationMaxKg(catalog)
   const quote = useMemo(() => {
     if (!modality || weightKg == null) return null
     return quoteCremation(catalog, modality, weightKg)
   }, [catalog, modality, weightKg])
 
+  const empty =
+    weightKg != null && maxKg != null && weightKg > maxKg
+      ? `No hay un precio publicado para más de ${maxKg} kg. Escribinos y lo vemos.`
+      : 'Elegí la modalidad y el peso para ver el valor.'
+
   return (
     <div className="flex flex-col gap-6">
-      <fieldset className="flex flex-col gap-3">
-        <legend className="text-ui font-semibold text-bosque">Modalidad</legend>
+      <CotizadorGrupo legend="Modalidad">
         {catalog.modalities.map((item) => (
-          <label key={item.id} className={radio}>
-            <input
-              type="radio"
-              name="cremation-modality"
-              checked={modality === item.id}
-              onChange={() => onModality(item.id)}
-              className="h-5 w-5 accent-bosque"
-            />
-            <span>
-              <span className="block font-semibold">{item.name}</span>
-              <span className="text-small text-tinta-suave">
-                {item.characteristics}
-              </span>
-            </span>
-          </label>
+          <CotizadorOpcion
+            key={item.id}
+            name="cremation-modality"
+            checked={modality === item.id}
+            onSelect={() => onModality(item.id)}
+            title={item.name}
+            detail={item.characteristics}
+          />
         ))}
-      </fieldset>
+      </CotizadorGrupo>
 
       <div className="flex flex-col gap-1.5">
         <label htmlFor="cremation-weight" className="text-ui font-semibold text-bosque">
@@ -64,34 +65,17 @@ export function CotizadorCremacion({
           className="min-h-12 w-full max-w-40 rounded-lg border border-borde bg-blanco px-4"
         />
         <p className="text-small text-tinta-suave">
-          Hay precio publicado hasta 24 kg y hasta 50 kg.
+          {catalog.weightBands.length > 0
+            ? `Tramos publicados: ${catalog.weightBands.map((band) => band.label).join(', ')}.`
+            : 'Todavía no hay tramos de peso publicados.'}
         </p>
       </div>
 
-      <div className="rounded-xl bg-blanco/70 p-5" aria-live="polite">
-        {quote ? (
-          <>
-            <p className="text-small text-tinta-suave">{quote.label}</p>
-            <p className="display mt-1 text-h2 text-bosque tabular-nums">
-              {formatPrice(quote.price)}
-            </p>
-          </>
-        ) : weightKg != null && weightKg > 50 ? (
-          <p className="text-tinta-suave">
-            No hay un precio publicado para más de 50 kg. Escribinos y lo vemos.
-          </p>
-        ) : (
-          <p className="text-tinta-suave">
-            Elegí la modalidad y el peso para ver el valor.
-          </p>
-        )}
-      </div>
+      <CotizadorResultado
+        label={quote?.label}
+        price={quote ? formatPrice(quote.price) : undefined}
+        empty={empty}
+      />
     </div>
   )
-}
-
-export function useCremationQuoteState() {
-  const [modality, setModality] = useState<CremationModalityId | ''>('')
-  const [weight, setWeight] = useState('')
-  return { modality, weight, setModality, setWeight }
 }

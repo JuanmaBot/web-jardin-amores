@@ -1,11 +1,15 @@
 import { useEffect, useState, type ChangeEvent, type FormEvent } from 'react'
 import { Link, useNavigate, useParams } from 'react-router'
 import {
+  catalogForKind,
+  flagsForKind,
   formatPrice,
   lowestCatalogPrice,
+  serviceKindLabel,
   slugify,
   type Service,
   type ServiceCatalog,
+  type ServiceKind,
 } from '@jardin-amores/core'
 import {
   cloudinaryTransformUrl,
@@ -13,7 +17,7 @@ import {
   isOwnedCloudinaryUrl,
   uploadTributePhoto,
 } from '@jardin-amores/media'
-import { Button, buttonStyles, TextAreaField, TextField } from '@jardin-amores/ui'
+import { Button, buttonStyles, SelectField, TextAreaField, TextField } from '@jardin-amores/ui'
 import { CatalogEditor } from '../components/CatalogEditor'
 import { useRepoOutlet } from '../data/context'
 import { releaseUnusedCloudinaryUrl } from '../media-cleanup'
@@ -113,6 +117,55 @@ export function ServiceEdit() {
       setError('Indicá un precio válido.')
       return
     }
+    if (catalog.kind === 'cremation') {
+      const invalidBand = catalog.weightBands.some(
+        (band) => !band.label.trim() || band.maxKg <= 0,
+      )
+      const invalidPrice = catalog.modalities.some((modality) =>
+        catalog.weightBands.some((band) => !(modality.prices[band.id] > 0)),
+      )
+      if (invalidBand || invalidPrice) {
+        setError('Completá cada tramo de cremación con un peso y un precio.')
+        return
+      }
+    }
+    let catalogToSave = catalog
+    if (catalog.kind === 'burial') {
+      const cleaned = {
+        ...catalog,
+        plans: catalog.plans.map((plan) => ({
+          ...plan,
+          name: plan.name.trim(),
+          tableLabel: plan.tableLabel.trim() || plan.name.trim(),
+          includes: plan.includes.map((item) => item.trim()).filter(Boolean),
+        })),
+      }
+      const invalidPlan = cleaned.plans.some(
+        (plan) => !plan.name || plan.includes.length === 0,
+      )
+      const invalidSize = cleaned.sizes.some(
+        (size) =>
+          !size.name.trim() ||
+          size.minKg <= 0 ||
+          size.maxKg < size.minKg ||
+          cleaned.plans.some((plan) => !(size.prices?.[plan.id] > 0)),
+      )
+      const invalidSmall = cleaned.smallPets.bands.some(
+        (band) =>
+          !band.label.trim() ||
+          band.maxKg <= 0 ||
+          !(cleaned.smallPets.individual[band.id] > 0) ||
+          !(cleaned.smallPets.colectiva[band.id] > 0),
+      )
+      if (invalidPlan || invalidSize || invalidSmall) {
+        setError(
+          'Completá cada plan con su lista y cada tramo de sepultura con pesos y precios.',
+        )
+        return
+      }
+      catalogToSave = cleaned
+    }
+    const flags = flagsForKind(catalog.kind)
     const nextSlug = text('slug') || slugify(text('name')) || 'servicio'
     const nextImageUrl = imageUrl || text('imageUrl')
     const previousImageUrl = existing?.imageUrl ?? ''
@@ -135,10 +188,10 @@ export function ServiceEdit() {
         price,
         active: form.get('active') === 'on',
         position: Number(text('position')) || existing?.position || 0,
-        kind: existing?.kind ?? catalog.kind,
-        purchasable: existing?.purchasable ?? catalog.kind === 'simple',
-        comingSoon: existing?.comingSoon ?? catalog.kind === 'composting',
-        catalog,
+        kind: catalogToSave.kind,
+        purchasable: flags.purchasable,
+        comingSoon: flags.comingSoon,
+        catalog: catalogToSave,
       })
     } catch {
       if (pendingUpload && pendingUpload === nextImageUrl) {
@@ -166,6 +219,19 @@ export function ServiceEdit() {
     }
     reload()
     navigate('/servicios')
+  }
+
+  function changeKind(next: ServiceKind) {
+    if (next === catalog.kind) return
+    if (
+      catalog.kind !== 'simple' &&
+      !window.confirm(
+        'Si cambiás el tipo, se reemplaza la tabla de precios de este servicio por la del tipo nuevo. ¿Seguir?',
+      )
+    ) {
+      return
+    }
+    setCatalog(catalogForKind(next))
   }
 
   function remove() {
@@ -291,6 +357,18 @@ export function ServiceEdit() {
             hint="Un ítem por línea. Aparece como lista en la ficha del servicio."
             required
           />
+          <SelectField
+            label="Tipo de servicio"
+            value={catalog.kind}
+            onChange={(event) => changeKind(event.target.value as ServiceKind)}
+            hint="El tipo define cómo se cotiza y qué campos se editan. Si borrás un servicio, podés volver a crearlo eligiendo este tipo."
+          >
+            <option value="simple">{serviceKindLabel('simple')}</option>
+            <option value="cremation">{serviceKindLabel('cremation')}</option>
+            <option value="burial">{serviceKindLabel('burial')}</option>
+            <option value="plans">{serviceKindLabel('plans')}</option>
+            <option value="composting">{serviceKindLabel('composting')}</option>
+          </SelectField>
           <CatalogEditor catalog={catalog} onChange={setCatalog} />
           <div className="grid gap-5 sm:grid-cols-2">
             <TextField

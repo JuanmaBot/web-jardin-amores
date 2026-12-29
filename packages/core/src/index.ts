@@ -3,6 +3,7 @@ export * from './catalog'
 export * from './format'
 export * from './site'
 export * from './site-photos'
+export * from './legal-pages'
 export * from './contact-messages'
 export * from './data-source'
 export { faqs } from './data/faqs'
@@ -21,4 +22,5 @@ export {
   type TributeInput,
   type TributesRepository,
   type ContactMessagesRepository,
+  type LegalPagesRepository,
 } from './repos'

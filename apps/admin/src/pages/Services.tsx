@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router'
-import { servicePriceLabel, type Service } from '@jardin-amores/core'
+import { serviceKindLabel, servicePriceLabel, type Service } from '@jardin-amores/core'
 import { cloudinaryTransformUrl } from '@jardin-amores/media'
 import { buttonStyles } from '@jardin-amores/ui'
 import { useRepoOutlet } from '../data/context'
@@ -55,6 +55,8 @@ export function Services() {
                 </Link>
                 <p className="mt-1.5 text-small text-tinta-suave">
                   /servicios/{service.slug}
+                  {' · '}
+                  {serviceKindLabel(service.kind)}
                   {!service.active && ' · Oculto en la web'}
                 </p>
               </div>
