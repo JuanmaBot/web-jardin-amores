@@ -7,7 +7,7 @@ La demo usa contenido provisorio para mostrar el diseño. Esto es lo que hay que
 | Qué | Dónde está | Qué hace falta |
 | --- | --- | --- |
 | Fotos del parque | `apps/web/public/img/` | Son imágenes generadas con IA. Reemplazar por fotos reales del predio |
-| Homenajes (Mora, Simón, Copito, Lola, Tango, Pampa) | `packages/core/src/data/tributes.ts` y `packages/core/src/assets/` | Son ficticios, con fotos generadas. Reemplazar por homenajes reales con permiso de las familias, o publicar sin homenajes |
+| Homenajes (Nina, Michi, Rocky) | `packages/core/src/data/tributes.ts`, Cloudinary y Supabase | Son ficticios; fotos de referencia (Unsplash). Reemplazar por homenajes reales con permiso de las familias |
 | Precios de los servicios | `packages/core/src/data/services.ts` | Cargados con el catálogo real del cliente (cremación, sepultura, planes, compostaje). Falta la quinta categoría: no vino en el texto. |
 | Órdenes del panel | `packages/core/src/data/orders.ts` | Ficticias, solo para mostrar el panel |
 | WhatsApp, teléfono, email, horario y CUIT | `packages/core/src/site.ts` | Son marcadores. Cargar los datos reales |
