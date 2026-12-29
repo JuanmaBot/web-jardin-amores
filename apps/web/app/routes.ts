@@ -18,6 +18,8 @@ export default [
     route('contacto', 'routes/contacto.tsx'),
     route('contratar/resultado', 'routes/contratar-resultado.tsx'),
     route('contratar/:servicio', 'routes/contratar.tsx'),
+    route('api/mp/preference', 'routes/api.mp.preference.ts'),
+    route('api/mp/verify', 'routes/api.mp.verify.ts'),
     route('terminos', 'routes/terminos.tsx'),
     route('privacidad', 'routes/privacidad.tsx'),
     route('arrepentimiento', 'routes/arrepentimiento.tsx'),

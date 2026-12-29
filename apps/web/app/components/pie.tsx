@@ -15,7 +15,7 @@ export function Pie() {
         <div className="lg:col-span-5">
           <TalaMark className="h-14 w-14 text-salvia" />
           <p className="display mt-6 max-w-[14ch] text-h1 text-papel">
-            El Jardín de mis Amores
+            {site.name}
           </p>
           <p className="mt-6 max-w-[38ch] text-papel/80">
             Parque cementerio ecológico para mascotas en {site.locality},{' '}
@@ -69,7 +69,7 @@ export function Pie() {
 
       <div className="pagina flex flex-col gap-x-8 gap-y-1 border-t border-papel/15 py-6 text-small text-papel/70 md:flex-row md:items-center">
         <p className="md:mr-auto">
-          © {new Date().getFullYear()} {site.legalName}
+          {site.legalName}
         </p>
         <Link to="/terminos" className={enlace}>Términos y condiciones</Link>
         <Link to="/privacidad" className={enlace}>Privacidad</Link>
@@ -78,14 +78,15 @@ export function Pie() {
 
       <div className="pagina border-t border-papel/10 py-4">
         <p className="flex flex-wrap items-center justify-center gap-x-1.5 text-center text-small text-papel/55">
-          <span>Hecha por</span>
-          <button
-            type="button"
+          <span>Hecho por</span>
+          <a
+            href="https://jmdev.site"
+            target="_blank"
+            rel="noreferrer"
             className="inline-flex min-h-11 max-w-full items-center bg-transparent px-0.5 text-papel/70 underline decoration-papel/25 underline-offset-4 transition-colors [@media(hover:hover)]:hover:text-papel [@media(hover:hover)]:hover:decoration-papel/50 focus-visible:outline-papel"
-            aria-label="Contactar a Juan Manuel Dalmau Rennella"
           >
-            Juan Manuel Dalmau Rennella
-          </button>
+            jmdev.site
+          </a>
         </p>
       </div>
     </footer>

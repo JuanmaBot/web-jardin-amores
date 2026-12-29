@@ -38,7 +38,7 @@ export const seedServices: Service[] = [
     slug: 'sepultura-parque-memorial',
     name: 'Sepultura y parque memorial',
     summary:
-      'Parcela individual premium, estándar o económica, o parcela compartida. El valor depende del tamaño y el peso. Hay tarifas para mascotas de hasta 3 kilos.',
+      'Parcela individual premium, estándar o económica, o parcela compartida. El valor depende del tamaño y el peso.',
     description: [
       'La sepultura se realiza en el parque memorial. El valor depende del tamaño y el peso de la mascota, y del plan elegido: premium, estándar, económica o compartida.',
       'Para mascotas de hasta 3 kilos hay una tabla propia, equivalente al servicio compartido y al económico de mascotas de mayor peso.',

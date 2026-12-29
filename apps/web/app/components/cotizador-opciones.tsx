@@ -24,12 +24,14 @@ export function CotizadorOpcion({
   onSelect,
   title,
   detail,
+  accessibleLabel,
 }: {
   name: string
   checked: boolean
   onSelect: () => void
   title: string
   detail?: string
+  accessibleLabel?: string
 }) {
   return (
     <label className={cotizadorRadio}>
@@ -38,12 +40,13 @@ export function CotizadorOpcion({
         name={name}
         checked={checked}
         onChange={onSelect}
-        className="h-5 w-5 accent-bosque"
+        aria-label={accessibleLabel ?? (detail ? `${title}, ${detail}` : title)}
+        className="h-5 w-5 shrink-0 accent-bosque"
       />
-      <span>
-        <span className="block font-semibold">{title}</span>
+      <span className="flex min-w-0 flex-col">
+        <span className="font-semibold leading-none tabular-nums">{title}</span>
         {detail ? (
-          <span className="text-small text-tinta-suave">{detail}</span>
+          <span className="text-small leading-none text-tinta-suave">{detail}</span>
         ) : null}
       </span>
     </label>
@@ -57,11 +60,15 @@ export function CotizadorResultado({
 }: {
   label?: string
   price?: string
-  empty: string
+  /** Solo para avisos (p. ej. peso fuera de tramo). Sin selección de opción, no renderizar. */
+  empty?: string
 }) {
+  const hasQuote = Boolean(label && price)
+  if (!hasQuote && !empty) return null
+
   return (
     <div className="rounded-xl bg-blanco/70 p-5" aria-live="polite">
-      {label && price ? (
+      {hasQuote ? (
         <>
           <p className="text-small text-tinta-suave">{label}</p>
           <p className="display mt-1 text-h2 text-bosque tabular-nums">{price}</p>

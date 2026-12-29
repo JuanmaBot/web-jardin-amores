@@ -47,7 +47,20 @@ VITE_CLOUDINARY_CLOUD_NAME=
 VITE_CLOUDINARY_UPLOAD_PRESET=jardin_tributes
 `
 
-writeFileSync(join(root, 'apps/web/.env'), webEnv)
+function keepMpLines(file) {
+  try {
+    return readFileSync(file, 'utf8')
+      .split('\n')
+      .filter((line) => /^(MP_|APP_URL=)/.test(line))
+      .join('\n')
+  } catch {
+    return ''
+  }
+}
+
+const webFile = join(root, 'apps/web/.env')
+const mp = keepMpLines(webFile)
+writeFileSync(webFile, mp ? `${webEnv}\n${mp}\n` : webEnv)
 writeFileSync(join(root, 'apps/admin/.env'), adminEnv)
 console.log(`apps/web/.env y apps/admin/.env → Supabase ${projectRef}`)
 if (!anonKey) console.log('Completá VITE_SUPABASE_ANON_KEY desde el dashboard.')

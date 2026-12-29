@@ -3,7 +3,6 @@ import { data, Link } from 'react-router'
 import {
   formatPrice,
   getRepositories,
-  parseWeightKg,
   quoteCremation,
   servicePriceLabel,
   site,
@@ -18,11 +17,13 @@ import {
   burialChoiceSearch,
   burialQuoteFromChoice,
   CotizadorSepultura,
+  emptyBurialChoice,
   type BurialQuoteChoice,
 } from '~/components/cotizador-sepultura'
 import { MatrizSepultura } from '~/components/matriz-sepultura'
 import { ServicioFoto } from '~/components/servicio-foto'
 import { IconoCheck, IconoWhatsApp } from '~/components/iconos'
+import { usePanelLateralSticky } from '~/components/use-panel-lateral-sticky'
 import { ogImageFromMatches, seo } from '~/seo'
 import type { Route } from './+types/servicio'
 
@@ -70,17 +71,11 @@ export default function Servicio({ loaderData }: Route.ComponentProps) {
   const { service, others } = loaderData
   const contact = useSiteContact()
   const [modality, setModality] = useState<CremationModalityId | ''>('')
-  const [weight, setWeight] = useState('')
-  const [burialChoice, setBurialChoice] = useState<BurialQuoteChoice>({
-    scale: '',
-    plan: '',
-    size: '',
-    smallBand: '',
-    smallKind: '',
-  })
+  const [cremationWeightKg, setCremationWeightKg] = useState<number | null>(null)
+  const [burialChoice, setBurialChoice] = useState<BurialQuoteChoice>(emptyBurialChoice)
   const cremationQuote =
-    service.catalog.kind === 'cremation' && modality
-      ? quoteCremation(service.catalog, modality, parseWeightKg(weight) ?? 0)
+    service.catalog.kind === 'cremation' && modality && cremationWeightKg != null
+      ? quoteCremation(service.catalog, modality, cremationWeightKg)
       : null
   const burialQuote =
     service.catalog.kind === 'burial'
@@ -88,11 +83,13 @@ export default function Servicio({ loaderData }: Route.ComponentProps) {
       : null
 
   const contratarTo =
-    service.catalog.kind === 'cremation' && cremationQuote && modality
-      ? `/contratar/${service.slug}?modalidad=${modality}&peso=${encodeURIComponent(weight)}`
+    service.catalog.kind === 'cremation' && cremationQuote && modality && cremationWeightKg != null
+      ? `/contratar/${service.slug}?modalidad=${modality}&peso=${cremationWeightKg}`
       : service.catalog.kind === 'burial' && burialQuote
         ? `/contratar/${service.slug}${burialChoiceSearch(burialChoice)}`
         : `/contratar/${service.slug}`
+
+  const panelRef = usePanelLateralSticky()
 
   return (
     <>
@@ -193,7 +190,10 @@ export default function Servicio({ loaderData }: Route.ComponentProps) {
         </div>
 
         <aside className="lg:col-span-5">
-          <div className="rounded-2xl bg-salvia-clara p-7 sm:p-10 lg:sticky lg:top-32">
+          <div
+            ref={panelRef}
+            className="panel-lateral rounded-2xl bg-salvia-clara p-7 sm:p-10"
+          >
             {service.catalog.kind === 'cremation' ? (
               <>
                 <h2 className="text-h3">Cotizá la cremación</h2>
@@ -201,9 +201,9 @@ export default function Servicio({ loaderData }: Route.ComponentProps) {
                   <CotizadorCremacion
                     catalog={service.catalog}
                     modality={modality}
-                    weight={weight}
+                    weightKg={cremationWeightKg}
                     onModality={setModality}
-                    onWeight={setWeight}
+                    onWeightKg={setCremationWeightKg}
                   />
                 </div>
               </>

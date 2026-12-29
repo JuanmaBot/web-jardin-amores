@@ -4,7 +4,7 @@
  * Requiere stack local en marcha (`npm run supabase:start`).
  */
 import { execSync } from 'node:child_process'
-import { writeFileSync } from 'node:fs'
+import { existsSync, readFileSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 
 const root = new URL('..', import.meta.url).pathname
@@ -19,7 +19,17 @@ VITE_SUPABASE_URL=${status.API_URL}
 VITE_SUPABASE_ANON_KEY=${status.ANON_KEY}
 `
 
+function keepMpLines(file) {
+  if (!existsSync(file)) return ''
+  return readFileSync(file, 'utf8')
+    .split('\n')
+    .filter((line) => /^(MP_|APP_URL=)/.test(line))
+    .join('\n')
+}
+
 for (const app of ['apps/web', 'apps/admin']) {
-  writeFileSync(join(root, app, '.env'), env)
+  const file = join(root, app, '.env')
+  const mp = app === 'apps/web' ? keepMpLines(file) : ''
+  writeFileSync(file, mp ? `${env}\n${mp}\n` : env)
 }
 console.log('Actualizado:', 'apps/web/.env', 'y', 'apps/admin/.env')

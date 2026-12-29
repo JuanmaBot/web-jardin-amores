@@ -1,4 +1,4 @@
-import { getRepositories } from '@jardin-amores/core'
+import { getRepositories, site } from '@jardin-amores/core'
 import { cx } from '@jardin-amores/ui'
 import { CabeceraPagina } from '~/components/cabecera-pagina'
 import { CierreContacto } from '~/components/cierre-contacto'
@@ -15,7 +15,7 @@ export function meta({ matches }: Route.MetaArgs) {
   return seo({
     title: 'Homenajes a las mascotas del jardín',
     description:
-      'Recuerdos, fotos y palabras de las familias para las mascotas que descansan en El Jardín de mis Amores.',
+      `Recuerdos, fotos y palabras de las familias para las mascotas que descansan en ${site.name}.`,
     path: '/homenajes',
     image: ogImageFromMatches(matches),
   })

@@ -1,80 +1,145 @@
-import { useMemo } from 'react'
+import { useMemo, useState } from 'react'
 import {
+  cremationBandForWeight,
   cremationMaxKg,
   formatPrice,
-  parseWeightKg,
   quoteCremation,
   type CremationCatalog,
   type CremationModalityId,
 } from '@jardin-amores/core'
+import { CotizadorPeso, type CotizadorPesoRango } from '~/components/cotizador-peso'
 import {
   CotizadorGrupo,
   CotizadorOpcion,
   CotizadorResultado,
 } from '~/components/cotizador-opciones'
 
+export function cremationWeightDisplayRange(
+  catalog: CremationCatalog,
+  weightKg: number,
+): CotizadorPesoRango | null {
+  const kg = Math.round(weightKg)
+  const bandId = cremationBandForWeight(catalog, kg)
+  if (!bandId) return null
+  const sorted = [...catalog.weightBands].sort((a, b) => a.maxKg - b.maxKg)
+  const index = sorted.findIndex((band) => band.id === bandId)
+  const band = sorted[index]
+  if (!band || index < 0) return null
+  const min = index === 0 ? 1 : sorted[index - 1].maxKg + 1
+  return { min, max: band.maxKg }
+}
+
+function captionForWeight(catalog: CremationCatalog, weightKg: number): string {
+  const rango = cremationWeightDisplayRange(catalog, weightKg)
+  const bandId = cremationBandForWeight(catalog, weightKg)
+  const band = catalog.weightBands.find((item) => item.id === bandId)
+  if (band && rango) {
+    return band.label
+  }
+  const maxKg = cremationMaxKg(catalog)
+  if (maxKg != null && weightKg > maxKg) {
+    return `No hay un precio publicado para más de ${maxKg} kilos. Escribinos y lo vemos.`
+  }
+  return 'Elegí la modalidad para ver el valor.'
+}
+
 export function CotizadorCremacion({
   catalog,
   modality,
-  weight,
+  weightKg,
   onModality,
-  onWeight,
+  onWeightKg,
 }: {
   catalog: CremationCatalog
   modality: CremationModalityId | ''
-  weight: string
-  onModality: (value: CremationModalityId) => void
-  onWeight: (value: string) => void
+  weightKg: number | null
+  onModality: (value: CremationModalityId | '') => void
+  onWeightKg: (value: number) => void
 }) {
-  const weightKg = parseWeightKg(weight)
-  const maxKg = cremationMaxKg(catalog)
-  const quote = useMemo(() => {
-    if (!modality || weightKg == null) return null
-    return quoteCremation(catalog, modality, weightKg)
-  }, [catalog, modality, weightKg])
+  const [previewWeightKg, setPreviewWeightKg] = useState<number | null>(null)
+  const maxKg = cremationMaxKg(catalog) ?? 50
+  const minKg = 1
 
-  const empty =
-    weightKg != null && maxKg != null && weightKg > maxKg
-      ? `No hay un precio publicado para más de ${maxKg} kg. Escribinos y lo vemos.`
-      : 'Elegí la modalidad y el peso para ver el valor.'
+  const marcas = catalog.weightBands
+    .map((band) => ({
+      kg: band.maxKg,
+      label: String(band.maxKg),
+    }))
+    .filter(
+      (marca, index, list) =>
+        marca.kg >= minKg &&
+        marca.kg <= maxKg &&
+        list.findIndex((item) => item.kg === marca.kg) === index,
+    )
+
+  const bandId =
+    weightKg != null ? cremationBandForWeight(catalog, weightKg) : null
+  const inRange = weightKg != null && bandId != null
+
+  const quote = useMemo(() => {
+    if (!modality || weightKg == null || !bandId) return null
+    return quoteCremation(catalog, modality, weightKg)
+  }, [bandId, catalog, modality, weightKg])
+
+  function setWeight(kg: number) {
+    setPreviewWeightKg(null)
+    const nextBand = cremationBandForWeight(catalog, kg)
+    const prevBand =
+      weightKg != null ? cremationBandForWeight(catalog, weightKg) : null
+    onWeightKg(kg)
+    if (nextBand !== prevBand) onModality('')
+  }
+
+  const captionKg = previewWeightKg ?? weightKg
 
   return (
     <div className="flex flex-col gap-6">
-      <CotizadorGrupo legend="Modalidad">
-        {catalog.modalities.map((item) => (
-          <CotizadorOpcion
-            key={item.id}
-            name="cremation-modality"
-            checked={modality === item.id}
-            onSelect={() => onModality(item.id)}
-            title={item.name}
-            detail={item.characteristics}
-          />
-        ))}
-      </CotizadorGrupo>
+      <CotizadorPeso
+        min={minKg}
+        max={maxKg}
+        step={1}
+        value={weightKg}
+        onChange={setWeight}
+        onPreview={setPreviewWeightKg}
+        rangoParaKg={(kg) => cremationWeightDisplayRange(catalog, kg)}
+        marcas={marcas}
+        caption={
+          captionKg != null ? captionForWeight(catalog, captionKg) : undefined
+        }
+      />
 
-      <div className="flex flex-col gap-1.5">
-        <label htmlFor="cremation-weight" className="text-ui font-semibold text-bosque">
-          Peso de la mascota (kg)
-        </label>
-        <input
-          id="cremation-weight"
-          inputMode="decimal"
-          value={weight}
-          onChange={(event) => onWeight(event.target.value)}
-          className="min-h-12 w-full max-w-40 rounded-lg border border-borde bg-blanco px-4"
-        />
-        <p className="text-small text-tinta-suave">
-          {catalog.weightBands.length > 0
-            ? `Tramos publicados: ${catalog.weightBands.map((band) => band.label).join(', ')}.`
-            : 'Todavía no hay tramos de peso publicados.'}
-        </p>
-      </div>
+      {inRange && (
+        <div key={bandId ?? 'band'} className="cotizador-opciones-entra">
+          <CotizadorGrupo legend="Modalidad">
+            {catalog.modalities.map((item) => {
+              const price = bandId ? item.prices[bandId] : null
+              return (
+                <CotizadorOpcion
+                  key={item.id}
+                  name="cremation-modality"
+                  checked={modality === item.id}
+                  onSelect={() => onModality(item.id)}
+                  title={price ? formatPrice(price) : '—'}
+                  accessibleLabel={
+                    price
+                      ? `${item.name}, ${formatPrice(price)}`
+                      : item.name
+                  }
+                />
+              )
+            })}
+          </CotizadorGrupo>
+        </div>
+      )}
 
       <CotizadorResultado
         label={quote?.label}
         price={quote ? formatPrice(quote.price) : undefined}
-        empty={empty}
+        empty={
+          weightKg != null && !bandId
+            ? `No hay un precio publicado para más de ${maxKg} kilos. Escribinos y lo vemos.`
+            : undefined
+        }
       />
     </div>
   )

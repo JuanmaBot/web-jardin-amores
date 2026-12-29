@@ -206,9 +206,13 @@ export function createSupabaseRepositories(): Repositories {
       const code = String(codeData)
 
       const now = new Date().toISOString()
-      const { data, error } = await client()
+      const id = crypto.randomUUID()
+      // Anon puede insertar, pero no hacer SELECT. El RETURNING de `.select()`
+      // exige GRANT SELECT y termina en 401. Leemos después con el RPC público.
+      const { error } = await client()
         .from('orders')
         .insert({
+          id,
           code,
           service_id: input.serviceId,
           service_name: quote.serviceName,
@@ -227,20 +231,12 @@ export function createSupabaseRepositories(): Repositories {
           created_at: now,
           updated_at: now,
         })
-        .select('*')
-        .single()
       if (error) throw error
-      return rowToOrder(data, [])
+      const order = await orderFromPublicRpc(id)
+      if (!order) throw new Error('No pudimos guardar la orden.')
+      return order
     },
     async update(id: string, patch: Partial<Order>) {
-      if (patch.status === 'pagada' && patch.paymentId) {
-        const { error } = await client().rpc('complete_demo_payment', {
-          p_order_id: id,
-          p_payment_id: patch.paymentId,
-        })
-        if (error) throw error
-        return
-      }
       const { error } = await client()
         .from('orders')
         .update({

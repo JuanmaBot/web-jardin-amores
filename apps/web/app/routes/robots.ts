@@ -4,7 +4,6 @@ export function loader() {
   const body = `User-agent: *
 Allow: /
 Disallow: /contratar/
-Disallow: /pago-simulado
 
 Sitemap: ${siteUrl('/sitemap.xml')}
 `

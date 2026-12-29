@@ -29,7 +29,7 @@ values
     'srv-sepultura',
     'sepultura-parque-memorial',
     'Sepultura y parque memorial',
-    'Parcela individual premium, estándar o económica, o parcela compartida. El valor depende del tamaño y el peso. Hay tarifas para mascotas de hasta 3 kilos.',
+    'Parcela individual premium, estándar o económica, o parcela compartida. El valor depende del tamaño y el peso.',
     '["La sepultura se realiza en el parque memorial. El valor depende del tamaño y el peso de la mascota, y del plan elegido: premium, estándar, económica o compartida.","Para mascotas de hasta 3 kilos hay una tabla propia, equivalente al servicio compartido y al económico de mascotas de mayor peso."]'::jsonb,
     '["Plan A. Sepultura compartida","Plan B. Sepultura individual económica","Plan C. Sepultura individual estándar","Plan D. Sepultura individual premium","Tarifas para pequeñas mascotas de hasta 3 kilos"]'::jsonb,
     '/img/predio-jardin-1200.webp',

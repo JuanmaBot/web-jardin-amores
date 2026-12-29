@@ -4,6 +4,10 @@ import { defineConfig } from 'vite'
 
 export default defineConfig({
   plugins: [tailwindcss(), reactRouter()],
+  server: {
+    // Túneles HTTPS (ngrok) para que Mercado Pago pueda devolver al sitio.
+    allowedHosts: true,
+  },
   resolve: {
     tsconfigPaths: true,
     dedupe: ['react', 'react-dom', 'react-router'],
@@ -16,5 +20,6 @@ export default defineConfig({
       '@jardin-amores/supabase',
       '@jardin-amores/ui',
     ],
+    external: ['mercadopago'],
   },
 })

@@ -52,7 +52,7 @@ export function meta({ loaderData, matches }: Route.MetaArgs) {
   const image = ogImageFromMatches(matches)
   return [
     ...seo({
-      title: 'El Jardín de mis Amores | Parque cementerio para mascotas',
+      title: `${site.name} | Parque cementerio para mascotas`,
       description: site.description,
       path: '/',
       image,

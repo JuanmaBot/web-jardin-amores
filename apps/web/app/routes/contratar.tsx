@@ -1,10 +1,11 @@
 import { useMemo, useState, type FormEvent } from 'react'
-import { data, Link, redirect, useNavigate, useSearchParams } from 'react-router'
+import { data, Link, redirect, useSearchParams } from 'react-router'
 import {
   formatPrice,
   getRepositories,
-  parseWeightKg,
+  burialSizeForWeight,
   quoteBurial,
+  smallPetBandForWeight,
   quoteCremation,
   type CremationModalityId,
   type ServiceSelection,
@@ -19,9 +20,12 @@ import { CotizadorCremacion } from '~/components/cotizador-cremacion'
 import {
   burialChoiceFromSearch,
   burialQuoteFromChoice,
+  burialScaleForWeight,
   CotizadorSepultura,
+  emptyBurialChoice,
   type BurialQuoteChoice,
 } from '~/components/cotizador-sepultura'
+import { usePanelLateralSticky } from '~/components/use-panel-lateral-sticky'
 import { ogImageFromMatches, seo } from '~/seo'
 import type { Route } from './+types/contratar'
 
@@ -55,7 +59,6 @@ const radio =
 
 export default function Contratar({ loaderData }: Route.ComponentProps) {
   const { service } = loaderData
-  const navigate = useNavigate()
   const [params] = useSearchParams()
   const [pickup, setPickup] = useState(true)
   const [sending, setSending] = useState(false)
@@ -65,14 +68,19 @@ export default function Contratar({ loaderData }: Route.ComponentProps) {
       ? (params.get('modalidad') as CremationModalityId)
       : '',
   )
-  const [weight, setWeight] = useState(params.get('peso') ?? '')
+  const [cremationWeightKg, setCremationWeightKg] = useState<number | null>(() => {
+    const raw = params.get('peso')
+    const parsed = raw ? Number(raw.replace(',', '.')) : NaN
+    return Number.isFinite(parsed) && parsed > 0 ? Math.round(parsed) : null
+  })
   const [burialChoice, setBurialChoice] = useState<BurialQuoteChoice>(() =>
     service.catalog.kind === 'burial'
       ? burialChoiceFromSearch(service.catalog, params)
-      : { scale: '', plan: '', size: '', smallBand: '', smallKind: '' },
+      : emptyBurialChoice,
   )
 
-  const weightKg = parseWeightKg(weight)
+  const weightKg =
+    service.catalog.kind === 'cremation' ? cremationWeightKg : null
   const burialQuote =
     service.catalog.kind === 'burial'
       ? burialQuoteFromChoice(service.catalog, burialChoice)
@@ -81,26 +89,31 @@ export default function Contratar({ loaderData }: Route.ComponentProps) {
     if (service.catalog.kind === 'cremation' && modality && weightKg != null) {
       return { kind: 'cremation', modality, weightKg }
     }
-    if (service.catalog.kind === 'burial' && burialQuote) {
-      if (burialChoice.scale === 'small' && burialChoice.smallBand && burialChoice.smallKind) {
+    if (service.catalog.kind === 'burial' && burialQuote && burialChoice.weightKg != null) {
+      const scale = burialScaleForWeight(service.catalog, burialChoice.weightKg)
+      if (scale === 'small' && burialChoice.smallKind) {
+        const band = smallPetBandForWeight(service.catalog, burialChoice.weightKg)
+        if (!band) return undefined
         return {
           kind: 'burial-small',
-          weightKg: burialQuote.weightKg,
+          weightKg: burialChoice.weightKg,
           smallKind: burialChoice.smallKind,
-          band: burialChoice.smallBand,
+          band,
         }
       }
-      if (burialChoice.scale === 'standard' && burialChoice.plan && burialChoice.size) {
+      if (scale === 'standard' && burialChoice.plan) {
+        const size = burialSizeForWeight(service.catalog, burialChoice.weightKg)
+        if (!size) return undefined
         return {
           kind: 'burial',
-          weightKg: burialQuote.weightKg,
+          weightKg: burialChoice.weightKg,
           plan: burialChoice.plan,
-          size: burialChoice.size,
+          size,
         }
       }
     }
     return undefined
-  }, [burialChoice, burialQuote, modality, service.catalog.kind, weightKg])
+  }, [burialChoice, burialQuote, modality, service.catalog, weightKg])
 
   const quotedAmount = useMemo(() => {
     if (service.catalog.kind === 'cremation' && modality && weightKg != null) {
@@ -123,32 +136,44 @@ export default function Contratar({ loaderData }: Route.ComponentProps) {
     setSending(true)
     setError(null)
     try {
-      const repos = await getRepositories()
-      const order = await repos.orders.create({
-        serviceId: service.id,
-        customer: {
-          name: text('name'),
-          email: text('email'),
-          phone: text('phone'),
-        },
-        pet: { name: text('petName'), species: text('species') },
-        pickup: { needed: pickup, locality: pickup ? text('locality') : '' },
-        notes: text('notes'),
-        selection,
+      const preferenceResponse = await fetch('/api/mp/preference', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          serviceId: service.id,
+          customer: {
+            name: text('name'),
+            email: text('email'),
+            phone: text('phone'),
+          },
+          pet: { name: text('petName'), species: text('species') },
+          pickup: { needed: pickup, locality: pickup ? text('locality') : '' },
+          notes: text('notes'),
+          selection,
+        }),
       })
-      navigate(`/pago-simulado?orden=${order.id}`)
+      const preference = (await preferenceResponse.json()) as {
+        init_point?: string
+        error?: string
+      }
+      if (!preferenceResponse.ok || !preference.init_point) {
+        throw new Error(
+          preference.error || 'No pudimos abrir Mercado Pago.',
+        )
+      }
+      window.location.assign(preference.init_point)
     } catch (caught) {
       setError(
         caught instanceof Error
           ? caught.message
           : 'No pudimos preparar la contratación.',
       )
-    } finally {
       setSending(false)
     }
   }
 
   const burialCatalog = service.catalog.kind === 'burial' ? service.catalog : null
+  const panelRef = usePanelLateralSticky()
 
   return (
     <div className="pagina grid gap-12 pb-24 pt-36 lg:grid-cols-12 lg:gap-16 lg:pb-36 lg:pt-44">
@@ -165,7 +190,13 @@ export default function Contratar({ loaderData }: Route.ComponentProps) {
           <span className="text-terracota">*</span> son obligatorios.
         </p>
 
-        <form onSubmit={onSubmit} className="mt-12 flex max-w-xl flex-col gap-14">
+        <form
+          onSubmit={onSubmit}
+          action="/api/mp/preference"
+          method="POST"
+          aria-busy={sending}
+          className="mt-12 flex max-w-xl flex-col gap-14"
+        >
           {service.catalog.kind === 'cremation' && (
             <fieldset className="flex flex-col gap-6">
               <legend className="display mb-6 text-h3 text-bosque">
@@ -174,9 +205,9 @@ export default function Contratar({ loaderData }: Route.ComponentProps) {
               <CotizadorCremacion
                 catalog={service.catalog}
                 modality={modality}
-                weight={weight}
+                weightKg={cremationWeightKg}
                 onModality={setModality}
-                onWeight={setWeight}
+                onWeightKg={setCremationWeightKg}
               />
             </fieldset>
           )}
@@ -289,16 +320,34 @@ export default function Contratar({ loaderData }: Route.ComponentProps) {
             </p>
           )}
 
-          <div>
-            <Button type="submit" disabled={sending}>
-              {sending ? 'Preparando el pago…' : 'Continuar al pago'}
+          <div className="flex flex-col items-start gap-3">
+            <Button
+              type="submit"
+              disabled={sending}
+              aria-busy={sending}
+              data-mp-checkout-cta="checkout-pro"
+            >
+              {sending ? <span className="pago-espera" aria-hidden="true" /> : null}
+              Pagar con Mercado Pago
             </Button>
+            <p
+              role="status"
+              aria-live="polite"
+              className={sending ? 'text-small text-tinta-suave' : 'sr-only'}
+            >
+              {sending
+                ? 'Abriendo Mercado Pago… No cierres esta página.'
+                : ''}
+            </p>
           </div>
         </form>
       </div>
 
       <aside className="lg:col-span-5">
-        <div className="rounded-2xl bg-salvia-clara p-7 sm:p-10 lg:sticky lg:top-32">
+        <div
+          ref={panelRef}
+          className="panel-lateral rounded-2xl bg-salvia-clara p-7 sm:p-10"
+        >
           <h2 className="text-ui font-semibold text-tinta-suave [font-family:var(--font-sans)]">
             Tu contratación
           </h2>

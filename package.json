@@ -26,7 +26,7 @@
     "env:hosted": "node scripts/sync-hosted-env.mjs",
     "supabase:push": "supabase db push --remote --yes",
     "supabase:seed:remote": "supabase db query --remote --yes -f supabase/seed.sql",
-    "supabase:functions:deploy": "supabase functions deploy upload-tribute-photo mercadopago-webhook --remote --yes",
+    "supabase:functions:deploy": "supabase functions deploy upload-tribute-photo --remote --yes && supabase functions deploy mercadopago-webhook sync-mp-payment --remote --yes --no-verify-jwt",
     "setup:cloudinary": "node scripts/setup-cloudinary.mjs"
   },
   "devDependencies": {
