@@ -17,12 +17,14 @@ export const seedServices: Service[] = [
       'Cremación colectiva, sin devolución de cenizas, o individual, con devolución de cenizas, certificado y urna. El valor depende del peso.',
     description: [
       'Ofrecemos dos modalidades. En la cremación colectiva no hay devolución de cenizas. En la cremación individual se entregan las cenizas, un certificado y una urna.',
-      'El precio se cotiza según el peso: hasta 24 kilos o hasta 50 kilos. Elegí el peso y la modalidad para ver el valor.',
+      'El precio se cotiza según el peso de la mascota: hasta 24 kilos o hasta 50 kilos. En el cotizador elegís el peso y la modalidad para ver el valor. El traslado se cotiza aparte, según la zona.',
+      'Si tenés un plan previsional, la cobertura de cremación es sin devolución de cenizas y hasta 20 kilos. El detalle está en la página de planes previsionales.',
     ],
     includes: [
       'Cremación colectiva sin devolución de cenizas',
       'Cremación individual con devolución de cenizas, certificado y urna',
       'Cotización según peso: hasta 24 kg o hasta 50 kg',
+      'Traslado cotizado aparte, según la zona',
     ],
     price: 190000,
     imageUrl: CLOUDINARY_SERVICE_STOCK['campo-atardecer'],

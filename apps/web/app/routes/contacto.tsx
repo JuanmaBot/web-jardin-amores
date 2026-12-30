@@ -1,6 +1,7 @@
-import { useState, type FormEvent } from 'react'
-import { Link } from 'react-router'
+import { useEffect, useState } from 'react'
+import { Link, useFetcher } from 'react-router'
 import { getRepositories, site, validateContactMessage } from '@jardin-amores/core'
+import { notifyContactMessage } from '~/email/notify.server'
 import { useSiteContact } from '~/site-contact'
 import { Button, buttonStyles, TextAreaField, TextField } from '@jardin-amores/ui'
 import { CabeceraPagina } from '~/components/cabecera-pagina'
@@ -15,6 +16,31 @@ import {
 import { ogImageFromMatches, seo } from '~/seo'
 import type { Route } from './+types/contacto'
 
+export async function action({ request }: Route.ActionArgs) {
+  const form = await request.formData()
+  const validated = validateContactMessage({
+    name: form.get('name'),
+    contact: form.get('contact'),
+    message: form.get('message'),
+  })
+  if ('error' in validated) {
+    return { ok: false as const, error: validated.error }
+  }
+  try {
+    const repos = await getRepositories()
+    await repos.contactMessages.create(validated)
+    void notifyContactMessage(validated).catch((caught) => {
+      console.error('contact email', caught)
+    })
+    return { ok: true as const }
+  } catch {
+    return {
+      ok: false as const,
+      error: 'No pudimos enviar el mensaje. Probá de nuevo o escribinos por WhatsApp.',
+    }
+  }
+}
+
 export function meta({ matches }: Route.MetaArgs) {
   return seo({
     title: 'Contacto',
@@ -27,37 +53,15 @@ export function meta({ matches }: Route.MetaArgs) {
 
 export default function Contacto() {
   const contact = useSiteContact()
+  const fetcher = useFetcher<typeof action>()
   const [sent, setSent] = useState(false)
-  const [sending, setSending] = useState(false)
-  const [error, setError] = useState<string | null>(null)
+  const sending = fetcher.state !== 'idle'
+  const error =
+    fetcher.data && !fetcher.data.ok ? fetcher.data.error : null
 
-  async function onSubmit(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault()
-    const form = new FormData(event.currentTarget)
-    const validated = validateContactMessage({
-      name: form.get('name'),
-      contact: form.get('contact'),
-      message: form.get('message'),
-    })
-    if ('error' in validated) {
-      setError(validated.error)
-      return
-    }
-
-    setSending(true)
-    setError(null)
-    try {
-      const repos = await getRepositories()
-      await repos.contactMessages.create(validated)
-      setSent(true)
-    } catch {
-      setError(
-        'No pudimos enviar el mensaje. Probá de nuevo o escribinos por WhatsApp.',
-      )
-    } finally {
-      setSending(false)
-    }
-  }
+  useEffect(() => {
+    if (fetcher.data?.ok) setSent(true)
+  }, [fetcher.data])
 
   return (
     <>
@@ -134,7 +138,7 @@ export default function Contacto() {
               </p>
             </div>
           ) : (
-            <form onSubmit={(event) => void onSubmit(event)} className="flex max-w-lg flex-col gap-6">
+            <fetcher.Form method="post" className="flex max-w-lg flex-col gap-6">
               <h2 className="text-h2">Dejanos un mensaje</h2>
               {error && (
                 <p role="alert" className="rounded-lg bg-fruto/40 px-4 py-3 text-small">
@@ -154,7 +158,7 @@ export default function Contacto() {
                   {sending ? 'Enviando…' : 'Enviar mensaje'}
                 </Button>
               </div>
-            </form>
+            </fetcher.Form>
           )}
         </div>
       </section>

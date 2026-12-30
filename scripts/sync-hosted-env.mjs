@@ -51,7 +51,7 @@ function keepMpLines(file) {
   try {
     return readFileSync(file, 'utf8')
       .split('\n')
-      .filter((line) => /^(MP_|APP_URL=)/.test(line))
+      .filter((line) => /^(MP_|APP_URL=|RESEND_)/.test(line))
       .join('\n')
   } catch {
     return ''

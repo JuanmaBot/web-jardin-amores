@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react'
 
 export const cotizadorRadio =
-  'flex min-h-14 cursor-pointer items-center gap-3 rounded-lg border border-borde bg-blanco px-4 has-checked:border-bosque has-checked:ring-2 has-checked:ring-bosque/25'
+  'flex min-h-14 cursor-pointer items-start gap-3 rounded-lg border border-borde bg-blanco px-4 py-3.5 has-checked:border-bosque has-checked:ring-2 has-checked:ring-bosque/25'
 
 export function CotizadorGrupo({
   legend,
@@ -41,12 +41,12 @@ export function CotizadorOpcion({
         checked={checked}
         onChange={onSelect}
         aria-label={accessibleLabel ?? (detail ? `${title}, ${detail}` : title)}
-        className="h-5 w-5 shrink-0 accent-bosque"
+        className="mt-0.5 h-5 w-5 shrink-0 accent-bosque"
       />
-      <span className="flex min-w-0 flex-col">
-        <span className="font-semibold leading-none tabular-nums">{title}</span>
+      <span className="flex min-w-0 flex-col gap-1">
+        <span className="font-semibold leading-snug">{title}</span>
         {detail ? (
-          <span className="text-small leading-none text-tinta-suave">{detail}</span>
+          <span className="text-small leading-snug text-tinta-suave">{detail}</span>
         ) : null}
       </span>
     </label>

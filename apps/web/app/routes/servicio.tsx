@@ -20,6 +20,7 @@ import {
   emptyBurialChoice,
   type BurialQuoteChoice,
 } from '~/components/cotizador-sepultura'
+import { MatrizCremacion } from '~/components/matriz-cremacion'
 import { MatrizSepultura } from '~/components/matriz-sepultura'
 import { ServicioFoto } from '~/components/servicio-foto'
 import { IconoCheck, IconoWhatsApp } from '~/components/iconos'
@@ -140,7 +141,32 @@ export default function Servicio({ loaderData }: Route.ComponentProps) {
             </div>
           )}
 
-          {service.catalog.kind !== 'burial' && (
+          {service.catalog.kind === 'cremation' && (
+            <div className="mt-16">
+              <MatrizCremacion catalog={service.catalog} />
+              <div className="mt-16 flex flex-col gap-10">
+                {service.catalog.modalities.map((modality) => (
+                  <section key={modality.id}>
+                    <h2 className="text-h2">{modality.name}</h2>
+                    <ul className="mt-6 border-t border-borde-suave">
+                      {modality.includes.map((item) => (
+                        <li
+                          key={item}
+                          className="flex items-start gap-4 border-b border-borde-suave py-4"
+                        >
+                          <IconoCheck className="mt-1 shrink-0 text-musgo" />
+                          {item}
+                        </li>
+                      ))}
+                    </ul>
+                  </section>
+                ))}
+              </div>
+            </div>
+          )}
+
+          {service.catalog.kind !== 'burial' &&
+            service.catalog.kind !== 'cremation' && (
             <>
               <h2 className="mt-16 text-h2">Qué incluye</h2>
               <ul className="mt-6 border-t border-borde-suave">

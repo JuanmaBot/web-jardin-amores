@@ -32,6 +32,6 @@ El logo (ramita de tala), la paleta y las tipografías son una propuesta nuestra
 
 - Proyecto de Supabase: base de datos, usuarios del panel y almacenamiento de fotos.
 - Cuenta de Mercado Pago del cliente y checkout real en lugar del pago simulado.
-- Envío de emails (comprobante y avisos al parque).
+- Resend: orden nueva, pago confirmado y contacto (`docs/resend.md`). Falta dominio verificado y aviso por cargos adicionales.
 - Dominio y hosting.
 - Fase 2: contratación de planes previsionales y certificado digital.

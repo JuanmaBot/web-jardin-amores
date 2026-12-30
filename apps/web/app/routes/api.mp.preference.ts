@@ -12,6 +12,7 @@ import {
   resolveAppUrl,
   webhookUrl,
 } from '~/mp.server'
+import { notifyOrderCreated } from '~/email/notify.server'
 import type { Route } from './+types/api.mp.preference'
 
 function asRecord(value: unknown): Record<string, unknown> | null {
@@ -69,6 +70,7 @@ export async function action({ request }: Route.ActionArgs) {
 
   const repos = await getRepositories()
   let orderId = asText(body.orderId)
+  let createdNewOrder = false
 
   try {
     if (!orderId) {
@@ -78,6 +80,7 @@ export async function action({ request }: Route.ActionArgs) {
       }
       const created = await repos.orders.create(input)
       orderId = created.id
+      createdNewOrder = true
     }
   } catch (caught) {
     const message =
@@ -154,6 +157,12 @@ export async function action({ request }: Route.ActionArgs) {
 
     if (!result.init_point) {
       return data({ error: 'Mercado Pago no devolvió el checkout.' }, { status: 502 })
+    }
+
+    if (createdNewOrder) {
+      void notifyOrderCreated(order, result.init_point).catch((caught) => {
+        console.error('order-created email', caught)
+      })
     }
 
     return data({

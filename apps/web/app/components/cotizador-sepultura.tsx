@@ -113,6 +113,14 @@ export function burialWeightDisplayRange(
   return null
 }
 
+function burialPlanDetail(
+  plan: BurialCatalog['plans'][number],
+  price: number,
+): string {
+  const highlights = plan.includes.slice(0, 2).join(' · ')
+  return highlights ? `${formatPrice(price)} · ${highlights}` : formatPrice(price)
+}
+
 function captionForWeight(catalog: BurialCatalog, weightKg: number): string {
   const scale = burialScaleForWeight(catalog, weightKg)
   if (scale === 'small') {
@@ -214,10 +222,11 @@ export function CotizadorSepultura({
               name="burial-small-kind"
               checked={choice.smallKind === 'individual'}
               onSelect={() => onChange({ ...choice, smallKind: 'individual' })}
-              title={
+              title="Sepultura individual"
+              detail={
                 smallBandId
                   ? formatPrice(catalog.smallPets.individual[smallBandId] ?? 0)
-                  : '—'
+                  : undefined
               }
               accessibleLabel={
                 smallBandId
@@ -229,10 +238,11 @@ export function CotizadorSepultura({
               name="burial-small-kind"
               checked={choice.smallKind === 'colectiva'}
               onSelect={() => onChange({ ...choice, smallKind: 'colectiva' })}
-              title={
+              title="Sepultura colectiva"
+              detail={
                 smallBandId
-                  ? formatPrice(catalog.smallPets.colectiva[smallBandId] ?? 0)
-                  : '—'
+                  ? `${formatPrice(catalog.smallPets.colectiva[smallBandId] ?? 0)} · hasta 5 mascotas`
+                  : 'Hasta 5 mascotas'
               }
               accessibleLabel={
                 smallBandId
@@ -255,7 +265,8 @@ export function CotizadorSepultura({
                   name="burial-plan"
                   checked={choice.plan === plan.id}
                   onSelect={() => onChange({ ...choice, plan: plan.id })}
-                  title={price ? formatPrice(price) : '—'}
+                  title={plan.name}
+                  detail={price ? burialPlanDetail(plan, price) : undefined}
                   accessibleLabel={
                     price ? `${plan.name}, ${formatPrice(price)}` : plan.name
                   }

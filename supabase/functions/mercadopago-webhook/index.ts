@@ -8,6 +8,7 @@ import {
   json,
   timingSafeEqual,
 } from '../_shared/mp.ts'
+import { notifyOrderPaid } from '../_shared/notify-order-paid.ts'
 
 function parseSignature(header: string) {
   return Object.fromEntries(
@@ -98,6 +99,13 @@ Deno.serve(async (req) => {
         const orderId = payment.external_reference
         if (orderId) {
           await applyPaymentToOrder(client, orderId, payment)
+          if (payment.status === 'approved') {
+            try {
+              await notifyOrderPaid(client, orderId)
+            } catch (notifyError) {
+              console.error('order-paid email', notifyError)
+            }
+          }
         }
       } catch (caught) {
         if (!(caught instanceof Error) || !caught.message.startsWith('PAYMENT_NOT_FOUND:')) {

@@ -29,6 +29,7 @@
     "supabase:seed:remote": "supabase db query --remote --yes -f supabase/seed.sql",
     "supabase:tributes:reset": "supabase db query --remote --yes -f supabase/scripts/reset-tributes-demo.sql",
     "supabase:services:cloudinary-images": "supabase db query --remote --yes -f supabase/scripts/update-service-images-cloudinary.sql",
+    "supabase:services:cremation-detail": "supabase db query --remote --yes -f supabase/scripts/update-cremation-detail.sql",
     "supabase:functions:deploy": "supabase functions deploy upload-tribute-photo --remote --yes && supabase functions deploy mercadopago-webhook sync-mp-payment --remote --yes --no-verify-jwt",
     "setup:cloudinary": "node scripts/setup-cloudinary.mjs"
   },

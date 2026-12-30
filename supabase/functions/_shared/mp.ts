@@ -90,9 +90,10 @@ export async function applyPaymentToOrder(
 
   const paymentId = String(payment.id)
   if (order.status === 'pagada' && order.payment_id === paymentId) {
-    return order
+    return { orderId, justPaid: false }
   }
 
+  let justPaid = false
   if (payment.status === 'approved') {
     const { error: updateError } = await client
       .from('orders')
@@ -104,6 +105,7 @@ export async function applyPaymentToOrder(
       .eq('id', orderId)
       .eq('status', 'pendiente_pago')
     if (updateError) throw updateError
+    justPaid = order.status === 'pendiente_pago'
   } else if (paymentId) {
     const { error: updateError } = await client
       .from('orders')
@@ -116,7 +118,7 @@ export async function applyPaymentToOrder(
     if (updateError) throw updateError
   }
 
-  return order
+  return { orderId, justPaid }
 }
 
 export async function hmacSha256Hex(secret: string, message: string) {

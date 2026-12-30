@@ -23,7 +23,10 @@ Secrets en el proyecto (Dashboard → Edge Functions → Secrets o CLI):
 npx supabase secrets set --project-ref hwttenikodrqwhfgjikn \\
   CLOUDINARY_CLOUD_NAME=... \\
   CLOUDINARY_API_KEY=... \\
-  CLOUDINARY_API_SECRET=...
+  CLOUDINARY_API_SECRET=... \\
+  RESEND_API_KEY=... \\
+  RESEND_FROM="El Jardín de mis Ángeles <hola@ordenes.jardindeangeles.com>" \\
+  RESEND_ADMIN_TO=operaciones@empresa.com
 ```
 
 **Auth → URL configuration**
@@ -54,6 +57,7 @@ Variables de entorno (Production + Preview):
 - `VITE_SUPABASE_URL=https://hwttenikodrqwhfgjikn.supabase.co`
 - `VITE_SUPABASE_ANON_KEY` (anon del dashboard)
 - `VITE_SITE_URL` = URL canónica de **esta** app (ej. `https://jardin-amores-web.vercel.app`)
+- `RESEND_API_KEY`, `RESEND_FROM`, `RESEND_ADMIN_TO` (correos transaccionales; ver `docs/resend.md`)
 
 `vercel.json` en `apps/web` ya define `installCommand` / `buildCommand` para el monorepo.
 

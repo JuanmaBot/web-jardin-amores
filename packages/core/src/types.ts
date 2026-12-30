@@ -25,6 +25,8 @@ export interface CremationCatalog {
     id: CremationModalityId
     name: string
     characteristics: string
+    /** Qué incluye esta modalidad, para la ficha del servicio. */
+    includes: string[]
     prices: Record<CremationWeightBandId, number>
   }[]
 }

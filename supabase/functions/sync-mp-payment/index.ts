@@ -7,6 +7,7 @@ import {
   json,
   searchPaymentByOrder,
 } from '../_shared/mp.ts'
+import { notifyOrderPaid } from '../_shared/notify-order-paid.ts'
 
 Deno.serve(async (req) => {
   if (req.method === 'OPTIONS') {
@@ -39,6 +40,13 @@ Deno.serve(async (req) => {
 
     const client = adminClient()
     await applyPaymentToOrder(client, orderId, payment)
+    if (payment.status === 'approved') {
+      try {
+        await notifyOrderPaid(client, orderId)
+      } catch (notifyError) {
+        console.error('order-paid email', notifyError)
+      }
+    }
     return json({
       status: payment.status ?? 'pending',
       paymentId: String(payment.id),

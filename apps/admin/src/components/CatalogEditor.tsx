@@ -141,6 +141,27 @@ function CremationEditor({
       {catalog.modalities.map((modality) => (
         <div key={modality.id} className="flex flex-col gap-3">
           <p className="font-semibold">{modality.name}</p>
+          <TextAreaField
+            label="Qué incluye (una línea por ítem)"
+            rows={4}
+            value={modality.includes.join('\n')}
+            onChange={(event) =>
+              onChange({
+                ...catalog,
+                modalities: catalog.modalities.map((item) =>
+                  item.id === modality.id
+                    ? {
+                        ...item,
+                        includes: event.target.value
+                          .split('\n')
+                          .map((line) => line.trim())
+                          .filter(Boolean),
+                      }
+                    : item,
+                ),
+              })
+            }
+          />
           <div className="grid gap-3 sm:grid-cols-2">
             {catalog.weightBands.map((band) => (
               <TextField

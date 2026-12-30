@@ -119,7 +119,12 @@ export function CotizadorCremacion({
                   name="cremation-modality"
                   checked={modality === item.id}
                   onSelect={() => onModality(item.id)}
-                  title={price ? formatPrice(price) : '—'}
+                  title={item.name}
+                  detail={
+                    price
+                      ? `${item.characteristics} · ${formatPrice(price)}`
+                      : item.characteristics
+                  }
                   accessibleLabel={
                     price
                       ? `${item.name}, ${formatPrice(price)}`

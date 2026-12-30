@@ -1,0 +1,629 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <title>Instructivo de reunión — Cuentas y permisos · El Jardín de mis Amores</title>
+  <style>
+    @page {
+      size: A4;
+      margin: 16mm 15mm 18mm 15mm;
+    }
+
+    :root {
+      --ink: #1f3a2e;
+      --muted: #4d5c52;
+      --line: #d5ddd4;
+      --cream: #f5efe4;
+      --sage: #e7eee4;
+      --moss: #5e7254;
+      --terra: #b8643f;
+      --warn-bg: #f8efe6;
+      --ok-bg: #e8f0e6;
+      --stop-bg: #f6e8e4;
+    }
+
+    * { box-sizing: border-box; }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      color: var(--ink);
+      font-family: "Lato", "Noto Sans", sans-serif;
+      font-size: 10.4pt;
+      line-height: 1.45;
+      background: white;
+    }
+
+    h1, h2, h3, h4 {
+      font-family: "Noto Serif", "Lato", serif;
+      font-weight: 600;
+      line-height: 1.2;
+      margin: 0 0 8px;
+      page-break-after: avoid;
+    }
+
+    h1 { font-size: 22pt; }
+    h2 {
+      font-size: 14.5pt;
+      margin-top: 18px;
+      padding-bottom: 4px;
+      border-bottom: 1.5px solid var(--ink);
+    }
+    h3 { font-size: 12pt; margin-top: 14px; }
+    h4 { font-size: 10.6pt; margin-top: 10px; }
+
+    p { margin: 0 0 8px; }
+    ul, ol { margin: 0 0 10px; padding-left: 18px; }
+    li { margin: 0 0 4px; }
+    strong { font-weight: 700; }
+
+    .cover {
+      page-break-after: always;
+      min-height: 250mm;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 4mm 2mm 0;
+    }
+
+    .kicker {
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      font-size: 8.5pt;
+      color: var(--moss);
+      font-weight: 700;
+      margin-bottom: 10px;
+    }
+
+    .cover h1 { font-size: 28pt; max-width: 150mm; }
+    .lead { font-size: 12pt; color: var(--muted); max-width: 155mm; }
+
+    .meta {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px 18px;
+      margin-top: 18px;
+      padding: 12px 14px;
+      background: var(--cream);
+      border: 1px solid var(--line);
+    }
+    .meta div span {
+      display: block;
+      font-size: 8pt;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--moss);
+      font-weight: 700;
+    }
+
+    .rule, .warn, .stop, .ok {
+      padding: 10px 12px;
+      margin: 10px 0 12px;
+      page-break-inside: avoid;
+    }
+    .rule { background: var(--sage); border-left: 4px solid var(--moss); }
+    .ok { background: var(--ok-bg); border-left: 4px solid var(--moss); }
+    .warn { background: var(--warn-bg); border-left: 4px solid var(--terra); }
+    .stop { background: var(--stop-bg); border-left: 4px solid #8d3d2a; }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 8px 0 12px;
+      font-size: 9.3pt;
+    }
+    th, td {
+      border: 1px solid var(--line);
+      padding: 5px 7px;
+      vertical-align: top;
+      text-align: left;
+    }
+    th { background: var(--cream); font-weight: 700; }
+    tr { page-break-inside: avoid; }
+
+    .steps { counter-reset: step; list-style: none; padding-left: 0; }
+    .steps li {
+      position: relative;
+      padding: 0 0 8px 28px;
+      page-break-inside: avoid;
+    }
+    .steps li::before {
+      counter-increment: step;
+      content: counter(step);
+      position: absolute;
+      left: 0;
+      top: 0;
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: var(--ink);
+      color: white;
+      font-size: 8.5pt;
+      font-weight: 700;
+      text-align: center;
+      line-height: 18px;
+    }
+
+    .check { list-style: none; padding-left: 0; }
+    .check li {
+      padding-left: 20px;
+      position: relative;
+      page-break-inside: avoid;
+    }
+    .check li::before {
+      content: "";
+      position: absolute;
+      left: 0;
+      top: 3px;
+      width: 11px;
+      height: 11px;
+      border: 1.4px solid var(--ink);
+      background: white;
+    }
+
+    .small { font-size: 9pt; color: var(--muted); }
+    .two {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    code {
+      font-family: "DejaVu Sans Mono", monospace;
+      font-size: 8.6pt;
+      background: var(--cream);
+      padding: 0 3px;
+    }
+  </style>
+</head>
+<body>
+
+  <section class="cover">
+    <div>
+      <div class="kicker">El Jardín de mis Amores · JMDev</div>
+      <h1>Cuentas, permisos y alta de servicios</h1>
+      <p class="lead">Instructivo para la reunión. El cliente ya tiene dominio, Zoho Mail y Mercado Pago. El resto de los servicios se crea con un correo del dominio que el cliente arma para el desarrollador. Los mails automáticos salen por Resend. La indexación en Google se pide desde Search Console, cuando el sitio ya está en el dominio propio.</p>
+
+      <div class="meta">
+        <div><span>Uso</span>Reunión de configuración y mantenimiento</div>
+        <div><span>Planes</span>Gratuitos, salvo las excepciones marcadas</div>
+        <div><span>Ya existe</span>Dominio en DonWeb, Zoho Mail y Mercado Pago</div>
+        <div><span>Fecha del instructivo</span>29 de diciembre de 2026</div>
+      </div>
+    </div>
+
+    <div>
+      <div class="rule">
+        <strong>Regla de la reunión.</strong> El cliente crea un correo del dominio para el desarrollador. Con ese correo se dan de alta Vercel, Supabase, Cloudinary, Resend, GitHub y la cuenta de Google de Search Console. DonWeb y Mercado Pago siguen en las cuentas del cliente, con acceso invitado. Nadie comparte la contraseña del titular.
+      </div>
+      <ol class="small" style="margin-top:14px">
+        <li>Qué tiene que quedar resuelto</li>
+        <li>Qué ya tiene el cliente y qué se crea después</li>
+        <li>Qué llevar anotado</li>
+        <li>Flujo de la reunión</li>
+        <li>Lo que hace el cliente en la reunión</li>
+        <li>Lo que hace el desarrollador después</li>
+        <li>DNS en DonWeb</li>
+        <li>Indexación en Google</li>
+        <li>Límites de los planes gratis</li>
+        <li>Qué no hacer</li>
+        <li>Checklist de cierre</li>
+      </ol>
+    </div>
+  </section>
+
+  <h2>1. Qué tiene que quedar resuelto</h2>
+  <p>Al terminar la reunión, el cliente hizo estas cosas y el desarrollador puede seguir solo:</p>
+  <ol>
+    <li>Existe un correo del dominio para el desarrollador, por ejemplo <code>web@dominio</code> o <code>tecnico@dominio</code>.</li>
+    <li>El desarrollador entra a DonWeb y a Mercado Pago con su propio acceso invitado.</li>
+    <li>Quedó anotado que Vercel, Supabase, Cloudinary, Resend, GitHub y la cuenta de Google para Search Console se crean con ese correo del dominio.</li>
+    <li>Quedó claro qué se promete con Google: pedir la indexación del sitio. El puesto en los resultados lo decide Google.</li>
+  </ol>
+  <p>Así las cuentas nuevas quedan recuperables desde Zoho, que es del cliente. Si un día hay que retomar el acceso, el Super Admin de Zoho restablece esa casilla.</p>
+
+  <div class="warn">
+    <strong>Dos límites de los planes gratis hay que decirlos igual.</strong> Vercel Hobby no permite invitados y sus términos lo reservan a uso personal o no comercial. Un sitio del parque que cobra servicios entra en esa zona. Supabase Free pausa el proyecto si pasa una semana sin actividad. Sirven para armar y publicar el arranque; si el sitio queda en producción estable, hay que tener previsto el plan pago de cada uno.
+  </div>
+
+  <h2>2. Qué ya tiene el cliente y qué se crea después</h2>
+
+  <table>
+    <thead>
+      <tr>
+        <th>Servicio</th>
+        <th>Estado</th>
+        <th>A nombre de quién queda</th>
+        <th>Qué hace el cliente</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td>DonWeb</td>
+        <td>Ya existe. Dominio y DNS.</td>
+        <td>Cliente</td>
+        <td>Invitar al desarrollador como Responsable Técnico.</td>
+      </tr>
+      <tr>
+        <td>Zoho Mail</td>
+        <td>Ya existe. Casillas humanas del parque.</td>
+        <td>Cliente, Super Admin</td>
+        <td>Crear la casilla del desarrollador y darle rol Administrator.</td>
+      </tr>
+      <tr>
+        <td>Mercado Pago</td>
+        <td>Ya existe. Cobros del negocio.</td>
+        <td>Cliente</td>
+        <td>Invitar al desarrollador como colaborador de integraciones.</td>
+      </tr>
+      <tr>
+        <td>GitHub</td>
+        <td>Se crea después.</td>
+        <td>Correo del dominio</td>
+        <td>Nada más. El desarrollador crea la cuenta con esa casilla.</td>
+      </tr>
+      <tr>
+        <td>Vercel</td>
+        <td>Se crea después. Web y panel.</td>
+        <td>Correo del dominio</td>
+        <td>Nada más. El desarrollador crea la cuenta y transfiere o vuelve a publicar los proyectos.</td>
+      </tr>
+      <tr>
+        <td>Supabase</td>
+        <td>Se crea después. Base y login del panel.</td>
+        <td>Correo del dominio</td>
+        <td>Nada más.</td>
+      </tr>
+      <tr>
+        <td>Cloudinary</td>
+        <td>Se crea después. Fotos.</td>
+        <td>Correo del dominio</td>
+        <td>Nada más.</td>
+      </tr>
+      <tr>
+        <td>Resend</td>
+        <td>Se crea después. Comprobantes y avisos.</td>
+        <td>Correo del dominio</td>
+        <td>Nada más.</td>
+      </tr>
+      <tr>
+        <td>Google Search Console</td>
+        <td>Se crea después. Pedido de indexación y sitemap.</td>
+        <td>Cuenta de Google de la casilla del dominio. El cliente puede quedar como propietario si ya tiene Gmail.</td>
+        <td>Nada más, salvo que quiera usar su Gmail como dueño de la propiedad.</td>
+      </tr>
+      <tr>
+        <td>Perfil de Empresa en Google</td>
+        <td>Opcional. Ficha en Maps y en la búsqueda local.</td>
+        <td>Cliente, con su cuenta de Google</td>
+        <td>Si ya existe, invitar al desarrollador como Administrador. Si no existe, se crea después con los datos reales del parque.</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <div class="rule">
+    <strong>Zoho y Resend hacen cosas distintas.</strong> Zoho es el correo de las personas: hola@, el del dueño, la casilla del desarrollador. Resend es el que usa el sitio para mandar comprobantes, avisos al parque y el recupero de contraseña del panel. El plan Free de Resend permite 3.000 mails por mes, con tope de 100 por día, y dominio propio.
+  </div>
+
+  <h2>3. Qué llevar anotado a la reunión</h2>
+  <div class="two">
+    <div>
+      <h3>Del desarrollador</h3>
+      <ul class="check">
+        <li>Mail personal, por si hace falta un respaldo: _______________</li>
+        <li>Nombre de la casilla a crear: _______________</li>
+        <li>Usuario GitHub actual: JuanmaBot</li>
+        <li>Proyectos Vercel actuales (web y admin)</li>
+        <li>Proyecto Supabase actual</li>
+        <li>Lista de registros DNS que se van a pedir</li>
+      </ul>
+    </div>
+    <div>
+      <h3>Del cliente</h3>
+      <ul class="check">
+        <li>Celular para códigos 2FA</li>
+        <li>Acceso a DonWeb, Zoho y Mercado Pago</li>
+        <li>Dominio exacto: _______________</li>
+        <li>Zoho ya recibe mail en el dominio: sí / no</li>
+        <li>Mercado Pago es la cuenta del negocio: sí / no</li>
+        <li>Casillas humanas que quiere: _______________</li>
+        <li>Gmail del negocio, si ya tiene: _______________</li>
+        <li>Perfil de Empresa en Google: sí / no</li>
+      </ul>
+    </div>
+  </div>
+
+  <h2>4. Flujo de la reunión</h2>
+  <p>Duración estimada: 45 a 55 minutos. El cliente inicia sesión en sus tres cuentas. El desarrollador guía y acepta las invitaciones.</p>
+
+  <ol class="steps">
+    <li><strong>Abrir y acordar la regla (5 min).</strong> Dominio, Zoho y Mercado Pago siguen a nombre del cliente. El resto se crea con la casilla nueva. Las contraseñas del titular no se comparten.</li>
+    <li><strong>Crear la casilla en Zoho (10 min).</strong> El cliente crea el usuario, le da rol Administrator y le pasa el acceso al desarrollador para el primer ingreso.</li>
+    <li><strong>Invitar en DonWeb (5 min).</strong> Responsable Técnico, para poder cargar los DNS.</li>
+    <li><strong>Invitar en Mercado Pago (10 min).</strong> Colaborador con permiso de integraciones. Confirmar que la cuenta es la del negocio.</li>
+    <li><strong>Revisar el estado de Zoho y del dominio (5 min).</strong> Si el mail del parque todavía no recibe, anotar qué MX faltan. No borrar la zona DNS.</li>
+    <li><strong>Acordar Google (5 min).</strong> Indexación = Search Console + sitemap, cuando la web esté en el dominio. Si el cliente ya tiene ficha en Maps, anotar quién es el dueño. Dejar dicho que Google indexa cuando quiere; se puede pedir, no forzar un puesto.</li>
+    <li><strong>Cerrar con el checklist (5 min).</strong> El desarrollador sigue después con las altas y la configuración.</li>
+  </ol>
+
+  <div class="ok">
+    <strong>Después de la reunión</strong> el desarrollador entra a la casilla nueva, crea GitHub, Vercel, Supabase, Cloudinary, Resend y la cuenta de Google, transfiere o vuelve a publicar lo que hoy está en cuentas de desarrollo, carga los DNS y, con el dominio ya apuntando a la web, pide la indexación en Search Console.
+  </div>
+
+  <h2>5. Lo que hace el cliente en la reunión</h2>
+  <p>En DonWeb, Zoho y Mercado Pago el cliente inicia sesión. El desarrollador no usa la clave del titular.</p>
+
+  <h3>5.1 Zoho Mail — crear la casilla del desarrollador</h3>
+  <p>Forever Free incluye 1 dominio y hasta 5 usuarios. Esta casilla ocupa uno. El cliente se queda como Super Admin.</p>
+  <ol>
+    <li>Entrar a la consola de administración de Zoho Mail.</li>
+    <li><strong>Users → Add</strong>.</li>
+    <li>Crear el usuario acordado, por ejemplo <code>web</code> o <code>tecnico</code>.</li>
+    <li>En rol, elegir <strong>Administrator</strong>. Así el desarrollador puede ver los registros MX, SPF y DKIM que muestra Zoho, y crear las casillas del parque si hace falta.</li>
+    <li>Poner una clave temporal y marcar que la cambie en el primer ingreso.</li>
+    <li>El desarrollador entra a esa casilla, cambia la clave y activa 2FA.</li>
+  </ol>
+  <div class="rule">Cuando termine el mantenimiento, el cliente puede bajar el rol a User o desactivar la casilla. El dominio y el Super Admin siguen siendo suyos.</div>
+
+  <h3>5.2 DonWeb — DNS del dominio</h3>
+  <ol>
+    <li>Entrar a <code>micuenta.donweb.com</code>.</li>
+    <li>Clic en el usuario → <strong>Perfil</strong> → <strong>Gestión de Usuarios</strong>.</li>
+    <li><strong>Agregar usuario</strong> con el mail de la casilla nueva, o con el mail personal del desarrollador si la casilla todavía no recibe.</li>
+    <li>Rol: <strong>Responsable Técnico</strong>.</li>
+    <li>Dejar desmarcado el permiso de tickets, salvo que el cliente quiera que el desarrollador abra soporte en su nombre.</li>
+    <li>El desarrollador acepta la invitación.</li>
+  </ol>
+  <p>La zona DNS está en <strong>Mis Servicios → Dominios → Gestionar → Nameservers y Zona DNS</strong>. Si el dominio usa nameservers de otro proveedor, los registros se cargan en ese otro panel.</p>
+
+  <h3>5.3 Mercado Pago — cobros</h3>
+  <p>La cuenta tiene que ser la del negocio. El dinero se acredita al cliente. Las cuentas nuevas de Vercel o Supabase no reemplazan esto.</p>
+  <ol>
+    <li>Entrar a Mercado Pago Developers.</li>
+    <li>Arriba a la derecha: <strong>Tu cuenta → Gestionar colaboradores</strong>.</li>
+    <li><strong>Crear rol</strong>. Nombre sugerido: Desarrollador web.</li>
+    <li>En Gestión y configuración, marcar <strong>Gestionar integraciones</strong> y <strong>Editar integraciones</strong>.</li>
+    <li>El perfil “Administrador de la cuenta” abre cobros, retiros y datos de toda la tienda. Para configurar el checkout alcanza con los permisos de integración.</li>
+    <li>Invitar a la casilla nueva, o al mail personal del desarrollador si esa casilla todavía no recibe.</li>
+    <li>El desarrollador acepta con su usuario de Mercado Pago o Mercado Libre.</li>
+  </ol>
+  <div class="rule">Si Mercado Pago pide un código o una validación de identidad, la hace el titular en el momento. Las credenciales de producción se cargan después en Vercel y en los secretos de Supabase.</div>
+
+  <h2>6. Lo que hace el desarrollador después</h2>
+  <p>Todo esto se hace con la casilla del dominio, una vez que esa casilla recibe mails. Si Zoho todavía no tiene los MX cargados, primero se cargan en DonWeb.</p>
+
+  <h3>6.1 Orden de alta</h3>
+  <ol>
+    <li><strong>GitHub.</strong> Crear la cuenta con la casilla del dominio. Transferir el repositorio <code>JuanmaBot/web-jardin-amores</code> a esa cuenta. GitHub deja al dueño anterior como colaborador.</li>
+    <li><strong>Vercel.</strong> Crear la cuenta Hobby con la casilla del dominio, conectar GitHub e importar el repo dos veces: web en <code>apps/web</code> y panel en <code>apps/admin</code>. Si conviene conservar los proyectos actuales, transferirlos con el enlace de claim a la cuenta nueva.</li>
+    <li><strong>Supabase.</strong> Crear la organización y el proyecto Free con la casilla del dominio, o transferir el proyecto actual a esa organización. Antes de transferir hay que desconectar GitHub si estaba conectado.</li>
+    <li><strong>Cloudinary.</strong> Crear la cuenta Free con la casilla del dominio. El cloud name forma parte de las URLs de las fotos.</li>
+    <li><strong>Resend.</strong> Crear la cuenta Free con la casilla del dominio. Agregar el dominio o un subdominio de envío, por ejemplo <code>avisos.dominio</code>, y copiar los registros que muestre la pestaña Records.</li>
+    <li><strong>Google.</strong> Crear una cuenta de Google con la casilla del dominio. Con esa cuenta se abre Search Console. El detalle está en la sección 8.</li>
+  </ol>
+
+  <h3>6.2 Configuración que sigue</h3>
+  <ol>
+    <li>En DonWeb, cargar los registros de Vercel, Zoho si faltan, y Resend.</li>
+    <li>En Cloudinary, crear el preset de subida y guardar las claves como secretos de Supabase.</li>
+    <li>En Supabase, URLs de Auth del panel, SMTP de Resend y secretos de Mercado Pago.</li>
+    <li>En Vercel, variables de entorno de web y admin, y el dominio propio.</li>
+    <li>En Mercado Pago, aplicación, webhook y credenciales de producción de la cuenta del cliente.</li>
+    <li>Probar un mail real, un login del panel y un pago de prueba.</li>
+    <li>Con el dominio propio ya sirviendo la web, verificar Search Console, enviar el sitemap y pedir indexación de las páginas principales.</li>
+  </ol>
+
+  <h3>6.3 Cómo recupera el cliente el acceso</h3>
+  <p>Las cuentas nuevas entran con la casilla del dominio. El Super Admin de Zoho puede restablecer esa casilla. Conviene dejar anotado, en un lugar del cliente:</p>
+  <ul>
+    <li>Qué casilla se usó</li>
+    <li>Qué servicios se crearon con ella</li>
+    <li>Dónde quedaron los códigos de recupero del 2FA</li>
+  </ul>
+  <div class="warn">Si el 2FA de Vercel, Supabase o GitHub queda solo en el teléfono del desarrollador, el cliente necesita esos códigos de recupero para retomar el acceso sin depender de otra persona. Guardarlos con el cliente el día del alta.</div>
+
+  <h2>7. DNS en DonWeb</h2>
+  <p>Antes de cambiar nada, captura o listado de la zona actual. Un registro mal borrado puede cortar el mail o la web.</p>
+  <table>
+    <thead>
+      <tr>
+        <th>Para qué</th>
+        <th>Qué se carga</th>
+        <th>Quién da el valor</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td>Casillas Zoho</td>
+        <td>TXT de verificación si falta, 3 MX, SPF y DKIM. Borrar MX viejos si el mail apuntaba a otro lado.</td>
+        <td>Zoho Admin Console, con los valores de esa cuenta.</td>
+      </tr>
+      <tr>
+        <td>Web y panel en Vercel</td>
+        <td>Registros A / CNAME que muestre Vercel. También <code>www</code> y el subdominio del panel, si se usa.</td>
+        <td>Vercel, pantalla Domains.</td>
+      </tr>
+      <tr>
+        <td>Mails automáticos de Resend</td>
+        <td>Los registros exactos de la pestaña Records. En dominios nuevos pueden ser CNAME. Suele ir también un TXT de DMARC.</td>
+        <td>Resend. Copiar en el momento, sin valores de un tutorial.</td>
+      </tr>
+      <tr>
+        <td>Search Console</td>
+        <td>TXT <code>google-site-verification=…</code> en la raíz del dominio. No borrar otros TXT que ya existan, como el de Zoho.</td>
+        <td>Search Console, al agregar la propiedad de dominio.</td>
+      </tr>
+    </tbody>
+  </table>
+  <div class="warn">
+    <strong>SPF.</strong> El correo humano de Zoho y el envío de Resend pueden convivir. Resend suele pedir el SPF en el subdominio <code>send</code>, no en la raíz. Si algún servicio pide tocar el SPF de la raíz, tiene que quedar un solo registro TXT que incluya a todos los que mandan mail desde esa raíz.
+  </div>
+  <p>La propagación puede tardar desde minutos hasta algunas horas. En la reunión alcanza con dejar el acceso listo; la carga de registros la hace el desarrollador después.</p>
+
+  <h2>8. Indexación en Google</h2>
+  <p>El sitio ya genera <code>sitemap.xml</code>, <code>robots.txt</code>, títulos, descripciones y URL canónica. Eso ayuda a que Google lea las páginas. El pedido formal de indexación se hace en Search Console, y recién cuando la web responde en el dominio del cliente, con <code>VITE_SITE_URL</code> apuntando a ese dominio.</p>
+
+  <div class="warn">
+    <strong>Qué se puede comprometer.</strong> Se puede publicar el sitio, dejarlo rastreable, verificar el dominio, enviar el sitemap y pedir la indexación de las páginas principales. Google decide si indexa y en qué orden aparecen. Eso puede tardar días o semanas. Indexar no es lo mismo que salir primero.
+  </div>
+
+  <h3>8.1 Search Console</h3>
+  <ol>
+    <li>Crear una cuenta de Google con la casilla del dominio, en <code>accounts.google.com</code>. Zoho no abre Search Console por sí solo: hace falta esa cuenta de Google.</li>
+    <li>Entrar a <code>search.google.com/search-console</code>.</li>
+    <li>Agregar una propiedad de <strong>Dominio</strong>, con el dominio real del parque, sin <code>https</code> ni <code>www</code>.</li>
+    <li>Copiar el TXT que empieza con <code>google-site-verification=</code> y cargarlo en DonWeb, en la raíz del dominio.</li>
+    <li>Cuando el DNS ya se vea, pulsar Verificar. Puede tardar desde minutos hasta un par de días.</li>
+    <li>En Sitemaps, enviar <code>https://dominio/sitemap.xml</code>.</li>
+    <li>Pedir indexación de la home, servicios, el predio, homenajes y contacto. Las páginas de contratación quedan fuera a propósito: <code>robots.txt</code> bloquea <code>/contratar/</code>.</li>
+  </ol>
+  <p>Si el cliente quiere ser dueño de Search Console con su Gmail, crea la propiedad él y, en Configuración → Usuarios y permisos, agrega la cuenta de Google de la casilla del desarrollador como usuario completo o como propietario delegado.</p>
+
+  <h3>8.2 Qué tiene que estar listo antes de pedir la indexación</h3>
+  <ul class="check">
+    <li>La web abre en el dominio propio, con HTTPS</li>
+    <li>Las canónicas y el sitemap usan ese dominio, no la URL de Vercel ni localhost</li>
+    <li><code>/robots.txt</code> y <code>/sitemap.xml</code> responden</li>
+    <li>Textos, teléfono, dirección y fotos ya son los reales, o al menos no quedan datos de ejemplo</li>
+    <li>El panel admin no se publica como sitio a indexar</li>
+  </ul>
+
+  <h3>8.3 Ficha en Maps, si el cliente también la espera</h3>
+  <p>Search Console indexa el sitio. La ficha del parque en Google Maps es otro producto: Perfil de Empresa. Si ya existe, el cliente entra con su Google y en Personas y acceso invita a la cuenta de Google del desarrollador como Administrador. El cliente se queda como propietario principal. Si no existe, se crea con nombre, dirección, teléfono y web reales, y Google pide verificar el negocio.</p>
+
+  <h2>9. Límites de los planes gratis</h2>
+  <table>
+    <thead>
+      <tr>
+        <th>Servicio</th>
+        <th>Qué cubre el plan gratis</th>
+        <th>Qué no cubre o qué riesgo tiene</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td>DonWeb</td>
+        <td>Invitar hasta 10 usuarios a la cuenta.</td>
+        <td>El dominio y su renovación se pagan.</td>
+      </tr>
+      <tr>
+        <td>Zoho Mail Forever Free</td>
+        <td>1 dominio, 5 usuarios, 5 GB por casilla.</td>
+        <td>La casilla del desarrollador ocupa uno de los 5 lugares. Sin IMAP/POP.</td>
+      </tr>
+      <tr>
+        <td>Resend Free</td>
+        <td>3.000 mails/mes, 100/día, hasta 3 dominios.</td>
+        <td>Si un día hay más de 100 envíos, el resto espera al día siguiente.</td>
+      </tr>
+      <tr>
+        <td>GitHub Free</td>
+        <td>Repo privado y colaboradores.</td>
+        <td>En repo privado de cuenta personal, el colaborador tiene escritura.</td>
+      </tr>
+      <tr>
+        <td>Vercel Hobby</td>
+        <td>Publicar sitios dentro de las cuotas del plan.</td>
+        <td>Sin invitados. Uso personal o no comercial según los términos. Si se pasa la cuota, puede pausar.</td>
+      </tr>
+      <tr>
+        <td>Supabase Free</td>
+        <td>El proyecto del sitio.</td>
+        <td>Pausa por inactividad a la semana. Tope de 2 proyectos Free por Owner/Admin. Sin backups diarios del plan pago.</td>
+      </tr>
+      <tr>
+        <td>Cloudinary Free</td>
+        <td>3 usuarios, uso en producción dentro de 25 créditos mensuales.</td>
+        <td>Si se pasan los créditos, hay que esperar o pasar a un plan pago.</td>
+      </tr>
+      <tr>
+        <td>Mercado Pago</td>
+        <td>Cuenta, aplicación, colaboradores, checkout.</td>
+        <td>Comisión por cada cobro. Si pide validar identidad o el negocio, lo hace el titular.</td>
+      </tr>
+      <tr>
+        <td>Search Console</td>
+        <td>Verificar el dominio, enviar el sitemap y pedir indexación.</td>
+        <td>No garantiza indexación inmediata ni un puesto en los resultados.</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <h2>10. Qué no hacer</h2>
+  <ul>
+    <li>Pedir o guardar la contraseña de DonWeb, Zoho Super Admin o Mercado Pago del cliente.</li>
+    <li>Crear Mercado Pago a nombre de la casilla del desarrollador. Los cobros van a la cuenta del negocio.</li>
+    <li>Crear las cuentas nuevas con un mail personal del desarrollador. Tienen que nacer con la casilla del dominio.</li>
+    <li>Pasar al desarrollador a Super Admin de Zoho.</li>
+    <li>Mandar tokens, claves SMTP o el Access Token de Mercado Pago por WhatsApp.</li>
+    <li>Borrar la zona DNS completa para empezar de cero.</li>
+    <li>Prometer el primer puesto en Google. Se pide la indexación; el ranking no se controla.</li>
+    <li>Pedir la indexación mientras la web todavía muestra datos de ejemplo o responde solo en la URL de Vercel.</li>
+  </ul>
+
+  <h2>11. Checklist de cierre</h2>
+  <p>Marcar en la reunión. Lo que quede vacío se anota abajo.</p>
+
+  <h3>En la reunión, con el cliente</h3>
+  <ul class="check">
+    <li>DonWeb: entra el titular, 2FA activo, dominio visible</li>
+    <li>Zoho: Super Admin = cliente</li>
+    <li>Casilla del desarrollador creada y Administrator asignado</li>
+    <li>El desarrollador entró a la casilla y cambió la clave</li>
+    <li>DonWeb: usuario activo, rol Responsable Técnico</li>
+    <li>Mercado Pago: cuenta del negocio confirmada</li>
+    <li>Mercado Pago: colaborador con Gestionar y Editar integraciones</li>
+    <li>Anotado si Zoho ya recibe mail en el dominio</li>
+    <li>Anotado si hay Gmail del negocio y Perfil de Empresa</li>
+    <li>El cliente entendió que se pide la indexación y que Google decide el resultado</li>
+  </ul>
+
+  <h3>Después, a cargo del desarrollador</h3>
+  <ul class="check">
+    <li>GitHub creado con la casilla del dominio y repo transferido</li>
+    <li>Vercel creado con la casilla del dominio, web y admin publicados</li>
+    <li>Supabase creado o transferido a la organización de esa casilla</li>
+    <li>Cloudinary creado con la casilla del dominio</li>
+    <li>Resend creado, dominio verificado</li>
+    <li>DNS de Vercel, Zoho, Resend y Search Console cargados en DonWeb</li>
+    <li>SMTP de Resend cargado en Supabase</li>
+    <li>Códigos de recupero del 2FA entregados al cliente</li>
+    <li>Probados mail, login del panel y pago</li>
+    <li>Cuenta de Google creada con la casilla del dominio</li>
+    <li>Search Console verificado, sitemap enviado e indexación pedida</li>
+  </ul>
+
+  <h3>Datos anotados</h3>
+  <table>
+    <tbody>
+      <tr><td style="width:42%">Dominio</td><td>________________________________</td></tr>
+      <tr><td>Casilla del desarrollador</td><td>________________________________</td></tr>
+      <tr><td>Casillas humanas de Zoho</td><td>________________________________</td></tr>
+      <tr><td>Remitente de Resend</td><td>________________________________</td></tr>
+      <tr><td>URL de la web</td><td>________________________________</td></tr>
+      <tr><td>URL del panel</td><td>________________________________</td></tr>
+      <tr><td>Cuenta de Google / Search Console</td><td>________________________________</td></tr>
+      <tr><td>Perfil de Empresa en Google</td><td>________________________________</td></tr>
+    </tbody>
+  </table>
+
+  <h3>Pendientes</h3>
+  <table>
+    <thead>
+      <tr><th>Pendiente</th><th>Responsable</th><th>Fecha</th></tr>
+    </thead>
+    <tbody>
+      <tr><td style="height:22px"></td><td></td><td></td></tr>
+      <tr><td style="height:22px"></td><td></td><td></td></tr>
+      <tr><td style="height:22px"></td><td></td><td></td></tr>
+    </tbody>
+  </table>
+
+  <div class="rule">
+    <strong>Frase para cerrar con el cliente.</strong> “El dominio, el correo y Mercado Pago quedan a tu nombre. Me creás una casilla del dominio y con esa casilla armo el hosting, la base, las fotos, los mails automáticos y Search Console. Cuando la web esté en tu dominio, pido la indexación en Google. El puesto en los resultados lo decide Google. Para el DNS y Mercado Pago entro invitado. Cuando quieras, desactivás la casilla o me sacás el acceso.”
+  </div>
+
+  <p class="small">Fuentes contrastadas al 29/12/2026: Vercel, Supabase, Cloudinary, Mercado Pago, Zoho Mail, DonWeb, GitHub, Resend, Google Search Console y Perfil de Empresa de Google. Si un menú no coincide, vale la pantalla actual del servicio.</p>
+
+</body>
+</html>

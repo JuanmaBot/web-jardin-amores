@@ -13,8 +13,8 @@ values
     'cremacion',
     'Cremación de mascotas',
     'Cremación colectiva, sin devolución de cenizas, o individual, con devolución de cenizas, certificado y urna. El valor depende del peso.',
-    '["Ofrecemos dos modalidades. En la cremación colectiva no hay devolución de cenizas. En la cremación individual se entregan las cenizas, un certificado y una urna.","El precio se cotiza según el peso: hasta 24 kilos o hasta 50 kilos. Elegí el peso y la modalidad para ver el valor."]'::jsonb,
-    '["Cremación colectiva sin devolución de cenizas","Cremación individual con devolución de cenizas, certificado y urna","Cotización según peso: hasta 24 kg o hasta 50 kg"]'::jsonb,
+    '["Ofrecemos dos modalidades. En la cremación colectiva no hay devolución de cenizas. En la cremación individual se entregan las cenizas, un certificado y una urna.","El precio se cotiza según el peso de la mascota: hasta 24 kilos o hasta 50 kilos. En el cotizador elegís el peso y la modalidad para ver el valor. El traslado se cotiza aparte, según la zona.","Si tenés un plan previsional, la cobertura de cremación es sin devolución de cenizas y hasta 20 kilos. El detalle está en la página de planes previsionales."]'::jsonb,
+    '["Cremación colectiva sin devolución de cenizas","Cremación individual con devolución de cenizas, certificado y urna","Cotización según peso: hasta 24 kg o hasta 50 kg","Traslado cotizado aparte, según la zona"]'::jsonb,
     'https://res.cloudinary.com/dd3zvacau/image/upload/v1798659120/jardin-amores/services/servicio-campo-atardecer.webp',
     'Un árbol solitario en el campo al atardecer',
     190000,
@@ -23,7 +23,7 @@ values
     'cremation',
     true,
     false,
-    '{"kind":"cremation","weightBands":[{"id":"hasta-24","label":"Hasta 24 kg","maxKg":24},{"id":"hasta-50","label":"Hasta 50 kg","maxKg":50}],"modalities":[{"id":"colectiva","name":"Cremación colectiva","characteristics":"Sin devolución de cenizas","prices":{"hasta-24":190000,"hasta-50":230000}},{"id":"individual","name":"Cremación individual","characteristics":"Con devolución de cenizas, certificado y urna","prices":{"hasta-24":210000,"hasta-50":250000}}]}'::jsonb
+    '{"kind":"cremation","weightBands":[{"id":"hasta-24","label":"Hasta 24 kg","maxKg":24},{"id":"hasta-50","label":"Hasta 50 kg","maxKg":50}],"modalities":[{"id":"colectiva","name":"Cremación colectiva","characteristics":"Sin devolución de cenizas","includes":["Sin devolución de cenizas","Precio según el peso: hasta 24 kg o hasta 50 kg"],"prices":{"hasta-24":190000,"hasta-50":230000}},{"id":"individual","name":"Cremación individual","characteristics":"Con devolución de cenizas, certificado y urna","includes":["Devolución de las cenizas","Certificado","Urna","Precio según el peso: hasta 24 kg o hasta 50 kg"],"prices":{"hasta-24":210000,"hasta-50":250000}}]}'::jsonb
   ),
   (
     'srv-sepultura',

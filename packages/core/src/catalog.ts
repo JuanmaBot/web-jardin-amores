@@ -24,12 +24,22 @@ export const CREMATION_CATALOG: CremationCatalog = {
       id: 'colectiva',
       name: 'Cremación colectiva',
       characteristics: 'Sin devolución de cenizas',
+      includes: [
+        'Sin devolución de cenizas',
+        'Precio según el peso: hasta 24 kg o hasta 50 kg',
+      ],
       prices: { 'hasta-24': 190000, 'hasta-50': 230000 },
     },
     {
       id: 'individual',
       name: 'Cremación individual',
       characteristics: 'Con devolución de cenizas, certificado y urna',
+      includes: [
+        'Devolución de las cenizas',
+        'Certificado',
+        'Urna',
+        'Precio según el peso: hasta 24 kg o hasta 50 kg',
+      ],
       prices: { 'hasta-24': 210000, 'hasta-50': 250000 },
     },
   ],
@@ -479,6 +489,11 @@ function normalizeCremation(raw: Record<string, unknown>): CremationCatalog {
       const value = Number(pricesRaw[band.id])
       prices[band.id] = Number.isFinite(value) && value > 0 ? value : fallback.prices[band.id] ?? 0
     }
+    const includesRaw = Array.isArray(found?.includes) ? found.includes : []
+    const includes = includesRaw
+      .filter((entry): entry is string => typeof entry === 'string')
+      .map((entry) => entry.trim())
+      .filter(Boolean)
     return {
       id: fallback.id,
       name: typeof found?.name === 'string' && found.name.trim() ? found.name : fallback.name,
@@ -486,6 +501,7 @@ function normalizeCremation(raw: Record<string, unknown>): CremationCatalog {
         typeof found?.characteristics === 'string' && found.characteristics.trim()
           ? found.characteristics
           : fallback.characteristics,
+      includes: includes.length > 0 ? includes : fallback.includes,
       prices,
     }
   })
