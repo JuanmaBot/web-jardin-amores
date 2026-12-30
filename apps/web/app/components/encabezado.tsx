@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { Link, NavLink, useLocation } from 'react-router'
-import { site, whatsappUrl } from '@jardin-amores/core'
+import { site } from '@jardin-amores/core'
+import { useSiteContact } from '~/site-contact'
 import { buttonStyles, cx, Wordmark } from '@jardin-amores/ui'
 import { IconoCerrar, IconoMenu, IconoWhatsApp } from './iconos'
 
@@ -16,6 +17,7 @@ const NAV = [
 const PORTADAS_OSCURAS = ['/planes-previsionales']
 
 export function Encabezado() {
+  const contact = useSiteContact()
   const [scrolled, setScrolled] = useState(false)
   const menu = useRef<HTMLDialogElement>(null)
   const location = useLocation()
@@ -86,7 +88,7 @@ export function Encabezado() {
         <div className="flex items-center gap-2">
           <div className="hidden sm:block">
             <a
-              href={whatsappUrl('Hola, quiero hacer una consulta.')}
+              href={contact.whatsappUrl('Hola, quiero hacer una consulta.')}
               target="_blank"
               rel="noreferrer"
               className={buttonStyles({
@@ -141,7 +143,7 @@ export function Encabezado() {
             </ul>
           </nav>
           <a
-            href={whatsappUrl('Hola, quiero hacer una consulta.')}
+            href={contact.whatsappUrl('Hola, quiero hacer una consulta.')}
             target="_blank"
             rel="noreferrer"
             className={buttonStyles({ className: 'w-full' })}

@@ -1,21 +1,30 @@
-import { useReducer, type FormEvent } from 'react'
+import { useEffect, useState, type FormEvent } from 'react'
 import { Link, useParams } from 'react-router'
 import {
   formatDate,
   formatPrice,
-  orders,
   orderStatusLabels,
+  type Order,
   type OrderStatus,
 } from '@jardin-amores/core'
 import { Button, SelectField, TextField } from '@jardin-amores/ui'
 import { StatusBadge } from '../components/StatusBadge'
+import { useRepoOutlet } from '../data/context'
 
 const STATUSES = Object.keys(orderStatusLabels) as OrderStatus[]
 
 export function OrderDetail() {
   const { id = '' } = useParams()
-  const [, refresh] = useReducer((count: number) => count + 1, 0)
-  const order = orders.get(id)
+  const { repos, reload } = useRepoOutlet()
+  const [order, setOrder] = useState<Order | undefined>()
+
+  useEffect(() => {
+    void repos.orders.get(id).then(setOrder)
+  }, [repos, id])
+
+  if (order === undefined) {
+    return <p className="text-tinta-suave">Cargando orden…</p>
+  }
 
   if (!order) {
     return (
@@ -28,14 +37,17 @@ export function OrderDetail() {
     )
   }
 
-  function addCharge(event: FormEvent<HTMLFormElement>) {
+  async function addCharge(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
     const form = new FormData(event.currentTarget)
     const amount = Number(form.get('amount'))
-    if (!order || !amount) return
-    orders.addCharge(order.id, String(form.get('concept')), amount)
+    const current = order
+    if (!current || !amount) return
+    await repos.orders.addCharge(current.id, String(form.get('concept')), amount)
     event.currentTarget.reset()
-    refresh()
+    const next = await repos.orders.get(current.id)
+    setOrder(next)
+    reload()
   }
 
   return (
@@ -119,8 +131,15 @@ export function OrderDetail() {
           label="Cambiar el estado"
           value={order.status}
           onChange={(event) => {
-            orders.setStatus(order.id, event.target.value as OrderStatus)
-            refresh()
+            void (async () => {
+              await repos.orders.setStatus(
+                order.id,
+                event.target.value as OrderStatus,
+              )
+              const next = await repos.orders.get(order.id)
+              setOrder(next)
+              reload()
+            })()
           }}
           className="mt-4 max-w-xs"
         >
@@ -133,47 +152,38 @@ export function OrderDetail() {
       </section>
 
       <section className="mt-6 rounded-xl border border-borde-suave bg-blanco p-6">
-        <h2 className="text-h3">Traslado y otros cargos</h2>
-        {order.charges.length === 0 ? (
-          <p className="mt-3 text-tinta-suave">
-            Todavía no hay cargos adicionales. Creá uno para enviarle a la
-            familia el link de pago del traslado.
-          </p>
-        ) : (
-          <ul className="mt-4 flex flex-col">
-            {order.charges.map((charge) => (
-              <li
-                key={charge.id}
-                className="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1 border-t border-borde-suave py-3"
-              >
-                <span>
-                  {charge.concept}
-                  <span className="ml-3 text-small text-tinta-suave">
-                    {charge.status === 'pagado' ? 'Pagado' : 'Pago pendiente'}
-                  </span>
-                </span>
-                <span className="tabular-nums">{formatPrice(charge.amount)}</span>
-                <span className="w-full break-all text-small text-tinta-suave">
-                  Link de pago: {charge.paymentLink}
-                </span>
-              </li>
-            ))}
-          </ul>
-        )}
-
-        <form onSubmit={addCharge} className="mt-6 grid gap-4 sm:grid-cols-[1fr_10rem_auto] sm:items-end">
+        <h2 className="text-h3">Cargos adicionales</h2>
+        <p className="mt-2 text-small text-tinta-suave">
+          Por ejemplo el traslado. Generás un link de pago y se lo enviás a la
+          familia.
+        </p>
+        <ul className="mt-4 flex flex-col gap-2">
+          {order.charges.map((charge) => (
+            <li
+              key={charge.id}
+              className="flex flex-wrap items-baseline justify-between gap-2 border-b border-borde-suave py-2"
+            >
+              <span>{charge.concept}</span>
+              <span className="tabular-nums">
+                {formatPrice(charge.amount)} · {charge.status}
+              </span>
+            </li>
+          ))}
+        </ul>
+        <form onSubmit={(event) => void addCharge(event)} className="mt-6 grid gap-4 sm:grid-cols-3">
+          <TextField label="Concepto" name="concept" required />
           <TextField
-            label="Concepto"
-            name="concept"
-            defaultValue={
-              order.pickup.locality ? `Traslado desde ${order.pickup.locality}` : 'Traslado'
-            }
+            label="Monto en pesos"
+            name="amount"
+            type="number"
+            min={1}
             required
           />
-          <TextField label="Importe en pesos" name="amount" inputMode="numeric" required />
-          <Button type="submit" variant="secondary">
-            Crear link de pago
-          </Button>
+          <div className="flex items-end">
+            <Button type="submit" size="sm">
+              Agregar cargo
+            </Button>
+          </div>
         </form>
       </section>
     </>

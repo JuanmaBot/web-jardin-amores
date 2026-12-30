@@ -34,6 +34,19 @@ export function formatShortDate(iso: string): string {
   return shortDateFormatter.format(new Date(iso))
 }
 
+const dateTimeFormatter = new Intl.DateTimeFormat('es-AR', {
+  day: 'numeric',
+  month: 'long',
+  year: 'numeric',
+  hour: '2-digit',
+  minute: '2-digit',
+  timeZone: 'America/Argentina/Buenos_Aires',
+})
+
+export function formatDateTime(iso: string): string {
+  return dateTimeFormatter.format(new Date(iso))
+}
+
 export function tributeYears(tribute: Pick<Tribute, 'yearFrom' | 'yearTo'>) {
   if (tribute.yearFrom && tribute.yearTo) {
     return `${tribute.yearFrom} – ${tribute.yearTo}`

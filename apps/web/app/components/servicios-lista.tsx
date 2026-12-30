@@ -1,5 +1,5 @@
 import { Link } from 'react-router'
-import { formatPrice, type Service } from '@jardin-amores/core'
+import { servicePriceLabel, type Service } from '@jardin-amores/core'
 
 /** Servicios como un índice de catálogo: nombre, resumen y precio por fila. */
 export function ServiciosLista({ services }: { services: Service[] }) {
@@ -20,10 +20,10 @@ export function ServiciosLista({ services }: { services: Service[] }) {
             </div>
             <div className="flex items-baseline gap-5 md:flex-col md:items-end md:gap-1">
               <p className="display text-h3 text-bosque tabular-nums">
-                {formatPrice(service.price)}
+                {servicePriceLabel(service)}
               </p>
               <span className="enlace text-ui font-semibold">
-                Ver el servicio
+                {service.comingSoon ? 'Ver detalle' : 'Ver el servicio'}
               </span>
             </div>
           </Link>

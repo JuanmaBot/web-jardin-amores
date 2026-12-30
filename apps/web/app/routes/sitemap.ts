@@ -1,13 +1,18 @@
-import { services, siteUrl, tributes } from '@jardin-amores/core'
+import { getRepositories, siteUrl } from '@jardin-amores/core'
 
-export function loader() {
+export async function loader() {
+  const repos = await getRepositories()
+  const [serviceList, tributeList] = await Promise.all([
+    repos.services.list(),
+    repos.tributes.list(),
+  ])
   const paths = [
     '/',
     '/servicios',
-    ...services.list().map((service) => `/servicios/${service.slug}`),
+    ...serviceList.map((service) => `/servicios/${service.slug}`),
     '/el-predio',
     '/homenajes',
-    ...tributes.list().map((tribute) => `/homenajes/${tribute.slug}`),
+    ...tributeList.map((tribute) => `/homenajes/${tribute.slug}`),
     '/planes-previsionales',
     '/preguntas-frecuentes',
     '/contacto',

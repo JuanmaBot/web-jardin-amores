@@ -1,23 +1,33 @@
 import { site } from '@jardin-amores/core'
 import { buttonStyles } from '@jardin-amores/ui'
 import { CierreContacto } from '~/components/cierre-contacto'
-import { Foto } from '~/components/foto'
+import { MapaPredio } from '~/components/mapa-predio'
+import { SitioFoto } from '~/components/sitio-foto'
 import { IconoLugar, IconoReloj } from '~/components/iconos'
 import { Rama } from '~/components/rama'
 import { Revelar } from '~/components/revelar'
-import { seo } from '~/seo'
+import { ogImageFromMatches, seo } from '~/seo'
+import type { Route } from './+types/el-predio'
 
-export function meta() {
+export function meta({ matches }: Route.MetaArgs) {
   return seo({
     title: 'El predio en Río Tala, San Pedro',
     description:
       'Cuatro hectáreas de parque con árboles nativos en Río Tala, San Pedro, a unas dos horas de la Ciudad de Buenos Aires. Conocé el lugar y cómo llegar.',
     path: '/el-predio',
+    image: ogImageFromMatches(matches),
   })
 }
 
-const MAPA =
-  'https://www.google.com/maps/search/?api=1&query=R%C3%ADo+Tala%2C+San+Pedro%2C+Buenos+Aires'
+/** Enlace corto que compartió el cliente. */
+const MAPA = 'https://maps.app.goo.gl/4fJcZyuphM89Brns6'
+
+/**
+ * Embed oficial de Google Maps sin clave de API.
+ * El pin resuelto es Finca Santa María Reina, 68Q6+V2W, B2930 Río Tala.
+ */
+const MAPA_EMBED =
+  'https://www.google.com/maps?q=68Q6%2BV2W+Finca+Santa+Mar%C3%ADa+Reina%2C+B2930+R%C3%ADo+Tala%2C+Provincia+de+Buenos+Aires&hl=es&z=15&output=embed'
 
 export default function ElPredio() {
   return (
@@ -34,8 +44,8 @@ export default function ElPredio() {
 
       <div className="pagina">
         <div className="grano relative aspect-[4/3] overflow-hidden rounded-xl sm:aspect-[21/9]">
-          <Foto
-            name="hero-parque"
+          <SitioFoto
+            slot="hero-parque"
             widths={[800, 1400]}
             sizes="(min-width: 1312px) 76rem, 92vw"
             width={1400}
@@ -75,8 +85,8 @@ export default function ElPredio() {
 
       <section className="pagina grid gap-6 pb-24 sm:grid-cols-12 lg:gap-8 lg:pb-36">
         <Revelar className="grano relative aspect-[4/3] overflow-hidden rounded-xl sm:col-span-7">
-          <Foto
-            name="predio-sendero"
+          <SitioFoto
+            slot="predio-sendero"
             widths={[640, 1200]}
             sizes="(min-width: 640px) 55vw, 92vw"
             width={1200}
@@ -88,8 +98,8 @@ export default function ElPredio() {
           orden={1}
           className="grano relative aspect-[4/3] overflow-hidden rounded-xl sm:col-span-5 sm:mt-24 sm:aspect-auto"
         >
-          <Foto
-            name="predio-jardin"
+          <SitioFoto
+            slot="predio-jardin"
             widths={[640, 1200]}
             sizes="(min-width: 640px) 38vw, 92vw"
             width={1200}
@@ -104,9 +114,9 @@ export default function ElPredio() {
           <div className="lg:col-span-6">
             <h2 className="text-h1 text-papel">Lo que viene: compostaje</h2>
             <p className="mt-6 max-w-[48ch] text-lead text-papel/90">
-              Estamos trabajando para sumar el compostaje ecológico como una
-              alternativa más: un proceso natural que devuelve a la tierra lo
-              que la tierra dio.
+              El compostaje ecológico estará disponible más adelante, por
+              permisos legales. Es un proceso natural que devuelve a la tierra
+              lo que la tierra dio.
             </p>
             <p className="mt-4 max-w-[48ch] text-papel/80">
               Hoy ofrecemos inhumación en tierra y cremación. Cuando el
@@ -114,8 +124,8 @@ export default function ElPredio() {
             </p>
           </div>
           <div className="grano relative aspect-[4/3] overflow-hidden rounded-xl lg:col-span-5 lg:col-start-8">
-            <Foto
-              name="manos-plantando"
+            <SitioFoto
+              slot="manos-plantando"
               widths={[640, 1000]}
               sizes="(min-width: 1024px) 36vw, 92vw"
               width={1000}
@@ -142,7 +152,7 @@ export default function ElPredio() {
             className={buttonStyles({ variant: 'secondary', className: 'mt-8' })}
           >
             <IconoLugar />
-            Abrir la zona en Google Maps
+            Abrir en Google Maps
           </a>
         </div>
         <dl className="grid content-start gap-8 lg:col-span-5 lg:col-start-8">
@@ -166,6 +176,7 @@ export default function ElPredio() {
             </div>
           </div>
         </dl>
+        <MapaPredio embedSrc={MAPA_EMBED} mapsHref={MAPA} />
       </section>
 
       <CierreContacto

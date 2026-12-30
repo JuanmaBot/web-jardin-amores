@@ -1,15 +1,28 @@
+import { useEffect, useState } from 'react'
 import { Link } from 'react-router'
-import { formatPrice, orders, tributes } from '@jardin-amores/core'
+import { formatPrice, type Order } from '@jardin-amores/core'
 import { OrdersTable } from '../components/OrdersTable'
+import { useRepoOutlet } from '../data/context'
 
 export function Dashboard() {
-  const allOrders = orders.list()
+  const { repos } = useRepoOutlet()
+  const [allOrders, setAllOrders] = useState<Order[]>([])
+  const [published, setPublished] = useState(0)
+
+  useEffect(() => {
+    void Promise.all([repos.orders.list(), repos.tributes.list()]).then(
+      ([orders, tributes]) => {
+        setAllOrders(orders)
+        setPublished(tributes.length)
+      },
+    )
+  }, [repos])
+
   const toCoordinate = allOrders.filter((order) => order.status === 'pagada')
   const scheduled = allOrders.filter((order) => order.status === 'coordinada')
   const collected = allOrders
     .filter((order) => !['pendiente_pago', 'cancelada'].includes(order.status))
     .reduce((sum, order) => sum + order.amount, 0)
-  const published = tributes.list().length
 
   const summary = [
     { label: 'Pagadas, para coordinar', value: String(toCoordinate.length) },

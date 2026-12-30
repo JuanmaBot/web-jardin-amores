@@ -1,6 +1,9 @@
 import { createClient, type SupabaseClient } from '@supabase/supabase-js'
+import type { Database } from './database.types'
 
-let client: SupabaseClient | null = null
+export type { Database } from './database.types'
+
+let client: SupabaseClient<Database> | null = null
 
 export function isSupabaseConfigured(): boolean {
   return Boolean(
@@ -8,14 +11,14 @@ export function isSupabaseConfigured(): boolean {
   )
 }
 
-export function getSupabase(): SupabaseClient {
+export function getSupabase(): SupabaseClient<Database> {
   if (!isSupabaseConfigured()) {
     throw new Error(
       'Configurá VITE_SUPABASE_URL y VITE_SUPABASE_ANON_KEY en el .env de la app.',
     )
   }
   if (!client) {
-    client = createClient(
+    client = createClient<Database>(
       import.meta.env.VITE_SUPABASE_URL,
       import.meta.env.VITE_SUPABASE_ANON_KEY,
     )

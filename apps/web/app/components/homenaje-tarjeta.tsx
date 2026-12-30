@@ -1,5 +1,6 @@
 import { Link } from 'react-router'
 import { tributeYears, type Tribute } from '@jardin-amores/core'
+import { cloudinarySrcSet, cloudinaryTransformUrl } from '@jardin-amores/media'
 import { cx } from '@jardin-amores/ui'
 
 /**
@@ -25,7 +26,8 @@ export function HomenajeTarjeta({
       <div className="foto-zoom grano relative aspect-[3/4] overflow-hidden rounded-arco bg-salvia-clara">
         {photo && (
           <img
-            src={photo.url}
+            src={cloudinaryTransformUrl(photo.url, { width: 800 })}
+            srcSet={cloudinarySrcSet(photo.url, [480, 800])}
             alt={photo.alt}
             width={800}
             height={1067}

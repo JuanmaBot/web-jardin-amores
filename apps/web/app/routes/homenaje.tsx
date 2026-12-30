@@ -1,32 +1,34 @@
 import { useState } from 'react'
 import { data, Link } from 'react-router'
-import { siteUrl, tributes, tributeYears } from '@jardin-amores/core'
+import { getRepositories, siteUrl, tributeYears } from '@jardin-amores/core'
+import { cloudinaryTransformUrl } from '@jardin-amores/media'
 import { Button, buttonStyles, TalaMark } from '@jardin-amores/ui'
 import { HomenajeTarjeta } from '~/components/homenaje-tarjeta'
 import { IconoWhatsApp } from '~/components/iconos'
-import { seo } from '~/seo'
+import { ogImageFromMatches, seo } from '~/seo'
 import type { Route } from './+types/homenaje'
 
-export function loader({ params }: Route.LoaderArgs) {
-  const tribute = tributes.getBySlug(params.slug)
+export async function loader({ params }: Route.LoaderArgs) {
+  const repos = await getRepositories()
+  const tribute = await repos.tributes.getBySlug(params.slug)
   if (!tribute) throw data(null, { status: 404 })
+  const all = await repos.tributes.list()
   return {
     tribute,
-    others: tributes
-      .list()
-      .filter((item) => item.id !== tribute.id)
-      .slice(0, 3),
+    others: all.filter((item) => item.id !== tribute.id).slice(0, 3),
   }
 }
 
-export function meta({ loaderData }: Route.MetaArgs) {
+export function meta({ loaderData, matches }: Route.MetaArgs) {
   if (!loaderData) return [{ title: 'Homenaje no encontrado' }]
   const { tribute } = loaderData
   return seo({
     title: `${tribute.petName}, en nuestro recuerdo`,
     description: `${tribute.epitaph} Homenaje de ${tribute.family} a ${tribute.petName}.`,
     path: `/homenajes/${tribute.slug}`,
-    image: tribute.photos[0]?.url,
+    image:
+      cloudinaryTransformUrl(tribute.photos[0]?.url ?? '', { width: 1200 }) ||
+      ogImageFromMatches(matches),
   })
 }
 
@@ -50,7 +52,7 @@ export default function Homenaje({ loaderData }: Route.ComponentProps) {
           <div className="grano relative mx-auto aspect-[3/4] max-w-md overflow-hidden rounded-arco bg-salvia-clara lg:max-w-none">
             {photo && (
               <img
-                src={photo.url}
+                src={cloudinaryTransformUrl(photo.url, { width: 800 })}
                 alt={photo.alt}
                 width={800}
                 height={1067}

@@ -1,0 +1,13 @@
+{
+  "name": "@jardin-amores/media",
+  "private": true,
+  "version": "0.0.0",
+  "type": "module",
+  "exports": "./src/index.ts",
+  "dependencies": {
+    "@jardin-amores/supabase": "*"
+  },
+  "devDependencies": {
+    "typescript": "~7.0.2"
+  }
+}

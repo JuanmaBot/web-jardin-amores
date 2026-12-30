@@ -3,8 +3,12 @@
   "private": true,
   "version": "0.0.0",
   "type": "module",
-  "exports": "./src/index.ts",
+  "exports": {
+    ".": "./src/index.ts",
+    "./repos": "./src/repos.ts"
+  },
   "dependencies": {
+    "@jardin-amores/core": "*",
     "@supabase/supabase-js": "^2.86.0"
   },
   "devDependencies": {

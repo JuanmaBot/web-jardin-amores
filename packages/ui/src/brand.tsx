@@ -47,7 +47,7 @@ export function Wordmark({ className }: { className?: string }) {
         <span className="text-[0.8125rem] tracking-[0.01em] opacity-80">
           El Jardín de
         </span>
-        <span className="text-[1.4375rem] tracking-[-0.02em]">mis Amores</span>
+        <span className="text-[1.4375rem] tracking-[-0.02em]">mis Ángeles</span>
       </span>
     </span>
   )

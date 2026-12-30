@@ -37,12 +37,6 @@ export function Login() {
         <div className="w-full max-w-sm">
           <Wordmark className="text-bosque lg:hidden" />
           <h1 className="mt-10 text-h2 lg:mt-0">Ingresar al panel</h1>
-          {demo && (
-            <p className="mt-4 rounded-lg bg-fruto/35 px-4 py-3 text-small">
-              Modo demo: entrás con cualquier email y contraseña. Cuando se
-              conecte Supabase, el acceso va a requerir un usuario real.
-            </p>
-          )}
           <form onSubmit={onSubmit} className="mt-8 flex flex-col gap-5">
             <TextField
               label="Email"

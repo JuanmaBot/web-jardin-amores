@@ -1,4 +1,5 @@
-import { site, whatsappUrl } from '@jardin-amores/core'
+import { site } from '@jardin-amores/core'
+import { useSiteContact } from '~/site-contact'
 import { buttonStyles } from '@jardin-amores/ui'
 import { IconoWhatsApp } from './iconos'
 
@@ -10,6 +11,7 @@ export function CierreContacto({
   title?: string
   text?: string
 }) {
+  const contact = useSiteContact()
   return (
     <section className="bg-salvia-clara">
       <div className="pagina grid gap-10 py-20 lg:grid-cols-12 lg:items-end lg:py-28">
@@ -19,7 +21,7 @@ export function CierreContacto({
         </div>
         <div className="flex flex-col items-start gap-4 lg:col-span-5 lg:items-end">
           <a
-            href={whatsappUrl('Hola, necesito ayuda con mi mascota.')}
+            href={contact.whatsappUrl('Hola, necesito ayuda con mi mascota.')}
             target="_blank"
             rel="noreferrer"
             className={buttonStyles()}
@@ -29,8 +31,8 @@ export function CierreContacto({
           </a>
           <p className="text-tinta-suave lg:text-right">
             O llamanos al{' '}
-            <a href={`tel:+${site.whatsapp}`} className="enlace font-semibold">
-              {site.phoneDisplay}
+            <a href={contact.telHref} className="enlace font-semibold">
+              {contact.phoneDisplay}
             </a>
             <br />
             {site.hours}

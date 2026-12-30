@@ -1,141 +1,89 @@
-import copito from '../assets/homenaje-copito.webp'
-import lola from '../assets/homenaje-lola.webp'
-import mora from '../assets/homenaje-mora.webp'
-import pampa from '../assets/homenaje-pampa.webp'
-import simon from '../assets/homenaje-simon.webp'
-import tango from '../assets/homenaje-tango.webp'
+import michi from '../assets/homenaje-michi.webp'
+import nina from '../assets/homenaje-nina.webp'
+import rocky from '../assets/homenaje-rocky.webp'
 import type { Tribute } from '../types'
 
 /**
- * Homenajes de ejemplo para la demo. Las mascotas, las familias y las fotos
- * son ficticias: hay que borrarlos antes de publicar el sitio.
+ * Homenajes de ejemplo para mock y documentación. Mascotas, familias y textos
+ * son ficticios; las fotos son de referencia (Unsplash). Reemplazar antes de producción.
  */
 export const seedTributes: Tribute[] = [
   {
-    id: 'trb-mora',
-    slug: 'mora',
-    petName: 'Mora',
+    id: 'trb-nina',
+    slug: 'nina',
+    petName: 'Nina',
     species: 'Perra',
     yearFrom: 2011,
-    yearTo: 2026,
-    epitaph: 'Quince años esperándonos en la puerta.',
-    story: [
-      'Llegó en una caja de zapatos un invierno, y nunca más hubo una llegada a casa sin ella del otro lado de la puerta.',
-      'Le gustaba el sol de la tarde en el patio, robar medias y acompañar cada mate. Nos enseñó a caminar más despacio.',
-      'Gracias por tanto, Morita. El jardín te queda hermoso.',
-    ],
-    family: 'Familia Benítez',
-    photos: [
-      { id: 'ph-mora', url: mora, alt: 'Mora, una perra negra de hocico canoso, echada en el pasto del patio' },
-    ],
-    published: true,
-    featured: true,
-    orderId: 'ord-0003',
-    createdAt: '2026-12-07T18:00:00.000Z',
-  },
-  {
-    id: 'trb-simon',
-    slug: 'simon',
-    petName: 'Simón',
-    species: 'Gato',
-    yearFrom: 2013,
-    yearTo: 2026,
-    epitaph: 'El dueño de la ventana y de toda la casa.',
-    story: [
-      'Simón elegía cada mañana el mismo rincón de la ventana y desde ahí supervisaba el barrio.',
-      'Fue compañero de estudio, de mudanzas y de domingos de lluvia. La casa está más callada sin su ronroneo.',
-    ],
-    family: 'Martín y Ana',
-    photos: [
-      { id: 'ph-simon', url: simon, alt: 'Simón, un gato naranja, sentado al sol en una ventana junto a una planta' },
-    ],
-    published: true,
-    featured: true,
-    orderId: 'ord-0002',
-    createdAt: '2026-12-06T12:00:00.000Z',
-  },
-  {
-    id: 'trb-copito',
-    slug: 'copito',
-    petName: 'Copito',
-    species: 'Conejo',
-    yearFrom: 2019,
-    yearTo: 2026,
-    epitaph: 'Tan chiquito, y ocupaba toda la casa.',
-    story: [
-      'Copito fue el primer amigo de los chicos. Aprendieron con él a cuidar, a tener paciencia y a hablar bajito.',
-      'Ahora descansa entre tréboles, como le gustaba.',
-    ],
-    family: 'Familia Fernández',
-    photos: [
-      { id: 'ph-copito', url: copito, alt: 'Copito, un conejo blanco de orejas grises, entre tréboles' },
-    ],
-    published: true,
-    featured: true,
-    orderId: 'ord-0001',
-    createdAt: '2026-11-30T19:00:00.000Z',
-  },
-  {
-    id: 'trb-lola',
-    slug: 'lola',
-    petName: 'Lola',
-    species: 'Perra',
-    yearFrom: 2012,
     yearTo: 2025,
-    epitaph: 'No hubo verano sin ella en el río.',
+    epitaph: 'Catorce inviernos de cola que no paraba de moverse.',
     story: [
-      'A Lola la encontramos en la ruta y decidió que éramos su familia antes de que nosotros lo supiéramos.',
-      'Trece veranos de río, de arena en el auto y de alegría sin motivo.',
+      'Nina llegó de un refugio en Quilmes con las orejas caídas y una paciencia enorme. Se adaptó al depto, al ascensor y a los nietos que la abrazaban sin avisar.',
+      'Cada vuelta de la cuadra era un ritual: olía cada palmera de la vereda como si fuera la primera vez. En casa esperaba el mate de la tarde junto al sillón.',
+      'La despedimos con su correa favorita y con el agradecimiento silencioso de una familia que nunca estuvo sola.',
     ],
-    family: 'Los Acosta',
+    family: 'Silvia y Pablo',
     photos: [
-      { id: 'ph-lola', url: lola, alt: 'Lola, una perra color miel, parada en la orilla del río' },
+      {
+        id: 'ph-nina',
+        url: nina,
+        alt: 'Nina, una perra marrón clara de mirada tranquila, sentada al sol en el pasto',
+      },
     ],
     published: true,
-    featured: false,
+    featured: true,
     orderId: null,
-    createdAt: '2026-11-20T15:00:00.000Z',
+    createdAt: '2026-12-18T14:00:00.000Z',
   },
   {
-    id: 'trb-tango',
-    slug: 'tango',
-    petName: 'Tango',
+    id: 'trb-michi',
+    slug: 'michi',
+    petName: 'Michi',
     species: 'Gato',
-    yearFrom: 2007,
+    yearFrom: 2015,
     yearTo: 2026,
-    epitaph: 'Diecinueve años de siestas compartidas.',
+    epitaph: 'El rey del escritorio y de las cajas de zapatos.',
     story: [
-      'Tango acompañó a la abuela Elsa casi veinte años. Dormían la siesta juntos, cada uno en su lado del sillón.',
-      'Lo despedimos con su manta preferida.',
+      'Michi apareció en el patio un día de lluvia. Era chiquito, hambriento y muy decidido a quedarse.',
+      'Pasó los años supervisando el teletrabajo, durmiendo sobre el teclado y maullando bajito cuando llegábamos.',
+      'Gracias por cada mañana compartida, gordito.',
     ],
-    family: 'Elsa y sus nietos',
+    family: 'Valeria y Tomás',
     photos: [
-      { id: 'ph-tango', url: tango, alt: 'Tango, un gato gris y blanco de pelo largo, dormido sobre una manta tejida' },
+      {
+        id: 'ph-michi',
+        url: michi,
+        alt: 'Michi, un gato atigrado naranja y blanco, mirando a cámara desde una mesa',
+      },
     ],
     published: true,
-    featured: false,
+    featured: true,
     orderId: null,
-    createdAt: '2026-11-12T15:00:00.000Z',
+    createdAt: '2026-12-12T11:30:00.000Z',
   },
   {
-    id: 'trb-pampa',
-    slug: 'pampa',
-    petName: 'Pampa',
+    id: 'trb-rocky',
+    slug: 'rocky',
+    petName: 'Rocky',
     species: 'Perra',
-    yearFrom: 2014,
+    yearFrom: 2009,
     yearTo: 2026,
-    epitaph: 'Corría como si el campo entero fuera suyo.',
+    epitaph: 'Diecisiete años de lealtad sin condiciones.',
     story: [
-      'Pampa nació en el campo y nunca dejó de correr. Juntaba a las gallinas, a los chicos y a las visitas.',
-      'Vuelve a la tierra que tanto caminó.',
+      'Rocky creció con los hijos de la familia Ibarra. Los acompañó en mudanzas, en exámenes y en los domingos de asado.',
+      'Era mediana, fuerte y mansísima con los más chicos. Le encantaba el agua aunque nunca entendió bien la pileta.',
+      'Vuelve al jardín que tanto visitó en las tardes de su vida.',
     ],
-    family: 'Familia Iriarte',
+    family: 'Familia Ibarra',
     photos: [
-      { id: 'ph-pampa', url: pampa, alt: 'Pampa, una border collie blanca y negra, sentada entre pastos altos' },
+      {
+        id: 'ph-rocky',
+        url: rocky,
+        alt: 'Rocky, una perra de pelo corto color canela, parada en un sendero entre árboles',
+      },
     ],
     published: true,
     featured: false,
     orderId: null,
-    createdAt: '2026-11-03T15:00:00.000Z',
+    createdAt: '2026-12-05T16:45:00.000Z',
   },
 ]

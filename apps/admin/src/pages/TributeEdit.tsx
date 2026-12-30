@@ -1,25 +1,53 @@
-import { useState, type ChangeEvent, type FormEvent } from 'react'
+import { useEffect, useState, type ChangeEvent, type FormEvent } from 'react'
 import { Link, useNavigate, useParams } from 'react-router'
-import { tributes, type TributePhoto } from '@jardin-amores/core'
-import { Button, TextAreaField, TextField } from '@jardin-amores/ui'
+import { type Tribute, type TributePhoto } from '@jardin-amores/core'
+import {
+  cloudinaryTransformUrl,
+  deleteOwnedCloudinaryAsset,
+  isOwnedCloudinaryUrl,
+  uploadTributePhoto,
+} from '@jardin-amores/media'
+import { Button, buttonStyles, TextAreaField, TextField } from '@jardin-amores/ui'
+import { useRepoOutlet } from '../data/context'
+import { releaseUnusedCloudinaryUrl } from '../media-cleanup'
 
-/** Reduce la foto en el navegador para que entre en el almacenamiento de demo. */
-async function resizePhoto(file: File): Promise<string> {
+async function preparePhoto(file: File): Promise<File> {
   const bitmap = await createImageBitmap(file)
-  const scale = Math.min(1, 900 / Math.max(bitmap.width, bitmap.height))
+  const scale = Math.min(1, 1600 / Math.max(bitmap.width, bitmap.height))
+  if (scale >= 1) return file
   const canvas = document.createElement('canvas')
   canvas.width = Math.round(bitmap.width * scale)
   canvas.height = Math.round(bitmap.height * scale)
   canvas.getContext('2d')?.drawImage(bitmap, 0, 0, canvas.width, canvas.height)
-  return canvas.toDataURL('image/jpeg', 0.8)
+  const blob = await new Promise<Blob | null>((resolve) =>
+    canvas.toBlob(resolve, 'image/jpeg', 0.85),
+  )
+  if (!blob) return file
+  return new File([blob], file.name.replace(/\.\w+$/, '.jpg'), { type: 'image/jpeg' })
 }
 
 export function TributeEdit() {
   const { id } = useParams()
   const navigate = useNavigate()
-  const existing = id ? tributes.get(id) : undefined
-  const [photos, setPhotos] = useState<TributePhoto[]>(existing?.photos ?? [])
+  const { repos, reload } = useRepoOutlet()
+  const [existing, setExisting] = useState<Tribute | null | undefined>(
+    id ? undefined : null,
+  )
+  const [photos, setPhotos] = useState<TributePhoto[]>([])
+  const [pendingUpload, setPendingUpload] = useState('')
   const [error, setError] = useState<string | null>(null)
+
+  useEffect(() => {
+    if (!id) return
+    void repos.tributes.get(id).then((tribute) => {
+      setExisting(tribute ?? null)
+      setPhotos(tribute?.photos ?? [])
+    })
+  }, [id, repos])
+
+  if (id && existing === undefined) {
+    return <p className="text-tinta-suave">Cargando homenaje…</p>
+  }
 
   if (id && !existing) {
     return (
@@ -34,24 +62,43 @@ export function TributeEdit() {
 
   async function onPhoto(event: ChangeEvent<HTMLInputElement>) {
     const file = event.target.files?.[0]
+    event.target.value = ''
     if (!file) return
     try {
-      const url = await resizePhoto(file)
+      const prepared = await preparePhoto(file)
+      const url = await uploadTributePhoto(prepared)
+      const persisted = existing?.photos[0]?.url.trim() ?? ''
+      let cleanupWarning: string | null = null
+      if (
+        pendingUpload &&
+        pendingUpload !== persisted &&
+        isOwnedCloudinaryUrl(pendingUpload)
+      ) {
+        try {
+          await deleteOwnedCloudinaryAsset(pendingUpload)
+        } catch {
+          cleanupWarning =
+            'Subimos la foto nueva, pero no pudimos borrar el archivo anterior que todavía no estaba guardado.'
+        }
+      }
+      setPendingUpload(url)
       setPhotos([{ id: `ph-${Date.now()}`, url, alt: '' }])
-      setError(null)
+      setError(cleanupWarning)
     } catch {
       setError('No pudimos leer esa imagen. Probá con un archivo JPG o PNG.')
     }
   }
 
-  function onSubmit(event: FormEvent<HTMLFormElement>) {
+  async function onSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
     const form = new FormData(event.currentTarget)
     const text = (name: string) => String(form.get(name) ?? '').trim()
     const year = (name: string) => Number(text(name)) || null
     const petName = text('petName')
+    const previousUrl = existing?.photos[0]?.url ?? ''
+    const nextUrl = photos[0]?.url ?? ''
     try {
-      tributes.save({
+      await repos.tributes.save({
         id: existing?.id,
         petName,
         species: text('species'),
@@ -71,19 +118,54 @@ export function TributeEdit() {
         featured: form.get('featured') === 'on',
         orderId: existing?.orderId ?? null,
       })
-      navigate('/homenajes')
+    } catch {
+      if (pendingUpload && pendingUpload === nextUrl) {
+        try {
+          await deleteOwnedCloudinaryAsset(pendingUpload)
+        } catch {
+          // El archivo nuevo queda huérfano; el error principal es el guardado.
+        }
+      }
+      setError(
+        'No pudimos guardar el homenaje. Revisá el tamaño y formato de las fotos e intentá de nuevo.',
+      )
+      return
+    }
+    try {
+      await releaseUnusedCloudinaryUrl(repos, previousUrl, nextUrl)
     } catch {
       setError(
-        'No pudimos guardar el homenaje. En modo demo el espacio es limitado: probá con una foto más liviana.',
+        'El homenaje se guardó, pero no pudimos borrar la imagen anterior en Cloudinary.',
       )
+      reload()
+      return
     }
+    reload()
+    navigate('/homenajes')
   }
 
   function remove() {
     if (!existing) return
     if (!window.confirm(`¿Borrar el homenaje de ${existing.petName}? No se puede deshacer.`)) return
-    tributes.remove(existing.id)
-    navigate('/homenajes')
+    void (async () => {
+      try {
+        await repos.tributes.remove(existing.id)
+      } catch {
+        setError('No pudimos borrar el homenaje. Probá de nuevo.')
+        return
+      }
+      try {
+        await releaseUnusedCloudinaryUrl(repos, existing.photos[0]?.url ?? '')
+      } catch {
+        setError(
+          'El homenaje se borró, pero no pudimos borrar su imagen en Cloudinary.',
+        )
+        reload()
+        return
+      }
+      reload()
+      navigate('/homenajes')
+    })()
   }
 
   return (
@@ -97,25 +179,46 @@ export function TributeEdit() {
         {existing ? `Homenaje de ${existing.petName}` : 'Cargar un homenaje'}
       </h1>
 
-      <form onSubmit={onSubmit} className="mt-8 grid gap-8 lg:grid-cols-[14rem_1fr]">
+      <form
+        key={existing?.id ?? 'new'}
+        onSubmit={(event) => void onSubmit(event)}
+        className="mt-8 grid gap-8 lg:grid-cols-[14rem_1fr]"
+      >
         <div>
           <div className="aspect-[3/4] overflow-hidden rounded-arco bg-salvia-clara">
             {photos[0] && (
-              <img src={photos[0].url} alt="" className="h-full w-full object-cover" />
+              <img
+                src={cloudinaryTransformUrl(photos[0].url, { width: 800 })}
+                alt=""
+                className="h-full w-full object-cover"
+              />
             )}
           </div>
-          <label className="mt-4 flex flex-col gap-1.5">
-            <span className="font-semibold text-bosque">Foto</span>
+          <div className="mt-4 flex flex-col gap-1.5">
+            <span className="font-semibold text-bosque" id="tribute-photo-label">
+              Foto
+            </span>
             <span className="text-small text-tinta-suave">
               JPG o PNG. Queda mejor si es vertical.
             </span>
+            <label
+              htmlFor="tribute-photo"
+              className={buttonStyles({
+                variant: 'secondary',
+                className: 'mt-1 w-fit cursor-pointer',
+              })}
+            >
+              Elegir foto
+            </label>
             <input
+              id="tribute-photo"
               type="file"
               accept="image/*"
               onChange={onPhoto}
-              className="text-small file:mr-3 file:min-h-11 file:rounded-full file:border file:border-bosque/70 file:bg-transparent file:px-4 file:font-semibold file:text-bosque"
+              aria-labelledby="tribute-photo-label"
+              className="sr-only"
             />
-          </label>
+          </div>
         </div>
 
         <div className="flex max-w-xl flex-col gap-5">
@@ -204,7 +307,7 @@ export function TributeEdit() {
               {existing ? 'Guardar cambios' : 'Guardar homenaje'}
             </Button>
             {existing && (
-              <Button variant="quiet" onClick={remove} className="ml-auto text-error">
+              <Button type="button" variant="quiet" onClick={remove} className="ml-auto text-error">
                 Borrar homenaje
               </Button>
             )}
