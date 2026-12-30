@@ -187,6 +187,15 @@ export function createSupabaseRepositories(): Repositories {
       return rows.map((row) => rowToOrder(row, charges.get(row.id) ?? []))
     },
     async get(id: string) {
+      const { data, error } = await client()
+        .from('orders')
+        .select('*')
+        .eq('id', id)
+        .maybeSingle()
+      if (!error && data) {
+        const charges = await loadOrderCharges([id])
+        return rowToOrder(data, charges.get(id) ?? [])
+      }
       return orderFromPublicRpc(id)
     },
     async create(input: NewOrder) {
@@ -255,15 +264,27 @@ export function createSupabaseRepositories(): Repositories {
       if (error) throw error
     },
     async addCharge(id: string, concept: string, amount: number) {
+      const cents = Math.round(amount)
+      if (!Number.isFinite(cents) || cents < 1) {
+        throw new Error('El monto del cargo debe ser al menos $1.')
+      }
+      const conceptTrimmed = concept.trim()
+      if (!conceptTrimmed) {
+        throw new Error('Indicá el concepto del cargo.')
+      }
       const chargeId = crypto.randomUUID()
       const { error } = await client().from('order_charges').insert({
         id: chargeId,
         order_id: id,
-        concept,
-        amount,
+        concept: conceptTrimmed,
+        amount: cents,
         status: 'pendiente',
         payment_link: `https://example.com/pago-demo/${chargeId}`,
       })
+      if (error) throw error
+    },
+    async remove(id: string) {
+      const { error } = await client().from('orders').delete().eq('id', id)
       if (error) throw error
     },
   }

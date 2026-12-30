@@ -1,8 +1,8 @@
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router'
 import { serviceKindLabel, servicePriceLabel, type Service } from '@jardin-amores/core'
-import { cloudinaryTransformUrl } from '@jardin-amores/media'
 import { buttonStyles } from '@jardin-amores/ui'
+import { ServiceImagePreview } from '../components/ServiceImagePreview'
 import { useRepoOutlet } from '../data/context'
 
 export function Services() {
@@ -41,13 +41,10 @@ export function Services() {
               className="flex flex-wrap items-center gap-x-5 gap-y-3 rounded-xl border border-borde-suave bg-blanco p-4"
             >
               <div className="h-16 w-24 shrink-0 overflow-hidden rounded-lg bg-salvia-clara">
-                {service.imageUrl && (
-                  <img
-                    src={cloudinaryTransformUrl(service.imageUrl, { width: 240 })}
-                    alt=""
-                    className="h-full w-full object-cover"
-                  />
-                )}
+                <ServiceImagePreview
+                  imageUrl={service.imageUrl}
+                  slug={service.slug}
+                />
               </div>
               <div className="min-w-0 flex-1">
                 <Link to={`/servicios/${service.id}`} className="enlace display text-h3">

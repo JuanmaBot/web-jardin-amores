@@ -4,6 +4,7 @@ import {
   CREMATION_CATALOG,
   PLANS_CATALOG,
 } from '../catalog'
+import { CLOUDINARY_SERVICE_STOCK } from '../service-cloudinary-urls'
 import type { Service } from '../types'
 
 /** Catálogo real enviado por el cliente. Los precios están en pesos argentinos. */
@@ -24,7 +25,7 @@ export const seedServices: Service[] = [
       'Cotización según peso: hasta 24 kg o hasta 50 kg',
     ],
     price: 190000,
-    imageUrl: '/img/campo-atardecer-1400.webp',
+    imageUrl: CLOUDINARY_SERVICE_STOCK['campo-atardecer'],
     imageAlt: 'Un árbol solitario en el campo al atardecer',
     active: true,
     position: 1,
@@ -51,7 +52,7 @@ export const seedServices: Service[] = [
       'Tarifas para pequeñas mascotas de hasta 3 kilos',
     ],
     price: 65000,
-    imageUrl: '/img/predio-jardin-1200.webp',
+    imageUrl: CLOUDINARY_SERVICE_STOCK['predio-jardin'],
     imageAlt:
       'Un rincón del parque con árboles jóvenes, flores silvestres y piedras de río',
     active: true,
@@ -77,7 +78,7 @@ export const seedServices: Service[] = [
       'Sólo aplican para CABA',
     ],
     price: 50000,
-    imageUrl: '/img/predio-sendero-1200.webp',
+    imageUrl: CLOUDINARY_SERVICE_STOCK['predio-sendero'],
     imageAlt:
       'Un sendero de pasto bajo los árboles, con un banco de madera a un costado',
     active: true,
@@ -99,7 +100,7 @@ export const seedServices: Service[] = [
     ],
     includes: COMPOSTING_CATALOG.includes,
     price: 0,
-    imageUrl: '/img/manos-plantando-1000.webp',
+    imageUrl: CLOUDINARY_SERVICE_STOCK['manos-plantando'],
     imageAlt:
       'Dos manos plantan un árbol joven en la tierra, entre flores silvestres',
     active: true,

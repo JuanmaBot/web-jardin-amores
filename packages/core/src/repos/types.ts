@@ -21,6 +21,7 @@ export interface OrdersRepository {
   update(id: string, patch: Partial<Order>): Promise<void>
   setStatus(id: string, status: OrderStatus): Promise<void>
   addCharge(id: string, concept: string, amount: number): Promise<void>
+  remove(id: string): Promise<void>
 }
 
 export type TributeInput = Omit<Tribute, 'id' | 'slug' | 'createdAt'> & {

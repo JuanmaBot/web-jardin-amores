@@ -40,6 +40,7 @@ const orders: OrdersRepository = {
   setStatus: (id, status) => Promise.resolve(mockOrders.setStatus(id, status)),
   addCharge: (id, concept, amount) =>
     Promise.resolve(mockOrders.addCharge(id, concept, amount)),
+  remove: (id) => Promise.resolve(mockOrders.remove(id)),
 }
 
 const tributes: TributesRepository = {

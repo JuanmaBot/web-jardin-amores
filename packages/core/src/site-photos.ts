@@ -1,3 +1,5 @@
+import { cloudinaryServiceImageForSlug } from './service-cloudinary-urls.ts'
+
 export const SITE_PHOTO_SLOT_IDS = [
   'hero-parque',
   'predio-sendero',
@@ -126,6 +128,29 @@ export function isRemoteImageUrl(url: string): boolean {
 export function localAssetName(url: string): string | undefined {
   const match = url.match(/\/img\/([a-z0-9-]+)-\d+\.webp/)
   return match?.[1]
+}
+
+/** Slot de foto por defecto según el slug del servicio en la web. */
+export const SERVICE_PHOTO_SLOT_BY_SLUG: Record<string, SitePhotoSlotId> = {
+  'inhumacion-individual': 'predio-jardin',
+  'inhumacion-colectiva': 'predio-sendero',
+  'sepultura-parque-memorial': 'predio-jardin',
+  'planes-previsionales': 'predio-sendero',
+  cremacion: 'campo-atardecer',
+  'compostaje-ecologico': 'manos-plantando',
+}
+
+/** URL por defecto (Cloudinary) cuando el servicio no tiene foto cargada. */
+export function serviceFallbackImagePath(slug: string): string {
+  return cloudinaryServiceImageForSlug(slug)
+}
+
+/** Nombre base en `/public/img` si la URL del servicio apunta a un asset local. */
+export function serviceLocalImageName(imageUrl: string): string | undefined {
+  const trimmed = imageUrl.trim()
+  if (!trimmed) return undefined
+  if (trimmed.startsWith('/img/')) return localAssetName(trimmed)
+  return undefined
 }
 
 export function ogImageFor(photos: SitePhotos): string {

@@ -1,4 +1,4 @@
-import { useEffect, useId, useState } from 'react'
+import { useEffect, useId, useState, useSyncExternalStore } from 'react'
 import { Link } from 'react-router'
 import { Button } from '@jardin-amores/ui'
 
@@ -13,13 +13,20 @@ function alreadyAccepted() {
 }
 
 /** Aviso de privacidad. Se cierra al aceptar y no vuelve a aparecer. */
+function subscribePrivacyNotice(onStoreChange: () => void) {
+  window.addEventListener('storage', onStoreChange)
+  return () => window.removeEventListener('storage', onStoreChange)
+}
+
 export function AvisoPrivacidad() {
   const titleId = useId()
-  const [visible, setVisible] = useState(false)
-
-  useEffect(() => {
-    if (!alreadyAccepted()) setVisible(true)
-  }, [])
+  const needsNotice = useSyncExternalStore(
+    subscribePrivacyNotice,
+    () => !alreadyAccepted(),
+    () => false,
+  )
+  const [dismissed, setDismissed] = useState(false)
+  const visible = needsNotice && !dismissed
 
   useEffect(() => {
     if (!visible) return
@@ -36,7 +43,7 @@ export function AvisoPrivacidad() {
     } catch {
       // Si el navegador bloquea el almacenamiento, igual cerramos el aviso.
     }
-    setVisible(false)
+    setDismissed(true)
   }
 
   if (!visible) return null

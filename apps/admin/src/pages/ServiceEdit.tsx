@@ -12,13 +12,13 @@ import {
   type ServiceKind,
 } from '@jardin-amores/core'
 import {
-  cloudinaryTransformUrl,
   deleteOwnedCloudinaryAsset,
   isOwnedCloudinaryUrl,
   uploadTributePhoto,
 } from '@jardin-amores/media'
 import { Button, buttonStyles, SelectField, TextAreaField, TextField } from '@jardin-amores/ui'
 import { CatalogEditor } from '../components/CatalogEditor'
+import { ServiceImagePreview } from '../components/ServiceImagePreview'
 import { useRepoOutlet } from '../data/context'
 import { releaseUnusedCloudinaryUrl } from '../media-cleanup'
 
@@ -264,9 +264,8 @@ export function ServiceEdit() {
     })()
   }
 
-  const previewSrc = cloudinaryTransformUrl(imageUrl || existing?.imageUrl || '', {
-    width: 800,
-  })
+  const previewSlug = slug || existing?.slug || 'cremacion'
+  const previewUrl = imageUrl || existing?.imageUrl || ''
 
   return (
     <>
@@ -286,9 +285,7 @@ export function ServiceEdit() {
       >
         <div>
           <div className="aspect-[16/10] overflow-hidden rounded-xl bg-salvia-clara">
-            {previewSrc && (
-              <img src={previewSrc} alt="" className="h-full w-full object-cover" />
-            )}
+            <ServiceImagePreview imageUrl={previewUrl} slug={previewSlug} />
           </div>
           <div className="mt-4 flex flex-col gap-1.5">
             <span className="font-semibold text-bosque" id="service-photo-label">

@@ -15,6 +15,7 @@
     "dev:admin": "npm run dev -w @jardin-amores/admin",
     "build": "npm run build -w @jardin-amores/web && npm run build -w @jardin-amores/admin",
     "lint": "eslint .",
+    "test": "node --experimental-strip-types --test packages/core/src/**/*.test.ts",
     "start:web": "npm run start -w @jardin-amores/web",
     "preview:admin": "npm run preview -w @jardin-amores/admin",
     "supabase:start": "supabase start",
@@ -27,6 +28,7 @@
     "supabase:push": "supabase db push --remote --yes",
     "supabase:seed:remote": "supabase db query --remote --yes -f supabase/seed.sql",
     "supabase:tributes:reset": "supabase db query --remote --yes -f supabase/scripts/reset-tributes-demo.sql",
+    "supabase:services:cloudinary-images": "supabase db query --remote --yes -f supabase/scripts/update-service-images-cloudinary.sql",
     "supabase:functions:deploy": "supabase functions deploy upload-tribute-photo --remote --yes && supabase functions deploy mercadopago-webhook sync-mp-payment --remote --yes --no-verify-jwt",
     "setup:cloudinary": "node scripts/setup-cloudinary.mjs"
   },

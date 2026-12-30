@@ -205,13 +205,19 @@ export const orders = {
         {
           id: chargeId,
           concept,
-          amount,
+          amount: Math.round(amount),
           status: 'pendiente',
           paymentLink: `https://example.com/pago-demo/${chargeId}`,
           createdAt: new Date().toISOString(),
         },
       ],
     })
+  },
+  remove(id: string) {
+    write(
+      'orders',
+      read('orders', seedOrders).filter((order) => order.id !== id),
+    )
   },
 }
 
@@ -354,8 +360,8 @@ export const faqs = {
     const sortOrder =
       input.sortOrder ||
       Math.max(0, ...all.map((faq) => faq.sortOrder)) + 1
-    const { id: _ignored, ...rest } = input
-    write('faqs', [...all, { ...rest, id, sortOrder } as Faq])
+    const rest = { ...input, id, sortOrder }
+    write('faqs', [...all, rest as Faq])
     return id
   },
   remove(id: string) {

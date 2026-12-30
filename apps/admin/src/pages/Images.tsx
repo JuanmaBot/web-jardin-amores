@@ -1,7 +1,6 @@
 import { useEffect, useState, type ChangeEvent, type FormEvent } from 'react'
 import {
   mergeSitePhotos,
-  placeholderSrc,
   SITE_PHOTO_SLOTS,
   validateSitePhotoUrl,
   type SitePhotoSlot,
@@ -9,16 +8,14 @@ import {
   type SitePhotos,
 } from '@jardin-amores/core'
 import {
-  cloudinaryTransformUrl,
   deleteOwnedCloudinaryAsset,
   isOwnedCloudinaryUrl,
   uploadTributePhoto,
 } from '@jardin-amores/media'
 import { Button, buttonStyles, TextField } from '@jardin-amores/ui'
+import { resolveSiteSlotPreview } from '../public-asset-url'
 import { useRepoOutlet } from '../data/context'
 import { releaseUnusedCloudinaryUrl } from '../media-cleanup'
-
-const PUBLIC_SITE = 'http://localhost:5173'
 
 async function preparePhoto(file: File): Promise<File> {
   const bitmap = await createImageBitmap(file)
@@ -33,15 +30,6 @@ async function preparePhoto(file: File): Promise<File> {
   )
   if (!blob) return file
   return new File([blob], file.name.replace(/\.\w+$/, '.jpg'), { type: 'image/jpeg' })
-}
-
-function previewSrc(url: string, slot: SitePhotoSlotId): string {
-  const value = url.trim() || placeholderSrc(slot)
-  if (value.startsWith('http') || value.startsWith('blob:') || value.startsWith('data:')) {
-    return cloudinaryTransformUrl(value, { width: 800 })
-  }
-  if (value.startsWith('/')) return `${PUBLIC_SITE}${value}`
-  return value
 }
 
 export function Images() {
@@ -229,7 +217,7 @@ function SlotEditor({
         <div>
           <div className="aspect-[16/10] overflow-hidden rounded-xl bg-salvia-clara">
             <img
-              src={previewSrc(imageUrl, slot.id)}
+              src={resolveSiteSlotPreview(imageUrl, slot.id)}
               alt=""
               className="h-full w-full object-cover"
             />

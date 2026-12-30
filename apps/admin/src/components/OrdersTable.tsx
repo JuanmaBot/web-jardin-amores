@@ -2,12 +2,18 @@ import { Link } from 'react-router'
 import { formatPrice, formatShortDate, type Order } from '@jardin-amores/core'
 import { StatusBadge } from './StatusBadge'
 
-export function OrdersTable({ orders }: { orders: Order[] }) {
+export function OrdersTable({
+  orders,
+  emptyMessage,
+}: {
+  orders: Order[]
+  emptyMessage?: string
+}) {
   if (orders.length === 0) {
     return (
       <p className="rounded-xl border border-borde-suave p-6 text-tinta-suave">
-        Todavía no hay órdenes. Cuando alguien contrate desde la web, va a
-        aparecer acá.
+        {emptyMessage ??
+          'Todavía no hay órdenes. Cuando alguien contrate desde la web, va a aparecer acá.'}
       </p>
     )
   }

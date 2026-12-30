@@ -27,9 +27,13 @@ function keepMpLines(file) {
     .join('\n')
 }
 
+const adminEnv = `${env}VITE_PUBLIC_WEB_ORIGIN=http://localhost:5173
+VITE_SITE_URL=http://localhost:5174
+`
 for (const app of ['apps/web', 'apps/admin']) {
   const file = join(root, app, '.env')
-  const mp = app === 'apps/web' ? keepMpLines(file) : ''
-  writeFileSync(file, mp ? `${env}\n${mp}\n` : env)
+  const mp = app === 'apps/web' ? keepMpLines(file) : keepMpLines(file)
+  const body = app === 'apps/admin' ? adminEnv : env
+  writeFileSync(file, mp ? `${body}\n${mp}\n` : body)
 }
 console.log('Actualizado:', 'apps/web/.env', 'y', 'apps/admin/.env')

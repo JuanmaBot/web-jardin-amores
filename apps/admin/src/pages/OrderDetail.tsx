@@ -1,5 +1,5 @@
 import { useEffect, useState, type FormEvent } from 'react'
-import { Link, useParams } from 'react-router'
+import { Link, useNavigate, useParams } from 'react-router'
 import {
   formatDate,
   formatPrice,
@@ -8,6 +8,7 @@ import {
   type OrderStatus,
 } from '@jardin-amores/core'
 import { Button, SelectField, TextField } from '@jardin-amores/ui'
+import { ConfirmDialog } from '../components/ConfirmDialog'
 import { StatusBadge } from '../components/StatusBadge'
 import { useRepoOutlet } from '../data/context'
 
@@ -15,8 +16,13 @@ const STATUSES = Object.keys(orderStatusLabels) as OrderStatus[]
 
 export function OrderDetail() {
   const { id = '' } = useParams()
+  const navigate = useNavigate()
   const { repos, reload } = useRepoOutlet()
   const [order, setOrder] = useState<Order | undefined>()
+  const [chargeError, setChargeError] = useState<string | null>(null)
+  const [chargeBusy, setChargeBusy] = useState(false)
+  const [deleteOpen, setDeleteOpen] = useState(false)
+  const [deleteBusy, setDeleteBusy] = useState(false)
 
   useEffect(() => {
     void repos.orders.get(id).then(setOrder)
@@ -42,12 +48,45 @@ export function OrderDetail() {
     const form = new FormData(event.currentTarget)
     const amount = Number(form.get('amount'))
     const current = order
-    if (!current || !amount) return
-    await repos.orders.addCharge(current.id, String(form.get('concept')), amount)
-    event.currentTarget.reset()
-    const next = await repos.orders.get(current.id)
-    setOrder(next)
-    reload()
+    if (!current) return
+    setChargeError(null)
+    setChargeBusy(true)
+    try {
+      await repos.orders.addCharge(
+        current.id,
+        String(form.get('concept')),
+        amount,
+      )
+      event.currentTarget.reset()
+      const next = await repos.orders.get(current.id)
+      setOrder(next)
+      reload()
+    } catch (cause: unknown) {
+      setChargeError(
+        cause instanceof Error
+          ? cause.message
+          : 'No pudimos agregar el cargo.',
+      )
+    } finally {
+      setChargeBusy(false)
+    }
+  }
+
+  async function confirmDelete() {
+    if (!order) return
+    setDeleteBusy(true)
+    try {
+      await repos.orders.remove(order.id)
+      reload()
+      navigate('/ordenes', { replace: true })
+    } catch (cause: unknown) {
+      setChargeError(
+        cause instanceof Error ? cause.message : 'No pudimos borrar la orden.',
+      )
+      setDeleteOpen(false)
+    } finally {
+      setDeleteBusy(false)
+    }
   }
 
   return (
@@ -157,6 +196,11 @@ export function OrderDetail() {
           Por ejemplo el traslado. Generás un link de pago y se lo enviás a la
           familia.
         </p>
+        {chargeError && (
+          <p className="mt-4 text-small font-semibold text-error" role="alert">
+            {chargeError}
+          </p>
+        )}
         <ul className="mt-4 flex flex-col gap-2">
           {order.charges.map((charge) => (
             <li
@@ -170,22 +214,55 @@ export function OrderDetail() {
             </li>
           ))}
         </ul>
-        <form onSubmit={(event) => void addCharge(event)} className="mt-6 grid gap-4 sm:grid-cols-3">
-          <TextField label="Concepto" name="concept" required />
+        <form
+          onSubmit={(event) => void addCharge(event)}
+          className="mt-6 grid gap-4 sm:grid-cols-3"
+        >
+          <TextField label="Concepto" name="concept" required disabled={chargeBusy} />
           <TextField
             label="Monto en pesos"
             name="amount"
             type="number"
             min={1}
+            step={1}
             required
+            disabled={chargeBusy}
           />
           <div className="flex items-end">
-            <Button type="submit" size="sm">
-              Agregar cargo
+            <Button type="submit" size="sm" disabled={chargeBusy}>
+              {chargeBusy ? 'Guardando…' : 'Agregar cargo'}
             </Button>
           </div>
         </form>
       </section>
+
+      <section className="mt-6 rounded-xl border border-borde-suave bg-blanco p-6">
+        <h2 className="text-h3">Zona sensible</h2>
+        <p className="mt-2 text-small text-tinta-suave">
+          Borrar la orden la quita del panel. No se puede deshacer.
+        </p>
+        <Button
+          type="button"
+          variant="secondary"
+          size="sm"
+          className="mt-4 border-error text-error [@media(hover:hover)]:hover:border-error [@media(hover:hover)]:hover:bg-error [@media(hover:hover)]:hover:text-blanco"
+          onClick={() => setDeleteOpen(true)}
+        >
+          Borrar orden
+        </Button>
+      </section>
+
+      <ConfirmDialog
+        open={deleteOpen}
+        title="¿Borrar esta orden?"
+        description={`Se eliminará la orden ${order.code} y sus cargos asociados. Esta acción no se puede deshacer.`}
+        confirmLabel="Borrar orden"
+        cancelLabel="Cancelar"
+        danger
+        busy={deleteBusy}
+        onCancel={() => setDeleteOpen(false)}
+        onConfirm={() => void confirmDelete()}
+      />
     </>
   )
 }
