@@ -6,7 +6,7 @@ import {
   type PaymentStatus,
 } from '@jardin-amores/core'
 import { useSiteContact } from '~/site-contact'
-import { buttonStyles, Button, TalaMark } from '@jardin-amores/ui'
+import { BrandLockup, buttonStyles, Button } from '@jardin-amores/ui'
 import { IconoWhatsApp } from '~/components/iconos'
 import { verifyOrderPayment } from '~/mp-verify.server'
 import type { Route } from './+types/contratar-resultado'
@@ -86,7 +86,7 @@ export default function ContratarResultado({ loaderData }: Route.ComponentProps)
 
   return (
     <div className="pagina flex min-h-[80dvh] flex-col items-center justify-center pb-24 pt-40 text-center">
-      <TalaMark className="h-16 w-16 text-musgo" />
+      <BrandLockup className="h-40 w-auto max-w-full" />
       <h1 className="mt-8 max-w-[20ch] text-h1">{copy.title}</h1>
       <p className="mt-6 max-w-[46ch] text-lead text-tinta-suave">{copy.text}</p>
 

@@ -1,6 +1,6 @@
-# El Jardín de mis Amores
+# Jardín de Ángeles
 
-Monorepo del sitio de El Jardín de mis Amores, parque cementerio ecológico para mascotas en Río Tala, San Pedro.
+Monorepo del sitio de Jardín de Ángeles, parque cementerio ecológico para mascotas en Río Tala, San Pedro.
 
 **Estado actual:** diseño listo; **datos en Supabase local** (Postgres + Auth + RLS) con fallback `VITE_DATA_SOURCE=mock` si hace falta. Mercado Pago y emails siguen simulados. Pendientes con el cliente: [`docs/pendientes-cliente.md`](docs/pendientes-cliente.md). Plan: [`docs/plan-implementacion.md`](docs/plan-implementacion.md).
 

@@ -11,7 +11,7 @@ export type SendEmailInput = {
 function resendFrom(): string {
   const from = process.env.RESEND_FROM?.trim()
   if (from) return from
-  return 'El Jardín de mis Ángeles <hola@ordenes.jardindeangeles.com>'
+  return 'Jardín de Ángeles <hola@ordenes.jardindeangeles.com>'
 }
 
 export function resendConfigured(): boolean {

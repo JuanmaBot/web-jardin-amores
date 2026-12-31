@@ -1,6 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
 import { Link, NavLink, useLocation } from 'react-router'
-import { site } from '@jardin-amores/core'
 import { useSiteContact } from '~/site-contact'
 import { buttonStyles, cx, Wordmark } from '@jardin-amores/ui'
 import { IconoCerrar, IconoMenu, IconoWhatsApp } from './iconos'
@@ -55,10 +54,10 @@ export function Encabezado() {
         <Link
           to="/"
           viewTransition
-          aria-label={`${site.name}, ir al inicio`}
+          aria-label="Ir al inicio"
           className="-ml-1 rounded-lg p-1 text-inherit no-underline"
         >
-          <Wordmark />
+          <Wordmark tone={sobreOscuro ? 'claro' : 'color'} />
         </Link>
 
         <nav aria-label="Principal" className="hidden lg:block">

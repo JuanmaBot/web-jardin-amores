@@ -25,7 +25,7 @@ npx supabase secrets set --project-ref hwttenikodrqwhfgjikn \\
   CLOUDINARY_API_KEY=... \\
   CLOUDINARY_API_SECRET=... \\
   RESEND_API_KEY=... \\
-  RESEND_FROM="El Jardín de mis Ángeles <hola@ordenes.jardindeangeles.com>" \\
+  RESEND_FROM="Jardín de Ángeles <hola@ordenes.jardindeangeles.com>" \\
   RESEND_ADMIN_TO=operaciones@empresa.com
 ```
 

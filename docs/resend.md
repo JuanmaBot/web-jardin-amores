@@ -19,7 +19,7 @@ Si faltan variables de Resend, el flujo sigue igual y solo se registra un warnin
 | Variable | Obligatoria | Ejemplo |
 | --- | --- | --- |
 | `RESEND_API_KEY` | Sí (para enviar) | `re_…` |
-| `RESEND_FROM` | Recomendada | `El Jardín de mis Ángeles <hola@ordenes.jardindeangeles.com>` |
+| `RESEND_FROM` | Recomendada | `Jardín de Ángeles <hola@ordenes.jardindeangeles.com>` |
 | `RESEND_ADMIN_TO` | Recomendada | `dueño@empresa.com,operaciones@empresa.com` |
 
 Copiá las mismas claves en `apps/web/.env` para probar en local (con `npm run dev` en la web).
@@ -31,7 +31,7 @@ El webhook de Mercado Pago corre en Edge Functions; necesita las mismas variable
 ```bash
 npx supabase secrets set --project-ref hwttenikodrqwhfgjikn \
   RESEND_API_KEY=re_... \
-  RESEND_FROM="El Jardín de mis Ángeles <hola@ordenes.jardindeangeles.com>" \
+  RESEND_FROM="Jardín de Ángeles <hola@ordenes.jardindeangeles.com>" \
   RESEND_ADMIN_TO=operaciones@empresa.com
 ```
 
@@ -49,7 +49,7 @@ Dominio verificado en Resend: **`ordenes.jardindeangeles.com`**. Cualquier direc
 
 Definí lo mismo en Vercel, `apps/web/.env` y secrets de Supabase:
 
-`RESEND_FROM=El Jardín de mis Ángeles <hola@ordenes.jardindeangeles.com>`
+`RESEND_FROM=Jardín de Ángeles <hola@ordenes.jardindeangeles.com>`
 
 En Resend conviene una API key **solo envío** restringida a ese dominio.
 

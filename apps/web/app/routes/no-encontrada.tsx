@@ -1,6 +1,6 @@
 import { data, Link } from 'react-router'
 import { site } from '@jardin-amores/core'
-import { buttonStyles, TalaMark } from '@jardin-amores/ui'
+import { BrandLockup, buttonStyles } from '@jardin-amores/ui'
 
 export function loader() {
   return data(null, { status: 404 })
@@ -16,7 +16,7 @@ export function meta() {
 export default function NoEncontrada() {
   return (
     <div className="pagina flex min-h-[80dvh] flex-col items-start justify-center pb-24 pt-40">
-      <TalaMark className="h-16 w-16 text-musgo" />
+      <BrandLockup className="h-40 w-auto max-w-full" />
       <h1 className="mt-8 text-h1">No encontramos esa página</h1>
       <p className="mt-5 max-w-[50ch] text-lead text-tinta-suave">
         Puede que el enlace esté mal escrito o que la página ya no exista.

@@ -9,7 +9,7 @@ export type SendEmailInput = {
 function resendFrom(): string {
   const from = Deno.env.get('RESEND_FROM')?.trim()
   if (from) return from
-  return 'El Jardín de mis Ángeles <hola@ordenes.jardindeangeles.com>'
+  return 'Jardín de Ángeles <hola@ordenes.jardindeangeles.com>'
 }
 
 export function resendConfigured(): boolean {

@@ -26,7 +26,7 @@ La demo usa contenido provisorio para mostrar el diseño. Esto es lo que hay que
 
 ## Marca
 
-El logo (ramita de tala), la paleta y las tipografías son una propuesta nuestra. Falta que el cliente la apruebe o pase la suya.
+El logo y el nombre Jardín de Ángeles los pasó el cliente. La paleta y las tipografías siguen siendo una propuesta nuestra.
 
 ## Para pasar de demo a producción
 

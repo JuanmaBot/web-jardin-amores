@@ -14,7 +14,7 @@ export type EmailContent = {
   text: string
 }
 
-const brand = 'El Jardín de mis Ángeles'
+const brand = 'Jardín de Ángeles'
 
 function layout(title: string, bodyHtml: string): string {
   return `<!DOCTYPE html>

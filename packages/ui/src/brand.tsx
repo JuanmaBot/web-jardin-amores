@@ -1,54 +1,68 @@
-import type { SVGProps } from 'react'
+import logo from './assets/logo.png'
+import logoClaro from './assets/logo-claro.png'
+import logoHorizontal from './assets/logo-horizontal.png'
+import logoHorizontalClaro from './assets/logo-horizontal-claro.png'
+import logoPrimario from './assets/logo-primario.png'
+import logoPrimarioClaro from './assets/logo-primario-claro.png'
 import { cx } from './cx'
 
-const LEAF = 'M0 0C2.6-4.6 8.2-5 11.5 0 8.2 3.8 3 4.2 0 0Z'
+type Tone = 'color' | 'claro'
 
-/**
- * Isotipo: una ramita de tala, el árbol nativo que le da nombre a Río Tala.
- * Hojas en el color del texto y dos frutos en ocre.
- */
-export function TalaMark({ className, ...props }: SVGProps<SVGSVGElement>) {
+export function BrandMark({
+  className,
+  tone = 'color',
+}: {
+  className?: string
+  tone?: Tone
+}) {
   return (
-    <svg
-      viewBox="0 0 48 48"
-      fill="none"
-      aria-hidden="true"
-      className={className}
-      {...props}
-    >
-      <path
-        d="M24 45C22.5 37 26.5 31 23.5 24S25 12 24 6"
-        stroke="currentColor"
-        strokeWidth="1.6"
-        strokeLinecap="round"
-      />
-      <g fill="currentColor">
-        <path d={LEAF} transform="translate(23.4 38) rotate(-150)" />
-        <path d={LEAF} transform="translate(24.6 32.5) rotate(-32)" />
-        <path d={LEAF} transform="translate(24.2 26) rotate(-152)" />
-        <path d={LEAF} transform="translate(23.9 19.5) rotate(-30)" />
-        <path d={LEAF} transform="translate(24.4 13.5) rotate(-148)" />
-        <path d={LEAF} transform="translate(24 7.5) rotate(-84)" />
-      </g>
-      <g className="fill-fruto">
-        <circle cx="28.6" cy="36.4" r="2" />
-        <circle cx="19.6" cy="22" r="2" />
-      </g>
-    </svg>
+    <img
+      src={tone === 'claro' ? logoClaro : logo}
+      alt=""
+      width={1278}
+      height={757}
+      decoding="async"
+      className={cx('object-contain', className)}
+    />
   )
 }
 
-/** Marca completa: isotipo y nombre en dos líneas. */
-export function Wordmark({ className }: { className?: string }) {
+/** Lockup horizontal: isotipo y nombre, para encabezados. */
+export function Wordmark({
+  className,
+  tone = 'color',
+}: {
+  className?: string
+  tone?: Tone
+}) {
   return (
-    <span className={cx('inline-flex items-center gap-2.5', className)}>
-      <TalaMark className="h-11 w-11 shrink-0" />
-      <span className="display flex flex-col whitespace-nowrap leading-none">
-        <span className="text-[0.8125rem] tracking-[0.01em] opacity-80">
-          El Jardín de
-        </span>
-        <span className="text-[1.4375rem] tracking-[-0.02em]">mis Ángeles</span>
-      </span>
-    </span>
+    <img
+      src={tone === 'claro' ? logoHorizontalClaro : logoHorizontal}
+      alt="Jardín de Ángeles"
+      width={1100}
+      height={279}
+      decoding="async"
+      className={cx('h-12 w-auto object-contain sm:h-14', className)}
+    />
+  )
+}
+
+/** Logo principal apilado, con el nombre y la bajada. */
+export function BrandLockup({
+  className,
+  tone = 'color',
+}: {
+  className?: string
+  tone?: Tone
+}) {
+  return (
+    <img
+      src={tone === 'claro' ? logoPrimarioClaro : logoPrimario}
+      alt="Jardín de Ángeles, cementerio de mascotas"
+      width={800}
+      height={625}
+      decoding="async"
+      className={cx('object-contain', className)}
+    />
   )
 }

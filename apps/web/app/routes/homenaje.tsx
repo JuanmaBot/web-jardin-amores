@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { data, Link } from 'react-router'
 import { getRepositories, siteUrl, tributeYears } from '@jardin-amores/core'
 import { cloudinaryTransformUrl } from '@jardin-amores/media'
-import { Button, buttonStyles, TalaMark } from '@jardin-amores/ui'
+import { BrandMark, Button, buttonStyles } from '@jardin-amores/ui'
 import { HomenajeTarjeta } from '~/components/homenaje-tarjeta'
 import { IconoWhatsApp } from '~/components/iconos'
 import { ogImageFromMatches, seo } from '~/seo'
@@ -85,7 +85,7 @@ export default function Homenaje({ loaderData }: Route.ComponentProps) {
           </div>
 
           <p className="mt-10 flex items-center gap-3 text-tinta-suave">
-            <TalaMark className="h-9 w-9 text-musgo" />
+            <BrandMark className="h-9 w-auto" />
             <span className="display text-h3 italic">{tribute.family}</span>
           </p>
 

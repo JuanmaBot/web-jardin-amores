@@ -2,7 +2,7 @@ import { Link } from 'react-router'
 import { site } from '@jardin-amores/core'
 import { useSiteContact } from '~/site-contact'
 import { EnlacesSociales } from '~/components/enlaces-sociales'
-import { TalaMark } from '@jardin-amores/ui'
+import { BrandLockup } from '@jardin-amores/ui'
 
 const enlace =
   'inline-flex min-h-11 items-center text-papel/85 underline decoration-papel/30 underline-offset-4 transition-colors [@media(hover:hover)]:hover:text-papel [@media(hover:hover)]:hover:decoration-papel'
@@ -13,10 +13,7 @@ export function Pie() {
     <footer className="bg-bosque text-papel">
       <div className="pagina grid gap-14 pb-10 pt-20 lg:grid-cols-12 lg:pt-28">
         <div className="lg:col-span-5">
-          <TalaMark className="h-14 w-14 text-salvia" />
-          <p className="display mt-6 max-w-[14ch] text-h1 text-papel">
-            {site.name}
-          </p>
+          <BrandLockup tone="claro" className="h-44 w-auto max-w-full" />
           <p className="mt-6 max-w-[38ch] text-papel/80">
             Parque cementerio ecológico para mascotas en {site.locality},{' '}
             {site.city}. Recibimos a familias de la {site.serviceArea}.

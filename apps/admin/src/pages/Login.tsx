@@ -1,6 +1,6 @@
 import { useState, type FormEvent } from 'react'
 import { Navigate } from 'react-router'
-import { Button, TextField, Wordmark } from '@jardin-amores/ui'
+import { BrandLockup, Button, TextField, Wordmark } from '@jardin-amores/ui'
 import { useAuth } from '../auth/context'
 
 export function Login() {
@@ -26,7 +26,7 @@ export function Login() {
   return (
     <div className="grid min-h-dvh lg:grid-cols-2">
       <div className="hidden flex-col justify-between bg-bosque p-12 text-papel lg:flex">
-        <Wordmark />
+        <BrandLockup tone="claro" className="h-52 w-auto" />
         <p className="display max-w-[14ch] text-h1 text-papel">
           El trabajo de cada día en el jardín.
         </p>

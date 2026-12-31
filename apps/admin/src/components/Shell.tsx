@@ -22,7 +22,7 @@ export function Shell() {
   return (
     <div className="min-h-dvh lg:grid lg:grid-cols-[17rem_1fr]">
       <aside className="flex flex-col gap-6 bg-bosque px-5 py-5 text-papel lg:sticky lg:top-0 lg:h-dvh lg:py-7">
-        <Wordmark className="text-papel" />
+        <Wordmark className="h-10 sm:h-11" tone="claro" />
         <nav aria-label="Principal" className="lg:flex-1">
           <ul className="flex gap-1 overflow-x-auto lg:flex-col">
             {NAV.map((item) => (
